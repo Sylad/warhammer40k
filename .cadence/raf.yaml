@@ -1531,6 +1531,7 @@ lots:
     estimate: 0.25
     visible: true
     screen: component
+    delivered: { date: 2026-11-27, sha: 24b3d22a95c4d9edd28f514cd4d5978ed05de427 }
     created: 2026-10-15
     started: 2026-11-27
     tasks:
