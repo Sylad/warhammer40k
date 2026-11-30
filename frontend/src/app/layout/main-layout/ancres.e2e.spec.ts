@@ -175,7 +175,9 @@ describe.skipIf(!built || !chromium)('ancres : la cible arrive sous la barre du 
       return 'subfactions';
     }],
     ['/plan#<lot>', async (p) => {
-      const id = (plan.lots.find((l: { status: string }) => l.status === 'doing') ?? plan.lots[0]).id;
+      // Un lot que la page affiche quel que soit le jour : en cours, sinon prévu (un lot livré sort de /plan après 30 jours).
+      const parStatut = (s: string) => plan.lots.find((l: { status: string }) => l.status === s);
+      const id = (parStatut('doing') ?? parStatut('todo') ?? plan.lots[0]).id;
       await p.goto(`${base}/plan#${id}`);
       return id;
     }],

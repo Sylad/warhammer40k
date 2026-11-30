@@ -59,8 +59,14 @@ export function resoudreImageUnite(u: UniteImageable, deps: ImageUniteDeps): Obs
     catchError(() => of(null)),
     switchMap(index => from(localUnitImage(
       { datasheet: deps.datasheetUrl(u.id), portrait: deps.portraitUrl(u.id) },
-      { index: index ?? null, unitId: u.id },
-    ))),
+      { index: indexValide(index), unitId: u.id },
+    )).pipe(catchError(() => of(null)))),
     switchMap(local => local ? of({ image: local, definitif: true }) : wiki()),
   );
+}
+
+/** Un index qui n'a pas la forme `{ datasheets: [], portraits: [] }` (réponse inattendue, `[]`) vaut un index absent. */
+function indexValide(index: unknown): UnitImageIndex | null {
+  const i = index as Partial<UnitImageIndex> | null | undefined;
+  return i && Array.isArray(i.datasheets) && Array.isArray(i.portraits) ? i as UnitImageIndex : null;
 }

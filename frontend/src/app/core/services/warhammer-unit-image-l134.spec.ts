@@ -78,4 +78,12 @@ describe('WarhammerService.unitImage et getWikiImage (L134)', () => {
     http.expectOne(estWiki('Q')).flush({ imageUrl: 'https://w/q.jpg', pageTitle: null, pageUrl: null });
     expect((await again).imageUrl).toBe('https://w/q.jpg');
   });
+
+  it('champ absent et index malformé (`[]`, serveur de test) : repli par HEAD comme sans index, jamais d\'exception', async () => {
+    globalThis.fetch = (async (url: RequestInfo | URL) => { fetched.push(String(url)); return { ok: String(url).includes('/datasheets/'), status: 200 } as Response; }) as typeof fetch;
+    const p = firstValueFrom(service.unitImage(unite('sm-tactique', undefined)));
+    http.expectOne(r => r.url.endsWith('/images/unit-images')).flush([]);
+    expect(await p).toEqual({ url: service.datasheetUrl('sm-tactique'), kind: 'fiche' });
+    expect(fetched).toEqual([service.datasheetUrl('sm-tactique')]);
+  });
 });
