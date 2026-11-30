@@ -1,12 +1,11 @@
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, untracked } from '@angular/core';
 import { CommonModule, ViewportScroller } from '@angular/common';
-import { catchError, distinctUntilChanged, firstValueFrom, map, of, switchMap } from 'rxjs';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
-import { localUnitImage } from '../../core/utils/local-unit-image';
 import { Faction, Primarch, Unit, UnitType, SubFaction, SubFactionType } from '../../core/models/models';
 import { pageCiblee } from '../../core/utils/page-ciblee';
 import { createThumbResolver, mediaThumbSource } from '../../shared/media-thumb';
@@ -792,22 +791,9 @@ export class FactionDetailComponent {
       list.forEach(u => {
         if (this.unitImgInflight.has(u.id) || untracked(() => this.unitImages()).has(u.id)) return;
         this.unitImgInflight.add(u.id);
-        firstValueFrom(this.service.unitImageIndex()).then(index => localUnitImage(
-          { datasheet: this.service.datasheetUrl(u.id), portrait: this.service.portraitUrl(u.id) },
-          { index, unitId: u.id },
-        )).then(local => {
-          if (local) {
-            this.unitImages.update(m => new Map(m).set(u.id, local.url));
-          } else {
-            this.service.getWikiImage(u.wikiQuery ?? u.nom).subscribe({
-              next: r => {
-                if (r.imageUrl) {
-                  this.unitImages.update(m => new Map(m).set(u.id, r.imageUrl!));
-                }
-              },
-              error: () => {},
-            });
-          }
+        // L134 : d'après `imageLocale` de /api/units, sans HEAD ; une seule résolution par unité et par visite.
+        this.service.unitImage(u).subscribe(img => {
+          if (img) this.unitImages.update(m => new Map(m).set(u.id, img.url));
         });
       });
     });

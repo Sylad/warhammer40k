@@ -19,7 +19,7 @@ describe('fiche faction — image de la carte d’unité (L120)', () => {
   beforeEach(() => { globalThis.fetch = realFetch; });
   afterEach(() => { globalThis.fetch = realFetch; });
 
-  async function render(heads: Record<string, number>, index: { datasheets: string[]; portraits: string[] } | null = null) {
+  async function render(heads: Record<string, number>, index: { datasheets: string[]; portraits: string[] } | null = null, imageLocale?: 'fiche' | 'portrait' | null) {
     const fetched: string[] = [];
     globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
       const u = String(url);
@@ -30,7 +30,7 @@ describe('fiche faction — image de la carte d’unité (L120)', () => {
     const wikiQueries: string[] = [];
     const service = fakeWarhammerService({
       getFaction: () => of({ id: 'orks', nom: 'Orks', alignement: 'Xenos', symbole: '☠', description: 'd', couleurThematique: '#3a5' }),
-      getUnits: () => of([{ id: 'u1', factionId: 'orks', nom: 'Boyz', type: 'Infanterie', role: 'r', description: 'd' }]),
+      getUnits: () => of([{ id: 'u1', factionId: 'orks', nom: 'Boyz', type: 'Infanterie', role: 'r', description: 'd', ...(imageLocale !== undefined ? { imageLocale } : {}) }]),
       getSubFactions: () => of([]),
       datasheetUrl: (id: string) => `/api/images/datasheets/${id}`,
       portraitUrl: (id: string) => `/api/images/portraits/${id}`,
@@ -96,6 +96,27 @@ describe('fiche faction — image de la carte d’unité (L120)', () => {
   it('L222 — index listé mais fichier disparu (HEAD 404) : repli sur le portrait puis le wiki', async () => {
     const r = await render({}, { datasheets: ['u1'], portraits: ['u1'] });
     expect(r.fetched).toEqual([`HEAD ${DATASHEET}`, `HEAD ${PORTRAIT}`]);
+    expect(r.image).toBe(WIKI);
+  });
+
+  // L134 — `imageLocale` de /api/units : ni index, ni HEAD ; la carte prend directement l'image annoncée.
+  it('L134 — imageLocale « fiche » : la fiche technique, aucune requête', async () => {
+    const r = await render({}, null, 'fiche');
+    expect(r.fetched).toEqual([]);
+    expect(r.image).toBe(DATASHEET);
+  });
+
+  it('L134 — imageLocale « portrait » : le portrait local, aucune requête (plus de 404 sur la fiche absente)', async () => {
+    const r = await render({}, null, 'portrait');
+    expect(r.fetched).toEqual([]);
+    expect(r.image).toBe(PORTRAIT);
+    expect(r.wikiQueries).not.toContain('Boyz');
+  });
+
+  it('L134 — imageLocale null : le wiki directement, aucune requête locale', async () => {
+    const r = await render({}, null, null);
+    expect(r.fetched).toEqual([]);
+    expect(r.wikiQueries.filter(q => q === 'Boyz')).toHaveLength(1);
     expect(r.image).toBe(WIKI);
   });
 });

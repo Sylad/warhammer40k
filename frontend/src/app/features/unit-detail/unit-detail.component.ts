@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -6,7 +6,6 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { forkJoin, of, switchMap } from 'rxjs';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
-import { localUnitImage } from '../../core/utils/local-unit-image';
 import { Faction, Unit, UnitType, Artwork, Video } from '../../core/models/models';
 import { longestWord } from '../../shared/longest-word';
 import { UnitDatasheetDialogComponent } from './unit-datasheet-dialog.component';
@@ -389,6 +388,8 @@ export class UnitDetailComponent {
   readonly sheetUrl = computed(() => this.heroKind() === 'fiche' ? this.heroImage() : null);
   readonly loreImage = signal<string | null>(null);
   readonly relatedImages = signal(new Map<string, string>());
+  /** L134 : cartes (unité liée `u:`, œuvre `a:`, variante `v:`) dont l'image est déjà demandée pendant cette visite. */
+  private readonly imgInflight = new Set<string>();
   readonly variantImages = signal(new Map<string, string>());
   readonly galleryImages = signal<string[]>([]);
 
@@ -471,17 +472,10 @@ export class UnitDetailComponent {
       this.loreImage.set(null);
 
       const run = ++this.imageRun;
-      const wiki = () => this.service.getWikiImage(u.wikiQuery ?? u.nom).subscribe({
-        next: res => { if (run === this.imageRun && res.imageUrl) this.setHero(res.imageUrl, 'portrait'); },
-        error: () => {},
+      // Fiche technique locale, sinon portrait local, sinon portrait du wiki (R16, C2) — d'après `imageLocale`, sans HEAD (L134).
+      this.service.unitImage(u).subscribe(img => {
+        if (run === this.imageRun && img) this.setHero(img.url, img.kind);
       });
-      // Fiche technique locale, sinon portrait local, sinon portrait du wiki (R16, C2).
-      localUnitImage({ datasheet: this.service.datasheetUrl(u.id), portrait: this.service.portraitUrl(u.id) })
-        .then(local => {
-          if (run !== this.imageRun) return;
-          if (local) this.setHero(local.url, local.kind);
-          else wiki();
-        });
 
       const loreQ = u.loreImageQuery ?? `${f.nom} battle warhammer`;
       this.service.getWikiImage(loreQ).subscribe({
@@ -505,32 +499,25 @@ export class UnitDetailComponent {
     });
 
 
+    // L134 : une résolution par carte. La carte déjà demandée est sautée, et les Map lues sans dépendance
+    // (`untracked`) : chaque image reçue relançait l'effet, qui redemandait les cartes encore en attente.
     effect(() => {
       const list = this.relatedUnits();
-      list.forEach(r => {
-        if (this.relatedImages().has(r.id)) return;
-        localUnitImage({ datasheet: this.service.datasheetUrl(r.id), portrait: this.service.portraitUrl(r.id) }).then(local => {
-          if (local) {
-            this.relatedImages.update(m => new Map(m).set(r.id, local.url));
-          } else {
-            this.service.getWikiImage(r.wikiQuery ?? r.nom).subscribe({
-              next: res => {
-                if (res.imageUrl) {
-                  this.relatedImages.update(m => new Map(m).set(r.id, res.imageUrl!));
-                }
-              },
-              error: () => {},
-            });
-          }
+      untracked(() => list.forEach(r => {
+        if (this.relatedImages().has(r.id) || this.imgInflight.has(`u:${r.id}`)) return;
+        this.imgInflight.add(`u:${r.id}`);
+        this.service.unitImage(r).subscribe(img => {
+          if (img) this.relatedImages.update(m => new Map(m).set(r.id, img.url));
         });
-      });
+      }));
     });
 
     // Sidebar "Galerie liée" : lazy-résolution des wikiQuery du catalog
     effect(() => {
       const arts = this.factionArtworks();
-      arts.forEach(a => {
-        if (!a.wikiQuery || this.artworkImageCache().has(a.id)) return;
+      untracked(() => arts.forEach(a => {
+        if (!a.wikiQuery || this.artworkImageCache().has(a.id) || this.imgInflight.has(`a:${a.id}`)) return;
+        this.imgInflight.add(`a:${a.id}`);
         this.service.getWikiImage(a.wikiQuery).subscribe({
           next: r => {
             if (r.imageUrl) {
@@ -539,14 +526,15 @@ export class UnitDetailComponent {
           },
           error: () => {},
         });
-      });
+      }));
     });
 
     effect(() => {
       const u = this.unit();
       if (!u?.variants?.length) return;
-      u.variants.forEach(v => {
-        if (this.variantImages().has(v.id) || !v.image) return;
+      untracked(() => u.variants!.forEach(v => {
+        if (this.variantImages().has(v.id) || !v.image || this.imgInflight.has(`v:${v.id}`)) return;
+        this.imgInflight.add(`v:${v.id}`);
         const q = v.image;
         this.service.getWikiImage(q).subscribe({
           next: res => {
@@ -556,7 +544,7 @@ export class UnitDetailComponent {
           },
           error: () => {},
         });
-      });
+      }));
     });
   }
 

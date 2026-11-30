@@ -157,7 +157,6 @@ export interface Unit {
   description?: string;
   loreCourt?: string;
   loreLong?: string;
-  image?: string;
   capacities?: string[];
   equipment?: UnitEquipment[];
   stats?: UnitStats;
@@ -168,6 +167,7 @@ export interface Unit {
   tailleUnite?: string;
   loreImageQuery?: string;     // wikiQuery override pour image inline du panel Lore
   galleryQueries?: string[];   // 2-4 wikiQueries supplémentaires pour la sidebar Galerie liée
+  imageLocale?: 'fiche' | 'portrait' | null; // L134 : donné par l'API — datasheets/, portraits/, ou null (wiki)
 }
 
 export interface DescriptionResponse {

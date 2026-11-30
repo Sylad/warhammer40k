@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, catchError, of, shareReplay, switchMap } from 'rxjs';
-import type { UnitImageIndex } from '../utils/local-unit-image';
+import { BehaviorSubject, Observable, catchError, map, of, shareReplay, switchMap, tap } from 'rxjs';
+import { resoudreImageUnite, type LocalUnitImage, type UnitImageIndex } from '../utils/local-unit-image';
 import { environment } from '../../../environments/environment';
 import {
   Faction, Unit, DescriptionResponse, Serie, Video,
@@ -126,8 +126,45 @@ export class WarhammerService {
     return `${this.base}/images/portraits/${unitId}`;
   }
 
+  /** L134 — réponses du wiki déjà reçues pendant cette visite, par requête (une échouée n'y reste pas). */
+  private readonly wikiImages = new Map<string, Observable<WikiImageResult>>();
+
+  /**
+   * Image du wiki pour `query`. L134 : une seule requête par texte et par visite (plusieurs cartes, effets relancés,
+   * retour sur une page) ; une réponse `erreur: true` ou une erreur HTTP est oubliée, l'appel suivant redemande
+   * (« Réessayer » de la galerie).
+   */
   getWikiImage(query: string): Observable<WikiImageResult> {
-    return this.http.get<WikiImageResult>(`${this.base}/wiki-image?q=${encodeURIComponent(query)}`);
+    let r = this.wikiImages.get(query);
+    if (!r) {
+      const oublier = () => { if (this.wikiImages.get(query) === r) this.wikiImages.delete(query); };
+      r = this.http.get<WikiImageResult>(`${this.base}/wiki-image?q=${encodeURIComponent(query)}`).pipe(
+        tap({ next: res => { if (res.erreur) oublier(); }, error: oublier }),
+        shareReplay(1),
+      );
+      this.wikiImages.set(query, r);
+    }
+    return r;
+  }
+
+  /** L134 — image de chaque unité, résolue une fois par visite (un échec du wiki n'est pas gardé). */
+  private readonly unitImages = new Map<string, Observable<LocalUnitImage | null>>();
+
+  /**
+   * Image d'une unité (héros de sa fiche, carte de la page faction, carte « Unités associées ») : sans HEAD, d'après
+   * `imageLocale` de l'API (`resoudreImageUnite`). Même unité demandée plusieurs fois → même résultat, aucune requête de plus.
+   */
+  unitImage(u: Unit): Observable<LocalUnitImage | null> {
+    let r = this.unitImages.get(u.id);
+    if (!r) {
+      r = resoudreImageUnite(u, this).pipe(
+        tap(res => { if (!res.definitif && this.unitImages.get(u.id) === r) this.unitImages.delete(u.id); }),
+        map(res => res.image),
+        shareReplay(1),
+      );
+      this.unitImages.set(u.id, r);
+    }
+    return r;
   }
 
   // === Channels (YouTube) ===

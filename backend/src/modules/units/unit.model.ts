@@ -24,6 +24,12 @@ export interface UnitEquipment {
   wikiQuery?: string;
 }
 
+/**
+ * L134 : image locale de l'unité, calculée par l'API (jamais écrite dans le seed) — `fiche` : scan de
+ * `public/datasheets/<id>.jpg` ; `portrait` : `public/portraits/<id>.jpg` ; `null` : aucune, le frontend prend le wiki.
+ */
+export type UnitImageKind = 'fiche' | 'portrait' | null;
+
 export interface Unit {
   id: string;
   factionId: string;
@@ -51,4 +57,5 @@ export interface Unit {
   tailleUnite?: string;           // '5 - 10 modèles'
   loreImageQuery?: string;        // wikiQuery dédié pour image du panel Lore
   galleryQueries?: string[];      // wikiQueries supplémentaires sidebar Galerie liée
+  imageLocale?: UnitImageKind;    // L134 : ajouté par l'API (GET /units, /units/:id), absent du seed
 }
