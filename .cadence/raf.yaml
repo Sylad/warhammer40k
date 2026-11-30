@@ -1611,6 +1611,8 @@ lots:
     after: [ L6 ]
     created: 2026-10-18
     started: 2026-11-30
+    notes:
+      - { date: 2026-11-30, text: "fini sur dark-blue 20 h 41, porte verte, branche dark-blue/L140 (161a44e, 2 commits). Demain : intégrer, revue Opus + ux-reviewer ; à confirmer par Sylvain : puces à choix unique (FR + Courte plus combinables)" }
   - id: L141
     title: "Vidéos, lisibilité : noms des chaînes entiers à 1440 (5 sur 6 coupés à 82 px, sans infobulle) et cartes de chaîne en vrais liens « nouvel onglet » ; au téléphone, « Chaînes prioritaires » (doublon de 341 px) masqué, première vidéo plus haut que y=1227 ; durées « — » non affichées ; « Mute » → « Sans dialogue » ; catégorie « animations » de Siege of the Imperium corrigée (volume, cf L76) ; pied « Site fan » une seule fois (revue UX L6)"
     public: "Vidéos : chaînes et cartes plus lisibles"
