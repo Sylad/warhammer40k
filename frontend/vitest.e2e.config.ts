@@ -2,6 +2,10 @@ import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { acceptationBrowser, acceptationIgnored } from './scripts/acceptation-runner.mjs';
 import { dureesMesurees, lirePartie, partager } from './scripts/e2e-parties.mjs';
+import { sansEcran } from './scripts/navigateur-sans-ecran.mjs';
+
+// L134 : Chromium sans l'écran du poste (WSLg), comme en CI — les processus de test héritent de cet environnement.
+sansEcran();
 
 // Étape e2e (npm run test:e2e), APRÈS `npm run build`, Chromium installé : les acceptations de lots qui pilotent
 // un navigateur (docs/specs/*/acceptation-*.json, `vert: true` seulement : les rouges attendent leur lot), exclues de vitest.config.ts. 30 s par cas

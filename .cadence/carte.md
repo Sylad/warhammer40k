@@ -146,6 +146,9 @@
   space-marines : zéro HEAD, zéro index, zéro 404 d'image, requêtes externes coupées) ; `dist-server-image-locale-l134.spec.ts`
   (hors e2e, dans la porte) : même nom de champ dans modèle et contrôleur backend, modèle frontend et serveur des e2e, et
   valeur de chaque unité égale à celle des dossiers.
-- Banc e2e de cette machine (30-11) : plusieurs fichiers sans lien avec les unités (galerie, vidéos, plan, ancres, contrôles
-  L99, bandeau L98, acceptation L120 R17, densité 1440) tombent aussi sur la base, clic « jamais stable » ou délai ; à
-  vérifier par la CI.
+- Porte du 30-11 rouge (délai dépassé) : Chromium, même sans fenêtre, ne produisait plus aucune image avec `DISPLAY=:0`
+  (WSLg) dans l'environnement — ni rAF ni capture, chaque clic attendait 30 s un élément « stable », sur toutes les pages.
+  `frontend/scripts/navigateur-sans-ecran.mjs` (`sansEcran`) retire `DISPLAY` et `WAYLAND_DISPLAY` au chargement de
+  `vitest.e2e.config.ts` et `vitest.acceptation.config.ts` (les processus de test et Chromium en héritent), comme en CI.
+  Garde `scripts/navigateur-sans-ecran.test.mjs`. Un script qui lance Chromium hors de ces configs (liens:crawl, densite)
+  n'est pas couvert.

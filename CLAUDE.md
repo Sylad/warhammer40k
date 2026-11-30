@@ -332,6 +332,7 @@ chaînes aussi depuis L76 : seuls les ajouts et retraits de l'utilisateur resten
 `npm run build` du frontend, puis `npm run test:e2e` sur ce dist (L244 : la porte joue les mêmes e2e que « Contrôles frontend », ~4 min 30 s). L256 : en CI, les e2e sont partagés entre deux jobs parallèles (`E2E_PARTIE=k/2`, partage par durées de `frontend/scripts/e2e-durees.json`, `scripts/e2e-parties.mjs`) ; un nouveau fichier e2e prend sa durée mesurée dans cette table (garde `e2e-parties.test.mjs`), et `ci-frontend-checks.test.mjs` refuse un délai d'étape sous ×1,5 la partie la plus longue. Les acceptations rouges restent hors de la porte (exclues par `vitest.config.ts`,
 lancées seules par `accept:`). `orchestrate.precheck: true` (Sonnet), plus `local` (cadence L328). Toute
 commande déclarée se vérifie verte sur main avant d'être écrite.
+Les configs `vitest.e2e.config.ts` et `vitest.acceptation.config.ts` retirent `DISPLAY` / `WAYLAND_DISPLAY` (`scripts/navigateur-sans-ecran.mjs`, L134) : avec l'écran WSLg, Chromium sans fenêtre ne peignait plus rien (clics jamais « stables », porte hors délai).
 Une acceptation qui importe `playwright-core` (navigateur réel, `dist` requis) tourne par `npm run test:e2e` (`vitest.e2e.config.ts`, 30 s par cas, après `npm run build`, Chromium installé) : `vitest.config.ts` l'exclut quel que soit `vert`.
 
 ## Plan, sessions et revue UX (cadence)
