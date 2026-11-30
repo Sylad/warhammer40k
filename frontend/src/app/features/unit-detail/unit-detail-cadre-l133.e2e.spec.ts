@@ -92,7 +92,8 @@ describe.skipIf(!built || !chromium)('fiche unité — cadre du panneau Fiche te
 
   for (const width of [1440, 390]) {
     it(`R7 — scan pas encore chargé à ${width} px : la place d'un scan 898×596 est réservée (cadre au rapport 898/596, pas 0 px)`, async () => {
-      // Le HEAD de la fiche répond 200 (l'image devient une fiche technique) ; le GET du scan est retenu,
+      // L'API annonce la fiche (`imageLocale: 'fiche'`, L134 ; le HEAD n'est plus envoyé, sa réponse reste pour une
+      // API antérieure) ; le GET du scan est retenu,
       // jamais servi pendant la mesure : seuls les attributs width/height de l'<img> donnent sa hauteur au cadre.
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });
       ctx.setDefaultTimeout(5000);

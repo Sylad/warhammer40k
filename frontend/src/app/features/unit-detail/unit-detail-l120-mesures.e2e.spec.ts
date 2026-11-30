@@ -31,7 +31,7 @@ describe.skipIf(!built || !chromium)('fiche unité — focus rendu et hero sans 
   let ctx: BrowserContext;
   let page: Page;
 
-  /** `figure: true` : la fiche technique répond 200 ; sinon HEAD en 404 et wiki vide (le serveur de test répond déjà `imageUrl: null`). */
+  /** `figure: true` : la fiche technique répond 200 ; sinon le scan annoncé par `imageLocale` (L134) répond 404 : l'image en échec retire la figure, sans repli sur le wiki. */
   async function open(width: number, figure: boolean): Promise<void> {
     ctx = await browser.newContext({ viewport: { width, height: 900 } });
     ctx.setDefaultTimeout(5000);
@@ -43,7 +43,7 @@ describe.skipIf(!built || !chromium)('fiche unité — focus rendu et hero sans 
     await page.goto(`${base}/units/${UNIT}`);
     await page.locator('.hero h1').first().waitFor();
     if (figure) await page.locator('.hero figure img').waitFor({ state: 'visible' });
-    else await page.waitForTimeout(600); // laisse le HEAD (404) et le wiki (vide) se résoudre
+    else await page.waitForTimeout(600); // laisse le scan (404) échouer et la figure disparaître
   }
 
   beforeAll(async () => {

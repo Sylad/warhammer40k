@@ -73,6 +73,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/subfaction-detail/subfaction-bandeau-l98.e2e.spec.ts'),
   // L133 : fiche unité, le cadre du panneau Aperçu « Fiche technique » épouse le rapport du scan (vide mesuré à 1440 et 390 px).
   path.resolve(__dirname, 'src/app/features/unit-detail/unit-detail-cadre-l133.e2e.spec.ts'),
+  // L134 : les images d'unité viennent du champ imageLocale de /api/units — aucun HEAD, aucun index L222, aucun 404 d'image.
+  path.resolve(__dirname, 'src/app/features/unit-detail/unit-image-locale-l134.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

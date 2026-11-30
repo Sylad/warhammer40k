@@ -177,8 +177,10 @@ Sylvain est fan du **lore narratif** (Primarques, Saints, Phaerons, scènes épi
 (`resoudreImageUnite`, `core/utils/local-unit-image.ts`) : `fiche` → `datasheetUrl`, `portrait` → `portraitUrl`,
 `null` → wiki (`wikiQuery ?? nom`, présenté comme portrait) ; une résolution par unité et par visite (échec du wiki
 non gardé). `getWikiImage` garde de même chaque réponse par texte pendant la visite, sauf `erreur: true` ou une
-erreur HTTP (« Réessayer » redemande). Champ absent (API antérieure, serveur des e2e qui sert le seed brut) : repli
-index L222 puis HEAD (`localUnitImage`). Dans un effet qui remplit une Map d'images, lire la Map en `untracked` et
+erreur HTTP (« Réessayer » redemande). Champ absent (API antérieure) : repli index L222 puis HEAD (`localUnitImage`).
+Le serveur des e2e (`src/testing/dist-server.ts`) calcule `imageLocale` comme le contrôleur et sert les JPEG de
+`backend/public` ; `unit-image-locale-l134.e2e.spec.ts` compte zéro HEAD, zéro index, zéro 404 d'image (fiche unité et
+fiche faction) et `dist-server-image-locale-l134.spec.ts` compare le nom du champ aux quatre endroits qui l'écrivent. Dans un effet qui remplit une Map d'images, lire la Map en `untracked` et
 noter la carte demandée : sinon chaque image reçue relance l'effet, qui redemande les cartes en attente (QA du 15-10,
 wiki « Sanguinius » ×8). Le faux service des tests (`fakeWarhammerService`) fournit `unitImage` par la vraie résolution.
 

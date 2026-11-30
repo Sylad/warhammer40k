@@ -133,3 +133,19 @@
   2 = aucune erreur tsc, deux `@ts-expect-error` de fichiers de test (breadcrumb.utils.spec.ts, densite-pilotes-l40.e2e.spec.ts)
   comptés comme directives (cadence lit tous les fichiers suivis sous `dir`, pas seulement ceux du tsconfig). Retirer un
   de ces commentaires fait baisser la base. Temps ajouté à la porte ≈ 12 s.
+
+## Images d'unité — `imageLocale` de bout en bout (L134, suite de revue)
+
+- `/api/units` et `/api/units/:id` portent `imageLocale` (`'fiche'` | `'portrait'` | `null`), calculé par `UnitsController`
+  depuis `backend/public/{datasheets,portraits}` ; le frontend n'envoie plus de HEAD ni ne lit l'index L222 (repli réservé à
+  une API sans le champ). README à jour (images locales, fiche unité L120, index L222).
+- Le serveur des e2e (`frontend/src/testing/dist-server.ts`) calcule le même champ et sert les vrais JPEG de `backend/public`
+  (GET et HEAD, 404 si absent) ainsi que l'index réel ; les e2e de la fiche unité et des fiches faction passent donc par le
+  chemin de prod. Les e2e qui interceptent `**/api/images/datasheets/**` gardent la main sur l'image.
+- Gardes : `unit-image-locale-l134.e2e.spec.ts` (fiche sm-tactique, portrait csm-horus, `null` forcé → wiki, fiche faction
+  space-marines : zéro HEAD, zéro index, zéro 404 d'image, requêtes externes coupées) ; `dist-server-image-locale-l134.spec.ts`
+  (hors e2e, dans la porte) : même nom de champ dans modèle et contrôleur backend, modèle frontend et serveur des e2e, et
+  valeur de chaque unité égale à celle des dossiers.
+- Banc e2e de cette machine (30-11) : plusieurs fichiers sans lien avec les unités (galerie, vidéos, plan, ancres, contrôles
+  L99, bandeau L98, acceptation L120 R17, densité 1440) tombent aussi sur la base, clic « jamais stable » ou délai ; à
+  vérifier par la CI.
