@@ -1541,9 +1541,10 @@ lots:
     finished: 2026-11-27
   - id: L134
     title: "Images d'unité : plus de sonde 404 ni de résolutions répétées — porter le type d'image (fiche/portrait/aucune) dans /api/units ou un endpoint unique /api/images/units/:id, et une seule résolution par carte et par visite (QA prod 15-10 : HEAD datasheets/inq-ravenor ×5, wiki-image Sanguinius ×8 sur /units/sm-tactique, 404 console sur les 14 portraits)"
-    status: todo
+    status: doing
     estimate: 0.5
     created: 2026-10-15
+    started: 2026-11-30
   - id: L135
     title: "QA : docs/qa/expectations.md — /factions/:id : une faction sans sous-faction (inquisition) n'a pas de section sous-factions, /api/subfactions?factionId= peut répondre [] (QA prod 15-10)"
     status: done
