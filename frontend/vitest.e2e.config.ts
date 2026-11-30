@@ -49,8 +49,6 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/gallery/gallery-pagination-l71.e2e.spec.ts'),
   // L239 : un filtre de la Galerie ou des Vidéos ne fait plus sauter la page (scrollY mesuré, 390 et 1440 px).
   path.resolve(__dirname, 'src/app/features/filtres-defilement-l239.e2e.spec.ts'),
-  // L241/t1 : Vidéos de 761 à 1220 px, rappel du compte et de l'état vide en tête de « Filtres avancés ».
-  path.resolve(__dirname, 'src/app/features/videos/videos-rappel-compte-l241.e2e.spec.ts'),
   // L242 : Vidéos, « Effacer les filtres » de l'état vide : le focus va au premier résultat revenu, jamais sur body.
   path.resolve(__dirname, 'src/app/features/videos/videos-effacer-l242.e2e.spec.ts'),
   // L108 : Galerie au bureau, le panneau Filtres reste collant sans recouvrir Artistes / Collections (1440, 1300, 1024, 390 px).
@@ -59,6 +57,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/gallery/gallery-artiste-actif-l248.e2e.spec.ts'),
   // L107 : Vidéos, le ▶ d'une carte ne recouvre jamais le titre (1440, 1024, 390 px, titres réels et allongés).
   path.resolve(__dirname, 'src/app/features/videos/videos-play-l107.e2e.spec.ts'),
+  // L140 : Vidéos, barre recherche + puces + tri + compte sous « Toutes les vidéos », premier résultat ≤ 120 px dessous.
+  path.resolve(__dirname, 'src/app/features/videos/videos-barre-l140.e2e.spec.ts'),
   // L96 : /factions, chargement, erreur avec « Réessayer », recherche vide avec « Effacer les filtres », compte annoncé.
   path.resolve(__dirname, 'src/app/features/factions/factions-etats-l96.e2e.spec.ts'),
   // L67 : /plan#<lot> amène la carte sous la barre (espace réservé en fin de page), sans vide en navigation ordinaire.

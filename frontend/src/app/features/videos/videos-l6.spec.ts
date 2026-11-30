@@ -53,7 +53,6 @@ const liste = (el: HTMLElement) => el.querySelector('[data-testid="liste-videos"
 const titresListe = (el: HTMLElement) => Array.from(liste(el).querySelectorAll('.video-title')).map((t) => t.textContent!.trim());
 const nombreResultats = (el: HTMLElement) => parseInt(el.querySelector('.results-count')!.textContent!, 10);
 const puces = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLButtonElement>('.filters .filter'));
-const lignes = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLButtonElement>('.check-row'));
 const bouton = (el: HTMLElement, texte: string) =>
   Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent!.includes(texte));
 
@@ -74,49 +73,33 @@ describe('L6 t1 — catalogue complet et compteurs justes', () => {
     expect(titresListe(el)).toEqual(['The Fallen Crown']);
   });
 
-  it('chaque compteur de Filtres avancés égale le nombre de résultats obtenu en activant le filtre', async () => {
+  // L140 : « Filtres avancés » supprimés ; leurs filtres utiles sont des puces (Courte < 10 min, Long format ≥ 30 min).
+  it('chaque puce donne le nombre de résultats attendu, et la recherche s’y ajoute', async () => {
     const { f, el } = await rendre();
-    const attendus: number[] = [];
-    for (const ligne of lignes(el)) attendus.push(parseInt(ligne.querySelector('.count')!.textContent!, 10));
-    expect(attendus).toEqual([2, 2, 3, 3]);
-    for (let i = 0; i < attendus.length; i++) {
-      lignes(el)[i].click();
+    const attendus: Record<string, number> = { Tous: 5, Lore: 2, Animations: 3, Officiel: 0, FR: 3, EN: 2, Courte: 2, 'Long format': 2 };
+    for (const [nom, n] of Object.entries(attendus)) {
+      puces(el).find((p) => p.textContent!.trim() === nom)!.click();
       await maj(f);
-      expect(nombreResultats(el), `filtre ${i}`).toBe(attendus[i]);
-      lignes(el)[i].click();
-      await maj(f);
+      expect(nombreResultats(el) || 0, nom).toBe(n);
     }
-  });
-
-  it('le compteur tient compte de la recherche et de la puce déjà actives', async () => {
-    const { f, el } = await rendre();
-    puces(el).find((p) => p.textContent!.trim() === 'EN')!.click();
+    puces(el).find((p) => p.textContent!.trim() === 'Long format')!.click();
+    f.componentInstance.searchQuery.set('film');
     await maj(f);
-    // EN : « Film complet » (long) et « Format moyen » ; un seul est « Long format »
-    expect(parseInt(lignes(el)[1].querySelector('.count')!.textContent!, 10)).toBe(1);
-    lignes(el)[1].click();
-    await maj(f);
-    expect(nombreResultats(el)).toBe(1);
+    expect(titresListe(el)).toEqual(['Film complet']);
   });
 });
 
 describe('L6 t2 — filtres accessibles', () => {
-  it('les 6 puces portent aria-pressed et suivent leur état', async () => {
+  it('les 8 puces (L140), sans doublon, portent aria-pressed et suivent leur état', async () => {
     const { f, el } = await rendre();
-    expect(puces(el)).toHaveLength(6);
-    expect(puces(el).map((p) => p.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false']);
-    puces(el)[2].click();
+    expect(puces(el).map((p) => p.textContent!.trim())).toEqual(['Tous', 'Lore', 'Animations', 'Officiel', 'FR', 'EN', 'Courte', 'Long format']);
+    expect(puces(el).map((p) => p.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false', 'false', 'false']);
+    puces(el)[6].click();
     await maj(f);
-    expect(puces(el).map((p) => p.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true', 'false', 'false', 'false']);
-  });
-
-  it('les 4 filtres avancés portent aria-pressed et suivent leur état', async () => {
-    const { f, el } = await rendre();
-    expect(lignes(el)).toHaveLength(4);
-    expect(lignes(el).every((l) => l.getAttribute('aria-pressed') === 'false')).toBe(true);
-    lignes(el)[1].click();
-    await maj(f);
-    expect(lignes(el).map((l) => l.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false', 'false']);
+    expect(puces(el).map((p) => p.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false', 'false', 'false', 'true', 'false']);
+    expect(el.querySelector('.filters')!.getAttribute('role')).toBe('group');
+    expect(el.textContent).not.toContain('Filtres avancés');
+    expect(el.textContent).not.toContain('FR uniquement');
   });
 
   it('le tri a le nom « Trier par » et la recherche une étiquette', async () => {
@@ -154,7 +137,6 @@ describe('L6 t3 — états de la liste', () => {
   it('pendant le chargement : ni « 0 résultat », ni « Aucune vidéo ne correspond », ni compteurs à 0', async () => {
     const { el } = await rendre({ videos$: NEVER });
     expect(el.querySelector('.results-count')).toBeNull();
-    expect(el.querySelectorAll('.check-row .count')).toHaveLength(0);
     expect(liste(el).querySelector('[data-testid="chargement-liste"]')).not.toBeNull();
     expect(el.textContent).not.toContain('Aucune vidéo ne correspond');
   });
@@ -179,7 +161,6 @@ describe('L6 t3 — états de la liste', () => {
     expect(liste(el).querySelector('[data-testid="filtres-vides"]')).toBeNull();
     expect(f.componentInstance.searchQuery()).toBe('');
     expect(f.componentInstance.activeFilter()).toBe('all');
-    expect(f.componentInstance.sidebarFilters().size).toBe(0);
     expect(nombreResultats(el)).toBe(VIDEOS.length);
   });
 
@@ -235,9 +216,9 @@ describe('L6 t3 — états de la liste', () => {
 });
 
 describe('L6 t4 — édition et fenêtre « Ajouter une vidéo »', () => {
-  it('sans PIN : pas de « + Ajouter une vidéo »', async () => {
+  it('sans PIN : pas de « + Ajouter »', async () => {
     const { el } = await rendre();
-    expect(bouton(el, '+ Ajouter une vidéo')).toBeUndefined();
+    expect(bouton(el, '+ Ajouter')).toBeUndefined();
   });
 
   it('sans PIN : aucune carte n’a de ✕ de suppression', async () => {
@@ -264,9 +245,9 @@ describe('L6 t4 — édition et fenêtre « Ajouter une vidéo »', () => {
     expect(el.querySelector('.vc-delete')).toBeNull();
   });
 
-  it('avec un PIN saisi : « + Ajouter une vidéo » apparaît', async () => {
+  it('avec un PIN saisi : « + Ajouter » apparaît', async () => {
     const { el } = await rendre({}, '1234');
-    expect(bouton(el, '+ Ajouter une vidéo')).toBeDefined();
+    expect(bouton(el, '+ Ajouter')).toBeDefined();
   });
 
   it('« Mode édition » du pied demande le PIN ; « Quitter l’édition » le retire', async () => {
@@ -276,17 +257,17 @@ describe('L6 t4 — édition et fenêtre « Ajouter une vidéo »', () => {
     bouton(el, 'Mode édition')!.click();
     await maj(f);
     expect(pin.pin()).toBe('4321');
-    expect(bouton(el, '+ Ajouter une vidéo')).toBeDefined();
+    expect(bouton(el, '+ Ajouter')).toBeDefined();
     bouton(el, 'Quitter l’édition')!.click();
     await maj(f);
     expect(pin.pin()).toBeNull();
-    expect(bouton(el, '+ Ajouter une vidéo')).toBeUndefined();
+    expect(bouton(el, '+ Ajouter')).toBeUndefined();
   });
 
   async function ouvrir(): Promise<Rendu & { ajout: HTMLButtonElement }> {
     const r = await rendre({}, '1234');
     document.body.appendChild(r.el);
-    const ajout = bouton(r.el, '+ Ajouter une vidéo')!;
+    const ajout = bouton(r.el, '+ Ajouter')!;
     ajout.focus();
     ajout.click();
     await maj(r.f);
@@ -397,7 +378,7 @@ describe('L6 t4 — édition et fenêtre « Ajouter une vidéo »', () => {
     const r = await rendre({ importVideo }, '1234');
     const { f, el } = r;
     document.body.appendChild(el);
-    bouton(el, '+ Ajouter une vidéo')!.click();
+    bouton(el, '+ Ajouter')!.click();
     await maj(f);
     await new Promise((x) => setTimeout(x, 0));
     f.componentInstance.preview.set(apercu);
@@ -414,7 +395,7 @@ describe('L6 t4 — édition et fenêtre « Ajouter une vidéo »', () => {
     const r = await rendre({ importVideo: () => throwError(() => ({ error: { message: 'Refusé' } })) }, '1234');
     const { f, el } = r;
     document.body.appendChild(el);
-    bouton(el, '+ Ajouter une vidéo')!.click();
+    bouton(el, '+ Ajouter')!.click();
     await maj(f);
     await new Promise((x) => setTimeout(x, 0));
     f.componentInstance.preview.set(apercu);

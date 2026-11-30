@@ -8,12 +8,15 @@ import { WarhammerService, VideoPreview, VideoImportBody } from '../../core/serv
 import type { Video, Channel } from '../../core/models/models';
 import { PinService } from '../../core/services/pin.service';
 import { toSafeSignal } from '../../shared/safe-signal';
-import { avantFiltre, relacherColonneTenue } from '../../core/utils/resultats-en-vue';
+import { avantFiltre } from '../../core/utils/resultats-en-vue';
 
-type FilterKey = 'all' | 'lore' | 'animation' | 'official' | 'FR' | 'EN';
+type FilterKey = 'all' | 'lore' | 'animation' | 'official' | 'FR' | 'EN' | 'short' | 'long';
 type SortKey = 'recommended' | 'duration' | 'channel' | 'recent';
-type SidebarFilter = 'short' | 'long' | 'fr' | 'animation';
 
+/**
+ * L140 : une seule rangée de puces (une seule active), qui reprend les anciens « Filtres avancés » utiles
+ * (Courte, Long format) ; « FR uniquement » et le second « Animations » étaient des doublons, retirés.
+ */
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'Tous' },
   { key: 'lore', label: 'Lore' },
@@ -21,14 +24,12 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'official', label: 'Officiel' },
   { key: 'FR', label: 'FR' },
   { key: 'EN', label: 'EN' },
+  { key: 'short', label: 'Courte' },
+  { key: 'long', label: 'Long format' },
 ];
 
-const SIDEBAR_OPTIONS: { key: SidebarFilter; label: string }[] = [
-  { key: 'short', label: 'Durée courte' },
-  { key: 'long', label: 'Long format' },
-  { key: 'fr', label: 'FR uniquement' },
-  { key: 'animation', label: 'Animations' },
-];
+/** Mise en page téléphone de cette page (`@media (max-width: 760px)` de videos.component.scss). */
+const TELEPHONE = '(max-width: 760px)';
 
 @Component({
   selector: 'app-videos',
@@ -80,36 +81,6 @@ const SIDEBAR_OPTIONS: { key: SidebarFilter; label: string }[] = [
         <div class="featured-grid attente" aria-hidden="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
       }
       @if (!loadError() && !waitingForVideo()) {
-
-      <!-- TOOLBAR -->
-      <section class="toolbar">
-        <input
-          class="search"
-          type="text"
-          aria-label="Rechercher une vidéo"
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)"
-          placeholder="Rechercher une vidéo, une chaîne, un sujet..." />
-        <div class="filters">
-          @for (f of filters; track f.key) {
-            <button class="filter" type="button"
-              [class.active]="activeFilter() === f.key"
-              [attr.aria-pressed]="activeFilter() === f.key"
-              (click)="choisirFiltre(f.key)">{{ f.label }}</button>
-          }
-        </div>
-        <select class="select" aria-label="Trier par"
-          [ngModel]="sortOrder()"
-          (ngModelChange)="sortOrder.set($event)">
-          <option value="recommended">Tri : recommandées</option>
-          <option value="duration">Durée</option>
-          <option value="channel">Chaîne</option>
-          <option value="recent">Récentes</option>
-        </select>
-        @if (editMode()) {
-          <button class="add-btn" type="button" (click)="openAddVideo($event)">+ Ajouter une vidéo</button>
-        }
-      </section>
 
       <!-- ADD VIDEO MODAL -->
       @if (addVideoOpen()) {
@@ -280,15 +251,45 @@ const SIDEBAR_OPTIONS: { key: SidebarFilter; label: string }[] = [
           </section>
 
           <!-- TOUTES LES VIDEOS -->
-          <section #listeVideos class="section" data-testid="liste-videos" tabindex="-1">
-            <header class="section-head">
-              <div>
+          <!-- L140 : titre, barre (recherche, puces, tri, compte) puis la grille, sans rien entre eux -->
+          <section #listeVideos class="section liste" data-testid="liste-videos" tabindex="-1">
+            <header class="liste-tete">
+              <div class="liste-titre">
                 <h2>Toutes les vidéos</h2>
-                <p>Catalogue filtrable des contenus ajoutés au codex.</p>
+                @if (editMode()) {
+                  <button class="add-btn" type="button" aria-label="Ajouter une vidéo" (click)="openAddVideo($event)">+ Ajouter</button>
+                }
               </div>
-              @if (loaded()) {
-                <span class="results-count" role="status" aria-live="polite">{{ filteredVideos().length }} résultat{{ filteredVideos().length > 1 ? 's' : '' }}</span>
-              }
+              <div class="toolbar" data-testid="barre-videos">
+                <input
+                  class="search"
+                  type="text"
+                  aria-label="Rechercher une vidéo"
+                  [ngModel]="searchQuery()"
+                  (ngModelChange)="searchQuery.set($event)"
+                  placeholder="Rechercher une vidéo, une chaîne…" />
+                <div class="filters" role="group" aria-label="Filtrer les vidéos">
+                  @for (f of filters; track f.key) {
+                    <button class="filter" type="button"
+                      [class.active]="activeFilter() === f.key"
+                      [attr.aria-pressed]="activeFilter() === f.key"
+                      (click)="choisirFiltre(f.key)">{{ f.label }}</button>
+                  }
+                </div>
+                <div class="toolbar-fin">
+                  <select class="select" aria-label="Trier par"
+                    [ngModel]="sortOrder()"
+                    (ngModelChange)="sortOrder.set($event)">
+                    <option value="recommended">Tri : recommandées</option>
+                    <option value="duration">Durée</option>
+                    <option value="channel">Chaîne</option>
+                    <option value="recent">Récentes</option>
+                  </select>
+                  @if (loaded()) {
+                    <span class="results-count" role="status" aria-live="polite">{{ filteredVideos().length }} résultat{{ filteredVideos().length > 1 ? 's' : '' }}</span>
+                  }
+                </div>
+              </div>
             </header>
             @if (!loaded()) {
               <div class="empty" role="status" data-testid="chargement-liste">Chargement des vidéos…</div>
@@ -338,45 +339,8 @@ const SIDEBAR_OPTIONS: { key: SidebarFilter; label: string }[] = [
           </section>
         </div>
 
-        <!-- SIDEBAR -->
+        <!-- SIDEBAR : « Vidéos récentes » seule, collante au bureau (L140) -->
         <aside class="sidebar">
-          <section class="side-panel">
-            <h3>Filtres avancés</h3>
-            <!-- L241/t1 : de 761 à 1220 px, la rangée pressée reste sous le pointeur et la liste est hors de l'écran :
-                 le compte (et l'état vide) est rappelé dans le panneau, au-dessus OU au-dessous des rangées — la place
-                 qui est en vue au clic. Les deux places gardent leur hauteur : rien ne bouge quand le rappel change. -->
-            <div class="rappel-place" #rappelHaut>
-              @if (placeRappel() === 'haut') { <ng-container [ngTemplateOutlet]="rappelCompte" /> }
-            </div>
-            @for (sf of sidebarOptions; track sf.key) {
-              <button class="check-row" type="button"
-                [class.active]="sidebarFilters().has(sf.key)"
-                [attr.aria-pressed]="sidebarFilters().has(sf.key)"
-                (click)="toggleSidebar(sf.key, $any($event.currentTarget))">
-                <span class="cr-label">
-                  <span class="dot" [class.on]="sidebarFilters().has(sf.key)"></span>
-                  {{ sf.label }}
-                </span>
-                @if (loaded()) { <span class="count">{{ counts()[sf.key] }}</span> }
-              </button>
-            }
-            <div class="rappel-place bas" #rappelBas>
-              @if (placeRappel() === 'bas') { <ng-container [ngTemplateOutlet]="rappelCompte" /> }
-            </div>
-            <ng-template #rappelCompte>
-              @if (loaded() && videos().length > 0) {
-                <!-- aria-hidden : le compte est déjà annoncé par la région live de la liste (une seule annonce) -->
-                <div class="rappel-compte" data-testid="rappel-compte-videos">
-                  @if (filteredVideos().length === 0) {
-                    <span aria-hidden="true">Aucun résultat</span>
-                    <button type="button" class="rappel-effacer" (click)="effacerDepuisRappel()">Effacer les filtres</button>
-                  } @else {
-                    <span aria-hidden="true">{{ filteredVideos().length }} résultat{{ filteredVideos().length > 1 ? 's' : '' }}</span>
-                  }
-                </div>
-              }
-            </ng-template>
-          </section>
           <section class="side-panel">
             <h3>Vidéos récentes</h3>
             @for (v of recentVideos(); track v.id) {
@@ -427,7 +391,6 @@ export class VideosComponent {
   private readonly sanitizer = inject(DomSanitizer);
 
   readonly filters = FILTERS;
-  readonly sidebarOptions = SIDEBAR_OPTIONS;
 
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -452,7 +415,6 @@ export class VideosComponent {
   readonly searchQuery = signal('');
   readonly activeFilter = signal<FilterKey>('all');
   readonly sortOrder = signal<SortKey>('recommended');
-  readonly sidebarFilters = signal<Set<SidebarFilter>>(new Set());
   /** La fenêtre suit l'adresse : ouvrir ou fermer, c'est naviguer (R2, R3). */
   readonly selectedVideo = computed(() => {
     const id = this.videoParam();
@@ -463,10 +425,6 @@ export class VideosComponent {
 
   @ViewChild('pageTitle') private pageTitle?: ElementRef<HTMLElement>;
   @ViewChild('listeVideos') private listeVideos?: ElementRef<HTMLElement>;
-  @ViewChild('rappelHaut') private rappelHaut?: ElementRef<HTMLElement>;
-  @ViewChild('rappelBas') private rappelBas?: ElementRef<HTMLElement>;
-  /** L241/t1 : place du rappel du compte dans « Filtres avancés » (761 à 1220 px), choisie au clic d'une rangée. */
-  readonly placeRappel = signal<'haut' | 'bas'>('haut');
   /** Bouton qui a ouvert la fenêtre « Ajouter une vidéo » : il récupère le focus à la fermeture. */
   private addOpener: HTMLElement | null = null;
   /** « Réessayer » : le bouton disparaît avec le bandeau, le focus va sur la liste une fois chargée (WCAG 2.4.3). */
@@ -481,9 +439,13 @@ export class VideosComponent {
   // Pagination par section (3 sections indépendantes)
   static readonly PAGE_FEATURED = 3;
   static readonly PAGE_CHANNELS = 6;
+  /** L140 : au téléphone, les chaînes sont repliées à 3 (la barre des vidéos remonte d'autant). */
+  static readonly PAGE_CHANNELS_TELEPHONE = 3;
   static readonly PAGE_ALL = 9;
   readonly featuredLimit = signal(VideosComponent.PAGE_FEATURED);
-  readonly channelsLimit = signal(VideosComponent.PAGE_CHANNELS);
+  private readonly pageChannels = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(TELEPHONE).matches
+    ? VideosComponent.PAGE_CHANNELS_TELEPHONE : VideosComponent.PAGE_CHANNELS;
+  readonly channelsLimit = signal(this.pageChannels);
   readonly allLimit = signal(VideosComponent.PAGE_ALL);
 
   readonly addVideoOpen = signal(false);
@@ -506,14 +468,6 @@ export class VideosComponent {
   readonly featuredVideos = computed(() => this.videos().filter(v => v.featured));
   readonly displayedFeatured = computed(() => this.featuredVideos().slice(0, this.featuredLimit()));
   readonly displayedChannels = computed(() => this.channels().slice(0, this.channelsLimit()));
-
-  /** Résultats obtenus en ajoutant ce filtre avancé à la recherche et à la puce actives (un compteur = ce que le clic affiche). */
-  readonly counts = computed(() => {
-    const base = this.afterSearchAndChip();
-    const sidebar = this.sidebarFilters();
-    const withFilter = (key: SidebarFilter) => this.applySidebar(base, new Set([...sidebar, key])).length;
-    return { short: withFilter('short'), long: withFilter('long'), fr: withFilter('fr'), animation: withFilter('animation') };
-  });
 
   readonly recentVideos = computed(() => this.videos().slice(-3).reverse());
   readonly displayedAll = computed(() => this.filteredVideos().slice(0, this.allLimit()));
@@ -540,13 +494,17 @@ export class VideosComponent {
       list = list.filter(v => v.language === 'FR' || v.language === 'FR/EN');
     } else if (filter === 'EN') {
       list = list.filter(v => v.language === 'EN' || v.language === 'FR/EN' || v.language === 'Sans dialogue');
+    } else if (filter === 'short') {
+      list = list.filter(v => this.isShort(v.duration));
+    } else if (filter === 'long') {
+      list = list.filter(v => this.isLong(v.duration));
     }
     return list;
   });
 
   readonly filteredVideos = computed(() => {
     const sort = this.sortOrder();
-    let list = this.applySidebar(this.afterSearchAndChip(), this.sidebarFilters());
+    let list = this.afterSearchAndChip();
 
     if (sort === 'duration') {
       list = [...list].sort((a, b) => this.durationSec(a.duration) - this.durationSec(b.duration));
@@ -559,14 +517,13 @@ export class VideosComponent {
     return list;
   });
 
-  /** Les filtres actifs, nommés (recherche, puce, filtres avancés), pour l'état vide. */
+  /** Les filtres actifs, nommés (recherche, puce), pour l'état vide. */
   readonly activeFiltersLabel = computed(() => {
     const noms: string[] = [];
     const q = this.searchQuery().trim();
     if (q) noms.push(`« ${q} »`);
     const puce = FILTERS.find(f => f.key === this.activeFilter());
     if (puce && puce.key !== 'all') noms.push(puce.label);
-    for (const o of SIDEBAR_OPTIONS) if (this.sidebarFilters().has(o.key)) noms.push(o.label);
     return noms.length ? noms.join(' · ') : 'ces filtres';
   });
 
@@ -584,7 +541,6 @@ export class VideosComponent {
     inject(DestroyRef).onDestroy(() => {
       this.videosSub?.unsubscribe();
       this.setBackgroundInert(false);
-      relacherColonneTenue(); // r4 de L240 : hauteur tenue de « Filtres avancés » et son écouteur resize
     });
 
     effect(() => {
@@ -635,18 +591,9 @@ export class VideosComponent {
     });
   }
 
-  private applySidebar(list: Video[], sidebar: ReadonlySet<SidebarFilter>): Video[] {
-    if (sidebar.has('short')) list = list.filter(v => this.isShort(v.duration));
-    if (sidebar.has('long')) list = list.filter(v => this.isLong(v.duration));
-    if (sidebar.has('fr')) list = list.filter(v => v.language === 'FR');
-    if (sidebar.has('animation')) list = list.filter(v => v.category === 'animation');
-    return list;
-  }
-
   clearFilters(): void {
     this.searchQuery.set('');
     this.activeFilter.set('all');
-    this.sidebarFilters.set(new Set());
   }
 
   /** Le fond CSS n'émet aucun événement d'erreur : on charge la vignette dans un `Image` pour voir qu'elle est absente (réseau coupé) ou remplacée par l'image 120×90 du 404. */
@@ -669,57 +616,6 @@ export class VideosComponent {
   }
 
   /**
-   * `bouton` : la rangée pressée ; au bureau la colonne est collée, le défilement la garde sous la barre (L240). Entre le
-   * téléphone et le bureau (colonne sous la liste, pas collée), la rangée reste sous le pointeur (L241) ; au téléphone,
-   * les résultats sont ramenés en vue (L239).
-   */
-  toggleSidebar(key: SidebarFilter, bouton?: HTMLElement | null): void {
-    const set = new Set(this.sidebarFilters());
-    if (set.has(key)) set.delete(key); else set.add(key);
-    const sousLePointeur = typeof window.matchMedia === 'function' && window.matchMedia(VideosComponent.HORS_TELEPHONE).matches;
-    const place = this.placeEnVue();
-    this.filtrer(() => {
-      this.placeRappel.set(place);
-      this.sidebarFilters.set(set);
-      this.allLimit.set(VideosComponent.PAGE_ALL);  // reset pagination "Toutes" sur changement filtre
-    }, bouton, sousLePointeur);
-  }
-
-  /**
-   * L241/t1 : la rangée pressée ne bouge pas (L241), donc le panneau non plus ; le rappel va à la place réservée qui est
-   * entièrement dans la fenêtre, sous la barre (`scroll-padding-top`) : en haut de préférence, sinon en bas. Rangée juste
-   * sous la barre ou fin de page : le haut est caché, le bas est en vue ; rangée au bas de la fenêtre : l'inverse.
-   */
-  private placeEnVue(): 'haut' | 'bas' {
-    const haut = this.rappelHaut?.nativeElement;
-    const bas = this.rappelBas?.nativeElement;
-    if (!haut || !bas) return 'haut';
-    const bord = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const enVue = (e: HTMLElement) => {
-      const b = e.getBoundingClientRect();
-      return b.height > 0 && b.top >= bord - 1 && b.bottom <= window.innerHeight + 1;
-    };
-    return enVue(haut) || !enVue(bas) ? 'haut' : 'bas';
-  }
-
-  /**
-   * L241/t1 : « Effacer les filtres » du rappel. Le rappel reste sous le pointeur (même défilement que les rangées, L241) ;
-   * le bouton disparaît avec l'état vide, le focus va à la rangée voisine du rappel, dans le panneau.
-   */
-  effacerDepuisRappel(): void {
-    const place = this.placeRappel();
-    const slot = (place === 'haut' ? this.rappelHaut : this.rappelBas)?.nativeElement ?? null;
-    this.filtrer(() => {
-      this.clearFilters();
-      this.allLimit.set(VideosComponent.PAGE_ALL);
-    }, slot, true);
-    afterNextRender(() => {
-      const rangees = this.host.nativeElement.querySelectorAll<HTMLElement>('.check-row');
-      rangees[place === 'haut' ? 0 : rangees.length - 1]?.focus({ preventScroll: true });
-    }, { injector: this.injector });
-  }
-
-  /**
    * L242 : « Effacer les filtres » de l'état vide de la liste. Le bouton disparaît avec l'état vide : sans geste, le
    * focus retombait sur `body` (WCAG 2.4.3). Il va au premier résultat revenu, à la place de l'état vide (en tête de la
    * liste) ; le compte de la liste (`role=status`) passe de « 0 résultat » à « N résultats » et l'annonce.
@@ -735,9 +631,6 @@ export class VideosComponent {
     }, { injector: this.injector });
   }
 
-  /** Au-delà de la mise en page téléphone de cette page (`@media (max-width: 760px)` de videos.component.scss). */
-  static readonly HORS_TELEPHONE = '(min-width: 760.02px)';
-
   /** L240 : la puce déjà active ne change rien, donc rien ne bouge (ni page, ni focus). */
   choisirFiltre(key: FilterKey): void {
     if (key === this.activeFilter()) return;
@@ -745,12 +638,11 @@ export class VideosComponent {
   }
 
   /**
-   * L239 : puces au-dessus de « Toutes les vidéos », « Filtres avancés » dessous au téléphone (à côté, collés, au
-   * bureau). Pendant le changement, ni ancrage ni rabattement ne déplacent la page ; après le rendu, le titre et le
-   * compte de la liste sont en vue (sinon un défilement les y amène, focus sur la liste) — voir avantFiltre().
+   * L239 : pendant le changement, ni ancrage ni rabattement ne déplacent la page ; après le rendu, l'en-tête de la liste
+   * (titre, barre, compte : L140) est en vue (sinon un défilement l'y amène, focus sur la liste) — voir avantFiltre().
    */
-  private filtrer(appliquer: () => void, controle?: HTMLElement | null, sousLePointeur = false): void {
-    const fin = avantFiltre(controle, { sousLePointeur });
+  private filtrer(appliquer: () => void, controle?: HTMLElement | null): void {
+    const fin = avantFiltre(controle);
     appliquer();
     afterNextRender(() => fin(this.listeVideos?.nativeElement), { injector: this.injector });
   }
@@ -759,7 +651,7 @@ export class VideosComponent {
     this.revealMore(this.featuredLimit, VideosComponent.PAGE_FEATURED, this.featuredVideos().length, '.featured-grid .card-link');
   }
   loadMoreChannels(): void {
-    this.revealMore(this.channelsLimit, VideosComponent.PAGE_CHANNELS, this.channels().length, '.channel-grid .channel-card');
+    this.revealMore(this.channelsLimit, this.pageChannels, this.channels().length, '.channel-grid .channel-card');
   }
   loadMoreAll(): void {
     this.revealMore(this.allLimit, VideosComponent.PAGE_ALL, this.filteredVideos().length, '[data-testid="liste-videos"] .card-link');

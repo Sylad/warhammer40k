@@ -103,13 +103,16 @@ app-main-layout.texte-plus-grand #contenu app-unit-detail {
    barre d'outils gardait ses quatre colonnes et les filtres 50 px (« T/O/U/S », une lettre par ligne). */
 app-main-layout.contenu-1220 #contenu app-videos {
   .hero-content, .layout { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { position: relative; top: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sidebar { position: relative; top: auto; }
   .featured-grid { grid-template-columns: 1fr; }
   .channel-grid { grid-template-columns: repeat(2, 1fr); }
   .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 app-main-layout.contenu-760 #contenu app-videos {
-  .toolbar, .sidebar { grid-template-columns: minmax(0, 1fr); }
+  .hero, .hero-content { min-height: 0; }
+  .hero-panel { display: none; }
+  .toolbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "chips" "fin"; }
+  .toolbar-fin { justify-content: space-between; flex-wrap: wrap; }
   .video-grid, .channel-grid { grid-template-columns: 1fr; }
   .section-head { flex-direction: column; align-items: flex-start; }
 }

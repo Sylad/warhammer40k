@@ -1,7 +1,7 @@
 {
   "mesure": "Secondes par fichier, moyenne de deux mesures du 24-11 sur Big-Blue (32 cœurs, charge de 19 à 88 : autres runs en cours) — npm run test:e2e entier (924 s), puis chaque partie seule (1026 s) — d’après le rapport junit. Somme 976 s. Le runner GitHub (4 cœurs) donnait des durées voisines : 11 min avant L253 pour 701 s mesurées ici. À remettre à jour depuis les artefacts e2e-junit-<partie> de la CI.",
   "secondes": {
-    "src/app/features/filtres-defilement-l239.e2e.spec.ts": 122,
+    "src/app/features/filtres-defilement-l239.e2e.spec.ts": 30,
     "src/app/layout/main-layout/ancres.e2e.spec.ts": 110,
     "src/app/features/texte-200-reflux-l253.e2e.spec.ts": 165,
     "src/app/features/gallery/gallery-filtres-collants-l108.e2e.spec.ts": 98,
@@ -11,7 +11,6 @@
     "src/app/features/gallery/galerie-filtres-l49.acceptation.spec.ts": 43,
     "src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts": 35,
     "src/app/core/utils/section-anchor-href-l160.e2e.spec.ts": 32,
-    "src/app/features/videos/videos-rappel-compte-l241.e2e.spec.ts": 31,
     "src/app/features/plan/plan.e2e.spec.ts": 28,
     "src/app/layout/main-layout/espacement-texte.e2e.spec.ts": 26,
     "src/app/features/subfaction-detail/subfaction-bandeau-l98.e2e.spec.ts": 23,
@@ -32,6 +31,7 @@
     "src/app/features/lore-concepts/concepts-h1-l259.e2e.spec.ts": 5,
     "src/app/features/lore-concepts/concepts-h1-polices-l259.e2e.spec.ts": 6,
     "src/app/features/unit-detail/unit-detail-cadre-l133.e2e.spec.ts": 2,
-    "src/app/features/unit-detail/unit-image-locale-l134.e2e.spec.ts": 4
+    "src/app/features/unit-detail/unit-image-locale-l134.e2e.spec.ts": 4,
+    "src/app/features/videos/videos-barre-l140.e2e.spec.ts": 8
   }
 }

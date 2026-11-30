@@ -66,16 +66,29 @@
     }
     /* .hero-panel, .channel-mini, .avatar, .ch-info, .lang : src/styles/_videos-chaines.scss (L253, budget L29) */
 
-    /* TOOLBAR */
+    /* L140 : EN-TÊTE DE « TOUTES LES VIDÉOS » — titre (+ Ajouter à droite), puis la barre, puis la grille */
+    .liste-tete { margin-bottom: 18px; }
+    .liste-titre {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 18px;
+      margin-bottom: 14px;
+    }
+    .liste-titre h2 { margin: 0; }
     .toolbar {
       display: grid;
-      grid-template-columns: minmax(260px, 420px) 1fr auto auto;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "search fin" "chips chips";
+      gap: 12px 14px;
       align-items: center;
-      margin-bottom: 26px;
     }
+    .toolbar .search { grid-area: search; min-width: 0; }
+    .toolbar .filters { grid-area: chips; }
+    .toolbar-fin { grid-area: fin; display: flex; align-items: center; gap: 14px; min-width: 0; }
     .add-btn {
-      height: 44px;
+      min-height: 44px;
       padding: 0 16px;
       border: 1px solid var(--gold);
       background: rgba(8, 7, 6, 0.78);
@@ -272,9 +285,9 @@
     .search:focus, .select:focus { border-color: var(--border-strong); }
     .search::placeholder, .add-input::placeholder, .add-textarea::placeholder { color: var(--muted); opacity: 1; }
     .select { padding-right: 32px; cursor: pointer; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 16px) 19px, calc(100% - 11px) 19px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
-    .filters { display: flex; flex-wrap: wrap; gap: 9px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .filter {
-      height: 38px;
+      min-height: 44px;
       border: 1px solid rgba(201, 162, 74, 0.26);
       background: rgba(0, 0, 0, 0.42);
       color: var(--text);
@@ -308,7 +321,7 @@
       gap: 18px;
       margin-bottom: 16px;
     }
-    .section-head h2 {
+    .section-head h2, .liste-titre h2 {
       margin: 0;
       color: var(--gold-bright);
       font-family: var(--serif);
@@ -551,12 +564,13 @@
       letter-spacing: 0.09em;
       font-size: 1rem;
     }
-    .check-row, .recent-row {
+    .recent-row {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      min-height: 44px;
       padding: 10px 0;
       border-top: 1px solid rgba(201, 162, 74, 0.12);
       color: #c9beaa;
@@ -570,22 +584,8 @@
       font-family: inherit;
       transition: color 0.15s ease;
     }
-    .check-row:first-of-type, .recent-row:first-of-type { border-top: 0; }
-    .check-row:hover, .recent-row:hover { color: var(--gold-bright); }
-    .check-row.active { color: var(--gold-bright); }
-    .check-row .count { color: var(--gold); font-weight: 800; }
-    .check-row .cr-label { display: inline-flex; align-items: center; gap: 9px; }
-    .check-row .dot {
-      width: 8px;
-      height: 8px;
-      border: 1px solid rgba(201, 162, 74, 0.55);
-      background: transparent;
-      flex-shrink: 0;
-    }
-    .check-row .dot.on {
-      background: var(--gold);
-      box-shadow: 0 0 10px rgba(201, 162, 74, 0.6);
-    }
+    .recent-row:first-of-type { border-top: 0; }
+    .recent-row:hover { color: var(--gold-bright); }
     .recent-row .rr-title {
       flex: 1;
       min-width: 0;
@@ -745,12 +745,11 @@
     }
     .skel { min-height: 245px; border: 1px solid rgba(201, 162, 74, 0.24); background: linear-gradient(90deg, var(--panel), #1b150f, var(--panel)); }
 
-    /* L241/t1 : rappel du compte de « Filtres avancés » (761 à 1220 px) dans src/styles/_videos-rappel.scss (budget L29) */
     /* RESPONSIVE */
     @media (max-width: 1220px) {
       .hero-content { grid-template-columns: minmax(0, 1fr); }
       .layout { grid-template-columns: minmax(0, 1fr); }
-      .sidebar { position: relative; top: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar { position: relative; top: auto; }
       .featured-grid { grid-template-columns: 1fr; }
       .channel-grid { grid-template-columns: repeat(2, 1fr); }
       .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -758,15 +757,20 @@
 
     @media (max-width: 760px) {
       .videos-page { width: min(100% - 28px, 1440px); padding-top: 22px; }
-      .hero-content { padding: 24px; }
+      /* L140 : héros réduit au téléphone (titre et chapeau ; les chaînes sont dans « Chaînes recommandées ») */
+      .hero, .hero-content { min-height: 0; }
+      .hero { margin-bottom: 20px; }
+      .hero-content { padding: 22px 20px; }
+      .hero-panel { display: none; }
+      .hero-desc { font-size: 0.9375rem; line-height: 1.55; }
       .hero h1 { font-size: clamp(1.5rem, 7vw + 2.75rem - 44px, 2.75rem); overflow-wrap: anywhere; }
-      .toolbar { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "chips" "fin"; }
+      .toolbar-fin { justify-content: space-between; flex-wrap: wrap; }
       .video-grid, .channel-grid { grid-template-columns: 1fr; }
-      .sidebar { grid-template-columns: minmax(0, 1fr); }
       .video-card.large, .video-card { min-height: 270px; }
       .section-head { flex-direction: column; align-items: flex-start; }
       /* L57 : « INCONTOURNABLES » (26 px, interlettrage 0,09em) mesure 317 px pour 260 de colonne à 320 px. */
-      .section-head h2 { font-size: clamp(1.25rem, 6.4vw + 1.625rem - 26px, 1.625rem); overflow-wrap: anywhere; }
+      .section-head h2, .liste-titre h2 { font-size: clamp(1.25rem, 6.4vw + 1.625rem - 26px, 1.625rem); overflow-wrap: anywhere; }
       .modal { padding: 12px; }
       .modal-cap { top: calc(100% + 52px); bottom: auto; max-width: 100%; }
       .modal-box .modal-link { bottom: -40px; }

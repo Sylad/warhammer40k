@@ -46,7 +46,7 @@ describe.skipIf(!built || !chromium)('Vidéos, « Effacer les filtres » de l’
     await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort());
     await page.setViewportSize({ width, height });
     await page.goto(base + '/videos', { waitUntil: 'networkidle' });
-    await page.locator('.check-row .count').first().waitFor();
+    await page.locator('[data-testid="liste-videos"] .results-count').waitFor();
     return page;
   }
 
