@@ -1673,6 +1673,8 @@ lots:
     status: todo
     estimate: 0.5
     created: 2026-10-18
+    notes:
+      - { date: 2026-12-01, text: "01-12 21 h 41, règle validée par Sylvain : chaque œuvre garde une image vérifiée de son sujet avec sa source (page Lexicanum ou wiki) ; l'artiste n'est crédité que si la source le nomme, sinon « Games Workshop » ; une œuvre sans image vérifiable est retirée." }
   - id: L147
     title: "Galerie, œuvres du seed : appliquer la liste validée — artiste affiché seulement si vérifié, lien Source dans la visionneuse, likes inventés retirés (tri « Populaires » revu), titres des images perso au lieu de « Œuvre #N » (revue UX L7)"
     status: todo
