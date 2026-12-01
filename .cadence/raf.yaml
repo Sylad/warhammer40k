@@ -1606,11 +1606,12 @@ lots:
   - id: L140
     title: "Vidéos, mise en page des filtres : un filtre ou une recherche ne montre rien à l'écran (premier résultat 981 px sous la barre à 1440, 1971 px à 390 ; « Filtres avancés » à y=5741 au téléphone ; doublons Animations et FR / FR uniquement) — maquette de la revue UX L6 : une seule barre recherche + puces (Tous · Lore · Animations · Officiel · FR · EN · Courte · Long format) + tri + « N résultats » juste sous le h2 « Toutes les vidéos », grille directement dessous, « Filtres avancés » supprimés, colonne latérale = « Vidéos récentes » collante, « + Ajouter » à droite du h2 ; à 390 : hero réduit, incontournables, chaînes repliées à 3, puis la barre ; premier résultat ≤ 120 px sous la barre, test de mesure"
     public: "Vidéos : filtres au-dessus des résultats"
-    status: doing
+    status: done
     estimate: 0.5
     visible: true
     screen: page
     after: [ L6 ]
+    delivered: { date: 2026-12-01, sha: b6162131faed117599c13b0a2d870337c65545bf }
     created: 2026-10-18
     started: 2026-11-30
     notes:
@@ -1619,6 +1620,7 @@ lots:
       - { date: 2026-12-01, text: "test d'acceptation rescellé (lot livré L47, frontend/src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts, fiche amendée en ac7df1c) : L140 r1 : les puces deviennent des <button> de rôle radio (groupe radio, choix unique décidé par Sylvain le 01-12) ; le test cherche la puce Tous par son rôle radio et vérifie toujours la balise BUTTON" }
     review: { date: 2026-12-01, verdict: conforme après le correctif UX ac7df1c et le rescellement f152783 du test L47 — rapport tmp/lead/revue-L140.md, commit: f152783c5eb4c6cb2266d72d3125861786c28e84 }
     ux: { date: 2026-12-01, verdict: "conforme après r1 (ac7df1c) : M1, m1, m2, m4 levés, axe 0 violation de 320 à 1280 — rapport tmp/lead/ux-L140.md" }
+    finished: 2026-12-01
   - id: L141
     title: "Vidéos, lisibilité : noms des chaînes entiers à 1440 (5 sur 6 coupés à 82 px, sans infobulle) et cartes de chaîne en vrais liens « nouvel onglet » ; au téléphone, « Chaînes prioritaires » (doublon de 341 px) masqué, première vidéo plus haut que y=1227 ; durées « — » non affichées ; « Mute » → « Sans dialogue » ; catégorie « animations » de Siege of the Imperium corrigée (volume, cf L76) ; pied « Site fan » une seule fois (revue UX L6)"
     public: "Vidéos : chaînes et cartes plus lisibles"
