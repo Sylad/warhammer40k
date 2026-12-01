@@ -1631,6 +1631,7 @@ lots:
     created: 2026-10-18
     started: 2026-12-01
     review: { date: 2026-12-01, verdict: "conforme — revue sonnet de 195fb58 : aucun défaut ; Nouveautés identiques à npm run news ; tests ciblés verts (25+49) ; e2e l141 non joué (tmp/lead/revue-wh-L141.md)", commit: 195fb5809ac85ccc31b6a1bf2f369a7266a252ce }
+    ux: { date: 2026-12-01, verdict: "conforme — ux-reviewer : noms entiers à 320→1440 et 844×390, liens ≥ 64 px, contrastes 14,2:1 et 5,81:1, focus visible, axe sans violation sur le lot ; mineurs : survol sans prefers-reduced-motion, nom accessible long ; captures 390/1440 regardées par le lead (tmp/lead/ux-wh-L141.md)" }
   - id: L142
     title: "Vidéos : une vidéo retirée de YouTube (vignette 404, erreur console) s'affiche avec la vignette grise et sans signe — signaler la vidéo indisponible sur la carte ; cas réel 18-10 : « Raptors » (raptors-CcFcmPQklyY, importée en prod, oEmbed 404)"
     status: done
@@ -3023,6 +3024,25 @@ lots:
     title: "Barre de défilement sous Firefox : styles.scss:167-170 ne règle que ::-webkit-scrollbar, Firefox garde la barre système ; ajouter scrollbar-color/scrollbar-width (piste de modern-web-guidance, étude L68 de claude-code-codex du 01-12)"
     status: todo
     estimate: 1
+    created: 2026-12-01
+  - id: L268
+    title: "Vidéos : texte du héros #cfc3ad à 1,93:1 sur l'image du wiki (seuil 4,5:1, WCAG 1.4.3 ; revue UX L141 H1)"
+    status: todo
+    estimate: 1
+    visible: true
+    created: 2026-12-01
+  - id: L269
+    title: "Vidéos à 390 px : la puce LORE fait sauter la page de 619 px ; « Charger plus » défile de 531 px (focus voulu ? revue UX L141 H2)"
+    status: todo
+    estimate: 1
+    visible: true
+    created: 2026-12-01
+  - id: L270
+    title: "En-tête : badge « 9+ » à 4,25:1 (seuil 4,5:1, toutes les pages) et cartes de chaîne qui montent au survol malgré prefers-reduced-motion (revue UX L141 H3, m1)"
+    status: todo
+    estimate: 1
+    quickwin: true
+    visible: true
     created: 2026-12-01
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
