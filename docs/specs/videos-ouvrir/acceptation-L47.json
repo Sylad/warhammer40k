@@ -6,7 +6,7 @@
   ],
   "vert": true,
   "empreintes": {
-    "frontend/src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts": "efeddbd62d35768b13123b75e71f59157e1034d1"
+    "frontend/src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts": "c9f14cd79bd1040c6cc5a0f5fcb9b49fb8515d5c"
   },
   "resceaux": [
     {
@@ -50,6 +50,15 @@
           "raison": "lot L6 fini : son commit de la fiche est publié et ne se réécrit pas, la fiche vivante fait foi"
         }
       ]
+    },
+    {
+      "test": "frontend/src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts",
+      "raison": "L140 r1 : les puces deviennent des <button> de rôle radio (groupe radio, choix unique décidé par Sylvain le 01-12) ; le test cherche la puce Tous par son rôle radio et vérifie toujours la balise BUTTON",
+      "date": "2026-12-01",
+      "avant": "efeddbd62d35768b13123b75e71f59157e1034d1",
+      "apres": "c9f14cd79bd1040c6cc5a0f5fcb9b49fb8515d5c",
+      "porteur": "L140",
+      "ficheAmendee": "ac7df1c"
     }
   ]
 }
