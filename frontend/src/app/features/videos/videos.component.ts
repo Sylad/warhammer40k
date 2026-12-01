@@ -64,14 +64,15 @@ const TELEPHONE = '(max-width: 760px)';
           <aside class="hero-panel">
             <h3>Chaînes prioritaires</h3>
             @for (ch of priorityChannels(); track ch.id) {
-              <button class="channel-mini" type="button" (click)="openExternal(ch.url)">
-                <span class="avatar">{{ ch.avatar }}</span>
+              <!-- L141 : un vrai lien (clic du milieu, copier l'adresse), ouvert dans un nouvel onglet, et dit tel -->
+              <a class="channel-mini" [href]="ch.url" target="_blank" rel="noopener noreferrer">
+                <span class="avatar" aria-hidden="true">{{ ch.avatar }}</span>
                 <span class="ch-info">
-                  <strong>{{ ch.name }}</strong>
+                  <strong>{{ ch.name }}<span class="ext" aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (nouvel onglet)</span></strong>
                   <span>{{ ch.description }}</span>
                 </span>
                 <span class="lang">{{ ch.language }}</span>
-              </button>
+              </a>
             }
           </aside>
         </div>
@@ -191,7 +192,7 @@ const TELEPHONE = '(max-width: 760px)';
                     [class.large]="i === 0"
                     [class.indisponible]="indisponibles().has(v.id)"
                     [style.--thumb]="thumbStyle(v)">
-                    <span class="duration">{{ v.duration }}</span>
+                    @if (dureeAffichee(v.duration); as d) { <span class="duration">{{ d }}</span> }
                     @if (indisponibles().has(v.id)) {
                       <span class="unavailable" data-testid="video-indisponible" id="indispo-culte-{{ v.id }}"><span aria-hidden="true">⚠ </span>Vidéo indisponible</span>
                     }
@@ -202,7 +203,7 @@ const TELEPHONE = '(max-width: 760px)';
                         @if (v.language === 'FR') { <span class="tag fr">FR</span> }
                         @if (v.language === 'EN') { <span class="tag">EN</span> }
                         @if (v.language === 'FR/EN') { <span class="tag fr">FR/EN</span> }
-                        @if (v.language === 'Sans dialogue') { <span class="tag">Mute</span> }
+                        @if (v.language === 'Sans dialogue') { <span class="tag">Sans dialogue</span> }
                         <span class="tag">{{ categoryLabel(v.category) }}</span>
                       </div>
                       <h3 class="video-title"><a class="card-link" [attr.href]="videoHref(v)" [attr.aria-describedby]="indisponibles().has(v.id) ? 'indispo-culte-' + v.id : null" (click)="onCardClick($event, v)">{{ v.titre }}</a></h3>
@@ -231,14 +232,14 @@ const TELEPHONE = '(max-width: 760px)';
             </header>
             <div class="channel-grid">
               @for (ch of displayedChannels(); track ch.id) {
-                <button class="channel-card" type="button" (click)="openExternal(ch.url)">
-                  <span class="avatar">{{ ch.avatar }}</span>
+                <a class="channel-card" [href]="ch.url" target="_blank" rel="noopener noreferrer">
+                  <span class="avatar" aria-hidden="true">{{ ch.avatar }}</span>
                   <span class="ch-info">
-                    <strong>{{ ch.name }}</strong>
+                    <strong>{{ ch.name }}<span class="ext" aria-hidden="true">&nbsp;↗</span><span class="sr-only"> (nouvel onglet)</span></strong>
                     <span>{{ ch.description }}</span>
                   </span>
                   <span class="lang">{{ ch.language }}</span>
-                </button>
+                </a>
               }
             </div>
             @if (channels().length > displayedChannels().length) {
@@ -309,7 +310,7 @@ const TELEPHONE = '(max-width: 760px)';
                   <article class="video-card" data-testid="carte-video"
                     [class.indisponible]="indisponibles().has(v.id)"
                     [style.--thumb]="thumbStyle(v)">
-                    <span class="duration">{{ v.duration }}</span>
+                    @if (dureeAffichee(v.duration); as d) { <span class="duration">{{ d }}</span> }
                     @if (indisponibles().has(v.id)) {
                       <span class="unavailable" data-testid="video-indisponible" id="indispo-liste-{{ v.id }}"><span aria-hidden="true">⚠ </span>Vidéo indisponible</span>
                     }
@@ -319,7 +320,7 @@ const TELEPHONE = '(max-width: 760px)';
                         @if (v.language === 'FR') { <span class="tag fr">FR</span> }
                         @if (v.language === 'EN') { <span class="tag">EN</span> }
                         @if (v.language === 'FR/EN') { <span class="tag fr">FR/EN</span> }
-                        @if (v.language === 'Sans dialogue') { <span class="tag">Mute</span> }
+                        @if (v.language === 'Sans dialogue') { <span class="tag">Sans dialogue</span> }
                         <span class="tag">{{ categoryLabel(v.category) }}</span>
                       </div>
                       <h3 class="video-title"><a class="card-link" [attr.href]="videoHref(v)" [attr.aria-describedby]="indisponibles().has(v.id) ? 'indispo-liste-' + v.id : null" (click)="onCardClick($event, v)">{{ v.titre }}</a></h3>
@@ -349,7 +350,7 @@ const TELEPHONE = '(max-width: 760px)';
             @for (v of recentVideos(); track v.id) {
               <button class="recent-row" type="button" (click)="openModal(v, $event)">
                 <span class="rr-title">{{ v.titre }}</span>
-                <small>{{ v.duration }}</small>
+                @if (dureeAffichee(v.duration); as d) { <small>{{ d }}</small> }
               </button>
             }
           </section>
@@ -793,10 +794,6 @@ export class VideosComponent {
     else if (this.addVideoOpen()) this.closeAddVideo();
   }
 
-  openExternal(url: string): void {
-    window.open(url, '_blank', 'noopener');
-  }
-
   // === Add Video flow ===
   openAddVideo(event?: Event): void {
     this.addOpener = (event?.currentTarget as HTMLElement | null) ?? null;
@@ -907,6 +904,12 @@ export class VideosComponent {
       next: () => this.service.refreshVideos(),
       error: err => alert(err?.error?.message ?? 'Suppression refusée'),
     });
+  }
+
+  /** L141 : une durée inconnue (absente, vide, « — ») n'est pas affichée ; « Série », « Chaîne », « 12:43 » le sont. */
+  dureeAffichee(d?: string): string | null {
+    const t = d?.trim();
+    return t && !/^[-–—]+$/.test(t) ? t : null;
   }
 
   shortDesc(d: string): string {

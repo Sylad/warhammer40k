@@ -3,6 +3,8 @@
  * .lang, reprises par .channel-card). Sorti de videos.component.scss tel quel pour tenir le budget anyComponentStyle
  * (L29) une fois les tailles de texte passées en rem. Partiel global préfixé .videos-page (aucun composant enfant dans
  * la page) ; les surcharges de .channel-card restent dans la feuille du composant, chargée après.
+ * L141 : .channel-mini et .channel-card sont des liens (nouvel onglet) ; nom et description de chaîne entiers, sur
+ * plusieurs lignes au besoin (5 noms sur 6 coupés à 82 px à 1440, sans infobulle).
  */
 .videos-page {
   .hero-panel {
@@ -35,6 +37,7 @@
     text-align: left;
     font: inherit;
     color: inherit;
+    text-decoration: none;
     transition: background 0.15s ease;
   }
   .channel-mini:first-of-type { border-top: 0; }
@@ -58,17 +61,20 @@
     color: #ead7a2;
     font-size: 0.875rem;
     font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.3;
+    overflow-wrap: break-word;
   }
-  .ch-info span {
+  .ch-info > span {
     color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
+  }
+  .ch-info .ext { color: var(--gold); }
+  .channel-mini:focus-visible, .channel-card:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
   .lang {
     border: 1px solid rgba(201, 162, 74, 0.28);

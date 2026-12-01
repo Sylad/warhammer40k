@@ -59,6 +59,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/videos/videos-play-l107.e2e.spec.ts'),
   // L140 : Vidéos, barre recherche + puces + tri + compte sous « Toutes les vidéos », premier résultat ≤ 120 px dessous.
   path.resolve(__dirname, 'src/app/features/videos/videos-barre-l140.e2e.spec.ts'),
+  // L141 : Vidéos, noms des chaînes entiers, chaînes en liens « nouvel onglet », durées « — » masquées, « Sans dialogue ».
+  path.resolve(__dirname, 'src/app/features/videos/videos-lisibilite-l141.e2e.spec.ts'),
   // L96 : /factions, chargement, erreur avec « Réessayer », recherche vide avec « Effacer les filtres », compte annoncé.
   path.resolve(__dirname, 'src/app/features/factions/factions-etats-l96.e2e.spec.ts'),
   // L67 : /plan#<lot> amène la carte sous la barre (espace réservé en fin de page), sans vide en navigation ordinaire.
