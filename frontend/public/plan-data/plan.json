@@ -883,6 +883,12 @@
       "status": "done",
       "started": "2026-11-25",
       "finished": "2026-11-25"
+    },
+    {
+      "id": "L270",
+      "title": "Pastille des nouveautés plus lisible, cartes fixes en mouvement réduit",
+      "status": "doing",
+      "started": "2026-12-01"
     }
   ]
 }

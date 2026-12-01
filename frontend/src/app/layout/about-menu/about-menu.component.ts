@@ -43,12 +43,14 @@ const GROUP = ['/nouveautes', '/plan', '/about'];
     .about-toggle {
       display: inline-flex; align-items: center; gap: 8px; padding: 8px 4px; white-space: nowrap;
       background: transparent; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
-      color: var(--text); opacity: 0.75; transition: color 0.2s, opacity 0.2s;
+      /* L270 : texte atténué par sa couleur (= opacité 0,75 des liens voisins), pas par opacity, qui rendait aussi
+         la pastille translucide (4,27:1 avec une image claire sous la barre). */
+      color: color-mix(in srgb, var(--text) 75%, transparent); transition: color 0.2s;
       font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: uppercase;
     }
-    .about-toggle:hover, .about-toggle[aria-expanded='true'] { opacity: 1; color: var(--gold-bright); }
+    .about-toggle:hover, .about-toggle[aria-expanded='true'] { color: var(--gold-bright); }
     .about-toggle.active {
-      color: var(--gold); opacity: 1; border-bottom-color: var(--gold);
+      color: var(--gold); border-bottom-color: var(--gold);
       text-shadow: 0 0 12px rgba(201, 162, 74, 0.35);
     }
     .nav-ico { font-size: 1rem; line-height: 1; }

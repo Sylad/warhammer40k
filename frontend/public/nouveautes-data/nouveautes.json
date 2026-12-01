@@ -3,6 +3,21 @@
   "generated": "2026-11-25 09:35",
   "entries": [
     {
+      "slug": "2026-12-01-pastille-des-nouveautes-plus-lisible-cartes-immobiles-en-mouvement-reduit",
+      "title": "Pastille des nouveautés plus lisible, cartes fixes en mouvement réduit",
+      "date": "2026-12-01",
+      "lots": [
+        "L270"
+      ],
+      "captures": [
+        "captures/l270-pastille-1440.png"
+      ],
+      "alts": [
+        "Partie droite de la barre du haut à 1440 px : liens Vidéo, Galerie, Lore ▾ et À propos ▾, suivi de la pastille dorée 9+ aux chiffres noirs bien nets, puis le bouton de recherche Ctrl K"
+      ],
+      "html": "<p>La pastille qui compte les nouveautés non vues, à côté de « À propos ▾ » dans la barre du haut, était légèrement voilée comme le libellé du bouton : ses chiffres noirs sur fond doré manquaient de contraste, surtout quand une image claire passait sous la barre. Elle s’affiche désormais en or plein, lisible sur toutes les pages, que le menu soit survolé ou non.</p>\n<p>Si votre système demande de réduire les animations, les cartes (chaînes et vidéos, raccourcis de l’accueil, factions, galerie, romans, lore, à propos, fiches) ne montent plus au survol : leur bordure s’éclaire, sans déplacement. Sans ce réglage, rien ne change.</p>"
+    },
+    {
       "slug": "2026-12-01-videos-noms-des-chaines-en-entier-cartes-plus-lisibles",
       "title": "Vidéos : noms des chaînes en entier, cartes plus lisibles",
       "date": "2026-12-01",

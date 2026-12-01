@@ -1,0 +1,21 @@
+// L270 — avec prefers-reduced-motion: reduce, aucune carte ne monte au survol (WCAG 2.3.3, revue UX L141 m1).
+// Les cartes gardent leur bordure et leur ombre de survol ; seul le déplacement (translateY) est retiré.
+// Global : une règle par composant aurait dépassé le budget CSS de la galerie (L29). Sans la préférence, rien ne change.
+// Chaque classe ci-dessous n'a de transform qu'au survol (jamais de centrage translate(-50%) au repos) : ne pas y ajouter
+// une classe qui en porte un, elle sauterait au survol. Une nouvelle carte qui monte au survol s'ajoute ici et dans
+// pastille-survol-l270.e2e.spec.ts.
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .channel-card, .video-card,                          // Vidéos
+    .ql-card, .shortcut,                                 // accueil
+    .card,                                               // factions, lore (hub, primarques, vaisseaux, équipement)
+    .category-card, .art-card,                           // galerie
+    .serie-card,                                         // romans
+    .stack-card, .inspi,                                 // à propos
+    .sf-card, .unit-card, .succ-card, .iconography-card, // fiches faction, sous-faction, unité, vaisseau, primarque
+    .notable-card, .t-card, .figure-card,                // dieux du Chaos, chronologie, civils
+    .hero-portrait, .inline-figure                       // fiche primarque
+  ):is(:hover, :focus-visible) {
+    transform: none !important;
+  }
+}
