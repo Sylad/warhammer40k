@@ -32,6 +32,6 @@
     "src/app/features/lore-concepts/concepts-h1-polices-l259.e2e.spec.ts": 6,
     "src/app/features/unit-detail/unit-detail-cadre-l133.e2e.spec.ts": 2,
     "src/app/features/unit-detail/unit-image-locale-l134.e2e.spec.ts": 4,
-    "src/app/features/videos/videos-barre-l140.e2e.spec.ts": 8
+    "src/app/features/videos/videos-barre-l140.e2e.spec.ts": 11
   }
 }

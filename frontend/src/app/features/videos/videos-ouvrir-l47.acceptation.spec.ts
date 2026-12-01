@@ -517,7 +517,8 @@ describe('vidéos — ouvrir une vidéo précise par l\'adresse (navigateur, dis
       expect((await activeDesc(page)).tag).toBe('A');
       const outline = await first.evaluate((el) => getComputedStyle(el).outlineStyle);
       expect(outline).not.toBe('none');
-      expect(await page.getByRole('button', { name: /^Tous/ }).first().evaluate((el) => el.tagName)).toBe('BUTTON');
+      // L140 r1 : les puces sont des <button> de rôle radio (groupe radio « Filtrer les vidéos », choix unique)
+      expect(await page.getByRole('radio', { name: /^Tous/ }).first().evaluate((el) => el.tagName)).toBe('BUTTON');
       expect(await page.getByRole('button', { name: /Charger plus/ }).last().evaluate((el) => el.tagName)).toBe('BUTTON');
       expect(await page.locator('a', { hasText: /Charger plus/ }).count()).toBe(0);
     } finally { await done(); }

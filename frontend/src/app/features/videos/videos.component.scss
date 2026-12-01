@@ -86,6 +86,14 @@
     }
     .toolbar .search { grid-area: search; min-width: 0; }
     .toolbar .filters { grid-area: chips; }
+    /* L140 r1 : les 8 puces tiennent sur une rangée dès ~43,5rem de barre (693 px à 16 px) ; plus étroite (768 px :
+       636 px), le retour à la ligne laissait « Long format » seule. Deux rangées de 4, tant que 4 puces tiennent de
+       front (22,5rem) ; en dessous (390, 320 px), retour à la ligne libre. Requête de conteneur en rem : suit la police
+       de la page, sans media query en px à doubler (L253). */
+    .toolbar { container: barre-videos / inline-size; }
+    @container barre-videos (min-width: 23rem) and (max-width: 44rem) {
+      .toolbar .filters { display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); }
+    }
     .toolbar-fin { grid-area: fin; display: flex; align-items: center; gap: 14px; min-width: 0; }
     .add-btn {
       min-height: 44px;
@@ -283,6 +291,8 @@
       font-size: 0.875rem;
     }
     .search:focus, .select:focus { border-color: var(--border-strong); }
+    /* L140 r1 (WCAG 2.4.7) : recherche, tri et puces portent l'anneau doré de la page (jamais l'anneau du navigateur) */
+    .search:focus-visible, .select:focus-visible, .filter:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
     .search::placeholder, .add-input::placeholder, .add-textarea::placeholder { color: var(--muted); opacity: 1; }
     .select { padding-right: 32px; cursor: pointer; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 16px) 19px, calc(100% - 11px) 19px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }

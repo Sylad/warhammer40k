@@ -208,7 +208,8 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
     // L240 (revue r2, m1) : un contrôle d'une colonne collée reste entièrement sous la barre après le défilement
     const colle = await placeColle(controle);
     if (colle) expect(colle.haut, `contrôle collé sous la barre (${colle.haut}–${colle.bas} px, barre ${apres.marge}) : ${ctx}`).toBeGreaterThanOrEqual(apres.marge - 2);
-    expect(await controle.getAttribute('aria-pressed')).toBe('true');
+    // L140 r1 : les puces des Vidéos sont un groupe radio (aria-checked), les rangées de la galerie des boutons pressés
+    expect(await controle.getAttribute(await controle.getAttribute('role') === 'radio' ? 'aria-checked' : 'aria-pressed')).toBe('true');
   }
 
   /**
@@ -294,10 +295,10 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
         await controle.waitFor();
         if (puce !== 'Tous') {
           await controle.click();
-          await expect.poll(() => controle.getAttribute('aria-pressed')).toBe('true');
+          await expect.poll(() => controle.getAttribute('aria-checked')).toBe('true');
           await page.waitForTimeout(400);
         }
-        expect(await controle.getAttribute('aria-pressed')).toBe('true');
+        expect(await controle.getAttribute('aria-checked')).toBe('true');
         await controle.scrollIntoViewIfNeeded();
         await page.waitForTimeout(100);
         const avant = await mesure(page, VIDEOS);

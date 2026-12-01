@@ -90,16 +90,51 @@ describe('L6 t1 — catalogue complet et compteurs justes', () => {
 });
 
 describe('L6 t2 — filtres accessibles', () => {
-  it('les 8 puces (L140), sans doublon, portent aria-pressed et suivent leur état', async () => {
+  // L140 r1 (décision de Sylvain du 01-12 : choix unique) : motif APG radiogroup, plus de boutons aria-pressed.
+  it('les 8 puces (L140), sans doublon, forment un groupe radio nommé et suivent leur état (aria-checked, tabindex)', async () => {
     const { f, el } = await rendre();
     expect(puces(el).map((p) => p.textContent!.trim())).toEqual(['Tous', 'Lore', 'Animations', 'Officiel', 'FR', 'EN', 'Courte', 'Long format']);
-    expect(puces(el).map((p) => p.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false', 'false', 'false']);
+    const groupe = el.querySelector('.filters')!;
+    expect(groupe.getAttribute('role')).toBe('radiogroup');
+    expect(groupe.getAttribute('aria-label')).toBe('Filtrer les vidéos');
+    expect(puces(el).every((p) => p.getAttribute('role') === 'radio' && !p.hasAttribute('aria-pressed'))).toBe(true);
+    expect(puces(el).map((p) => p.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false', 'false', 'false']);
+    expect(puces(el).map((p) => p.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1', '-1', '-1', '-1']);
     puces(el)[6].click();
     await maj(f);
-    expect(puces(el).map((p) => p.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false', 'false', 'false', 'true', 'false']);
-    expect(el.querySelector('.filters')!.getAttribute('role')).toBe('group');
+    expect(puces(el).map((p) => p.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false', 'false', 'false', 'false', 'true', 'false']);
+    expect(puces(el).map((p) => p.getAttribute('tabindex'))).toEqual(['-1', '-1', '-1', '-1', '-1', '-1', '0', '-1']);
     expect(el.textContent).not.toContain('Filtres avancés');
     expect(el.textContent).not.toContain('FR uniquement');
+  });
+
+  it('flèches, Début et Fin cochent la puce atteinte et lui donnent le focus (en boucle)', async () => {
+    const { f, el } = await rendre();
+    const touche = async (key: string) => {
+      (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      await maj(f);
+    };
+    const cochee = () => puces(el).find((p) => p.getAttribute('aria-checked') === 'true')!.textContent!.trim();
+    const focus = () => (document.activeElement as HTMLElement).textContent!.trim();
+    puces(el)[0].focus();
+    await touche('ArrowRight');
+    expect([cochee(), focus()]).toEqual(['Lore', 'Lore']);
+    await touche('ArrowDown');
+    expect([cochee(), focus()]).toEqual(['Animations', 'Animations']);
+    await touche('ArrowUp');
+    await touche('ArrowLeft');
+    expect([cochee(), focus()]).toEqual(['Tous', 'Tous']);
+    await touche('ArrowLeft');
+    expect([cochee(), focus()]).toEqual(['Long format', 'Long format']);
+    expect(nombreResultats(el)).toBe(2);
+    await touche('ArrowRight');
+    expect([cochee(), focus()]).toEqual(['Tous', 'Tous']);
+    await touche('End');
+    expect(cochee()).toBe('Long format');
+    await touche('Home');
+    expect([cochee(), focus()]).toEqual(['Tous', 'Tous']);
+    await touche('a');
+    expect(cochee()).toBe('Tous');
   });
 
   it('le tri a le nom « Trier par » et la recherche une étiquette', async () => {

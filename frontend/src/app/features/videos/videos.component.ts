@@ -268,11 +268,14 @@ const TELEPHONE = '(max-width: 760px)';
                   [ngModel]="searchQuery()"
                   (ngModelChange)="searchQuery.set($event)"
                   placeholder="Rechercher une vidéo, une chaîne…" />
-                <div class="filters" role="group" aria-label="Filtrer les vidéos">
+                <!-- L140 r1 : choix unique, donc groupe radio (motif APG radiogroup) : Tab entre sur la puce cochée, les flèches choisissent -->
+                <div class="filters" role="radiogroup" aria-label="Filtrer les vidéos" (keydown)="flecheFiltre($event)">
                   @for (f of filters; track f.key) {
-                    <button class="filter" type="button"
+                    <button class="filter" type="button" role="radio"
                       [class.active]="activeFilter() === f.key"
-                      [attr.aria-pressed]="activeFilter() === f.key"
+                      [attr.aria-checked]="activeFilter() === f.key"
+                      [attr.tabindex]="activeFilter() === f.key ? 0 : -1"
+                      [attr.data-filtre]="f.key"
                       (click)="choisirFiltre(f.key)">{{ f.label }}</button>
                   }
                 </div>
@@ -638,11 +641,34 @@ export class VideosComponent {
   }
 
   /**
+   * L140 r1 (motif APG radiogroup) : flèche droite/bas → puce suivante, gauche/haut → précédente (en boucle), Début /
+   * Fin → première / dernière ; la puce atteinte est cochée et prend le focus. Le défilement garde la rangée à sa place
+   * dans la fenêtre (`sousLePointeur`) : le focus reste sur la puce, jamais renvoyé à la liste au milieu des flèches.
+   */
+  flecheFiltre(event: KeyboardEvent): void {
+    const pas: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    const n = FILTERS.length;
+    const i = FILTERS.findIndex(f => f.key === this.activeFilter());
+    let cible: number;
+    if (event.key in pas) cible = (i + pas[event.key] + n) % n;
+    else if (event.key === 'Home') cible = 0;
+    else if (event.key === 'End') cible = n - 1;
+    else return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const groupe = event.currentTarget as HTMLElement;
+    const key = FILTERS[cible].key;
+    const puce = () => groupe.querySelector<HTMLElement>(`[data-filtre="${key}"]`);
+    if (key !== this.activeFilter()) this.filtrer(() => this.activeFilter.set(key), puce(), { sousLePointeur: true });
+    puce()?.focus();
+  }
+
+  /**
    * L239 : pendant le changement, ni ancrage ni rabattement ne déplacent la page ; après le rendu, l'en-tête de la liste
    * (titre, barre, compte : L140) est en vue (sinon un défilement l'y amène, focus sur la liste) — voir avantFiltre().
    */
-  private filtrer(appliquer: () => void, controle?: HTMLElement | null): void {
-    const fin = avantFiltre(controle);
+  private filtrer(appliquer: () => void, controle?: HTMLElement | null, options?: { sousLePointeur?: boolean }): void {
+    const fin = avantFiltre(controle, options);
     appliquer();
     afterNextRender(() => fin(this.listeVideos?.nativeElement), { injector: this.injector });
   }

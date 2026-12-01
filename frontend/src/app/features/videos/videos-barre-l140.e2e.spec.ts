@@ -11,6 +11,12 @@
 //   C3 — cibles ≥ 24 px de côté, 44 px de haut visés (et tenus) pour les champs, puces, tri, « + Ajouter » et récentes ;
 //   C4 — pas de défilement horizontal à 320 px ;
 //   C5 — structure : plus de « Filtres avancés » ni de doublon, colonne latérale collante au bureau, ordre au téléphone.
+// Revue UX de L140 (r1, 01-12) :
+//   C6 — WCAG 2.4.7 : recherche, tri et puces portent au clavier l'anneau doré de la page (2 px, --gold-bright), jamais
+//        l'anneau du navigateur ;
+//   C7 — choix unique (décision de Sylvain) exposé en groupe radio APG : radiogroup « Filtrer les vidéos », radios
+//        aria-checked, un seul arrêt de tabulation (la puce cochée), flèches qui cochent et déplacent le focus ;
+//   C8 — 768 px (et toute barre trop étroite pour les 8 puces de front) : deux rangées de 4, jamais « Long format » seule.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
@@ -110,6 +116,90 @@ describe.skipIf(!built || !chromium)('Vidéos, barre de filtres au-dessus des r�
       expect(cibles.length).toBeGreaterThanOrEqual(PUCES.length + 2 + 3);
       expect(cibles.filter((c) => c.w < 24 || c.h < 24).map((c) => `${c.nom} ${c.w}×${c.h}`), 'cible sous 24 px').toEqual([]);
       expect(cibles.filter((c) => c.h < 44).map((c) => `${c.nom} ${c.w}×${c.h}`), 'cible sous 44 px de haut').toEqual([]);
+    });
+  }
+
+  it('C6 — 1440 px : recherche, tri et puces ont au clavier un anneau doré de 2 px', async () => {
+    const page = await ouvrir(1440);
+    const dore = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--gold-bright').trim());
+    const anneau = () => page.evaluate(() => {
+      const e = document.activeElement as HTMLElement;
+      const cs = getComputedStyle(e);
+      // couleur normalisée par le navigateur : on la compare à celle d'un témoin peint avec la variable
+      const t = document.createElement('span');
+      t.style.color = 'var(--gold-bright)';
+      document.body.append(t);
+      const attendu = getComputedStyle(t).color;
+      t.remove();
+      return { el: `${e.tagName.toLowerCase()}.${e.className.split(' ')[0]}`, style: cs.outlineStyle, largeur: cs.outlineWidth, couleur: cs.outlineColor, attendu };
+    });
+    expect(dore).not.toBe('');
+    await page.locator('input.search').focus();
+    await page.keyboard.press('Shift+Tab');
+    const vus: Awaited<ReturnType<typeof anneau>>[] = [];
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      vus.push(await anneau());
+    }
+    await page.close();
+    expect(vus.map((v) => v.el)).toEqual(['input.search', 'button.filter', 'select.select']);
+    for (const v of vus) {
+      expect(v.style, v.el).toBe('solid');
+      expect(v.largeur, v.el).toBe('2px');
+      expect(v.couleur, v.el).toBe(v.attendu);
+    }
+  });
+
+  it('C7 — 1440 px : groupe radio nommé, un seul arrêt de tabulation, les flèches cochent et suivent le focus', async () => {
+    const page = await ouvrir(1440);
+    const groupe = page.getByRole('radiogroup', { name: 'Filtrer les vidéos' });
+    expect(await groupe.getByRole('radio').allTextContents()).toEqual(PUCES);
+    expect(await page.locator('.filters [aria-pressed]').count()).toBe(0);
+    const etat = () => page.evaluate(() => ({
+      cochee: document.querySelector('.filters [aria-checked="true"]')?.textContent?.trim(),
+      focus: (document.activeElement as HTMLElement).textContent?.trim(),
+      compte: document.querySelector('.results-count')?.textContent?.trim(),
+      y: Math.round(scrollY),
+    }));
+    // Tab depuis la recherche : une seule puce (la cochée), puis le tri
+    await page.locator('input.search').focus();
+    await page.keyboard.press('Tab');
+    expect((await etat()).focus).toBe('Tous');
+    const depart = await etat();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(150);
+    const lore = await etat();
+    expect([lore.cochee, lore.focus]).toEqual(['Lore', 'Lore']);
+    expect(lore.compte).not.toBe(depart.compte);
+    expect(lore.y, 'la page ne défile pas sous les flèches').toBe(depart.y);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(150);
+    expect(await etat()).toMatchObject({ cochee: 'Long format', focus: 'Long format' });
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(150);
+    expect(await etat()).toMatchObject({ cochee: 'Tous', focus: 'Tous' });
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).matches('select.select'))).toBe(true);
+    // Maj+Tab revient sur la puce cochée, pas sur la dernière
+    await page.keyboard.press('Shift+Tab');
+    expect((await etat()).focus).toBe('Tous');
+    await page.close();
+  });
+
+  for (const width of [768, 800]) {
+    it(`C8 — ${width} px : deux rangées de 4 puces, « Long format » n'est pas seule`, async () => {
+      const page = await ouvrir(width);
+      const rangees = await page.evaluate(() => {
+        const r = new Map<number, string[]>();
+        for (const e of document.querySelectorAll<HTMLElement>('.filters .filter')) {
+          const t = Math.round(e.getBoundingClientRect().top);
+          r.set(t, [...(r.get(t) ?? []), e.textContent!.trim()]);
+        }
+        return [...r.values()];
+      });
+      await page.close();
+      expect(rangees).toEqual([PUCES.slice(0, 4), PUCES.slice(4)]);
     });
   }
 
