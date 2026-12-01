@@ -1541,11 +1541,12 @@ lots:
     finished: 2026-11-27
   - id: L134
     title: "Images d'unité : plus de sonde 404 ni de résolutions répétées — porter le type d'image (fiche/portrait/aucune) dans /api/units ou un endpoint unique /api/images/units/:id, et une seule résolution par carte et par visite (QA prod 15-10 : HEAD datasheets/inq-ravenor ×5, wiki-image Sanguinius ×8 sur /units/sm-tactique, 404 console sur les 14 portraits)"
-    status: doing
+    status: done
     estimate: 0.5
     created: 2026-10-15
     started: 2026-11-30
-    review: { date: 2026-11-30, verdict: "non conforme : 1 majeur (README périmé : sonde HEAD encore décrite, imageLocale de /api/units absent, lignes 46, 91, 164) ; mineur : pas d'e2e sur imageLocale (dist-server des e2e ne le calcule pas)", commit: 8e313cacf84d1aefb17257499f714db618048ba6 }
+    review: { date: 2026-12-01, verdict: "conforme (re-revue du 01-12 : majeur README levé, e2e imageLocale ajouté ; note mineure e2e:102 wiki toujours non vide)", commit: 0141705e3f775f86d302455054c5f42d20bfce20 }
+    finished: 2026-12-01
   - id: L135
     title: "QA : docs/qa/expectations.md — /factions/:id : une faction sans sous-faction (inquisition) n'a pas de section sous-factions, /api/subfactions?factionId= peut répondre [] (QA prod 15-10)"
     status: done
