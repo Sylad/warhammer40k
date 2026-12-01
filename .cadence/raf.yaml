@@ -1624,11 +1624,12 @@ lots:
   - id: L141
     title: "Vidéos, lisibilité : noms des chaînes entiers à 1440 (5 sur 6 coupés à 82 px, sans infobulle) et cartes de chaîne en vrais liens « nouvel onglet » ; au téléphone, « Chaînes prioritaires » (doublon de 341 px) masqué, première vidéo plus haut que y=1227 ; durées « — » non affichées ; « Mute » → « Sans dialogue » ; catégorie « animations » de Siege of the Imperium corrigée (volume, cf L76) ; pied « Site fan » une seule fois (revue UX L6)"
     public: "Vidéos : chaînes et cartes plus lisibles"
-    status: todo
+    status: doing
     estimate: 0.5
     visible: true
     screen: component
     created: 2026-10-18
+    started: 2026-12-01
   - id: L142
     title: "Vidéos : une vidéo retirée de YouTube (vignette 404, erreur console) s'affiche avec la vignette grise et sans signe — signaler la vidéo indisponible sur la carte ; cas réel 18-10 : « Raptors » (raptors-CcFcmPQklyY, importée en prod, oEmbed 404)"
     status: done
