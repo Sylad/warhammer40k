@@ -3042,16 +3042,31 @@ lots:
     created: 2026-12-01
   - id: L270
     title: "En-tête : badge « 9+ » à 4,25:1 (seuil 4,5:1, toutes les pages) et cartes de chaîne qui montent au survol malgré prefers-reduced-motion (revue UX L141 H3, m1)"
-    status: doing
+    status: done
     estimate: 1
     quickwin: true
     visible: true
     created: 2026-12-01
     started: 2026-12-01
+    review: { date: 2026-12-01, verdict: "conforme revue de code du 01-12 : 0 bloquant, note mineure (7 classes du partiel de survol sans cas e2e) — tmp/lead/revue-L270.md", commit: 79eded7bd7b468707ff3d30b79b9607688944e4e }
+    ux: { date: 2026-12-01, verdict: "conforme revue UX 01-12 : pastille 8,54:1 sur 9 pages, 0 px de décalage en mouvement réduit ; m1 zoom d'image interne encore animé (lot à part) — tmp/lead/ux-L270.md" }
+    finished: 2026-12-01
   - id: L271
     title: "Attendus QA : /api/units?factionId=adeptus-custodes répond 200 vide sur /factions/adeptus-custodes — données manquantes ou « may be empty » à poser dans docs/qa/expectations.md (QA L141, 01-12)"
     status: todo
     estimate: 1
+    created: 2026-12-01
+  - id: L272
+    title: "Mouvement réduit : l'image interne des cartes zoome encore au survol (.shortcut-img scale 1,05 en 0,5 s, .serie-card .card-image scale 1,04) — WCAG 2.3.3, revue UX de L270 m1"
+    status: todo
+    estimate: 1
+    visible: true
+    created: 2026-12-01
+  - id: L273
+    title: "/videos à 390 px : défilement subi — filtre « LORE » saute de 619 px, « Charger plus d'incontournables » 531 px, « Charger plus de chaînes » 31 px (sonde de la revue UX de L270, H1)"
+    status: todo
+    estimate: 1
+    visible: true
     created: 2026-12-01
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
