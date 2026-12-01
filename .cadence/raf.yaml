@@ -1616,6 +1616,7 @@ lots:
     notes:
       - { date: 2026-11-30, text: "fini sur dark-blue 20 h 41, porte verte, branche dark-blue/L140 (161a44e, 2 commits). Demain : intégrer, revue Opus + ux-reviewer ; à confirmer par Sylvain : puces à choix unique (FR + Courte plus combinables)" }
       - { date: 2026-12-01, text: "01-12, décision de Sylvain : « ok on garde choix unique » — puces de filtre des Vidéos à choix unique (FR et Courte ne se combinent pas)" }
+      - { date: 2026-12-01, text: "test d'acceptation rescellé (lot livré L47, frontend/src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts, fiche amendée en ac7df1c) : L140 r1 : les puces deviennent des <button> de rôle radio (groupe radio, choix unique décidé par Sylvain le 01-12) ; le test cherche la puce Tous par son rôle radio et vérifie toujours la balise BUTTON" }
     review: { date: 2026-12-01, verdict: conforme après correction b5372a7 (README) — rapport tmp/lead/revue-L140.md, commit: b5372a70e7f2f4604947dbcf4e6dd482317b4cfc }
     ux: { date: 2026-12-01, verdict: "conforme après r1 (ac7df1c) : M1, m1, m2, m4 levés, axe 0 violation de 320 à 1280 — rapport tmp/lead/ux-L140.md" }
   - id: L141
