@@ -493,8 +493,9 @@
     {
       "id": "L141",
       "title": "Vidéos : chaînes et cartes plus lisibles",
-      "status": "doing",
-      "started": "2026-12-01"
+      "status": "done",
+      "started": "2026-12-01",
+      "finished": "2026-12-01"
     },
     {
       "id": "L151",
