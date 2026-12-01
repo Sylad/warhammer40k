@@ -1615,7 +1615,7 @@ lots:
     started: 2026-11-30
     notes:
       - { date: 2026-11-30, text: "fini sur dark-blue 20 h 41, porte verte, branche dark-blue/L140 (161a44e, 2 commits). Demain : intégrer, revue Opus + ux-reviewer ; à confirmer par Sylvain : puces à choix unique (FR + Courte plus combinables)" }
-    review: { date: 2026-12-01, verdict: "not compliant: 1 major — README:77 décrit encore « Filtres avancés » et « + Ajouter une vidéo » supprimés (tmp/lead/revue-L140.md)", commit: a4a9d135c83b7a563eb463475cebcacc6c0c211c }
+    review: { date: 2026-12-01, verdict: conforme après correction b5372a7 (README) — rapport tmp/lead/revue-L140.md, commit: b5372a70e7f2f4604947dbcf4e6dd482317b4cfc }
   - id: L141
     title: "Vidéos, lisibilité : noms des chaînes entiers à 1440 (5 sur 6 coupés à 82 px, sans infobulle) et cartes de chaîne en vrais liens « nouvel onglet » ; au téléphone, « Chaînes prioritaires » (doublon de 341 px) masqué, première vidéo plus haut que y=1227 ; durées « — » non affichées ; « Mute » → « Sans dialogue » ; catégorie « animations » de Siege of the Imperium corrigée (volume, cf L76) ; pied « Site fan » une seule fois (revue UX L6)"
     public: "Vidéos : chaînes et cartes plus lisibles"
