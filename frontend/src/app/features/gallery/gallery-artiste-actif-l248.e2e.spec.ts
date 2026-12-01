@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ARTISTES_MISE_EN_PAGE } from '../../../testing/galerie-artistes-l146'; // L146 : artistes d'avant, données de test
 
 const { built, stale } = distState(['src/styles/_gallery-filtres.scss', 'src/app/features/gallery/gallery.component.scss', 'src/app/features/gallery/gallery.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -43,7 +44,7 @@ describe.skipIf(!built || !chromium)('galerie — l\'artiste du filtre actif res
   let browser: Browser;
   let base: string;
   beforeAll(async () => {
-    ({ base, server } = await startDistServer());
+    ({ base, server } = await startDistServer({ artistes: ARTISTES_MISE_EN_PAGE }));
     browser = await chromium!.launch();
   });
   afterAll(async () => {
@@ -148,7 +149,7 @@ describe.skipIf(!built || !chromium)('galerie — la rangée active se reconnaî
   let browser: Browser;
   let base: string;
   beforeAll(async () => {
-    ({ base, server } = await startDistServer());
+    ({ base, server } = await startDistServer({ artistes: ARTISTES_MISE_EN_PAGE }));
     browser = await chromium!.launch();
   });
   afterAll(async () => {

@@ -1,6 +1,7 @@
-// L75 — attendus QA de /gallery après L70, rejoués sur le vrai seed : trois pastilles (Collections 3),
-// panneau « Collections populaires » à 8 / 1 / 8, et un clic sur une collection affiche exactement
-// ce nombre de cartes.
+// L75 — attendus QA de /gallery après L70, rejoués sur le vrai seed : trois pastilles (Collections 2),
+// panneau « Collections populaires » à 8 / 8, et un clic sur une collection affiche exactement
+// ce nombre de cartes. L146 : « 40K Core Book » (8 / 1 / 8 avant) a disparu avec sa seule œuvre,
+// retirée faute d'image vérifiable.
 import { setupTestBed } from '../../../testing/angular-testbed';
 import { fakeWarhammerService } from '../../../testing/fake-warhammer-service';
 import { describe, expect, it } from 'vitest';
@@ -44,18 +45,18 @@ async function rendre() {
 }
 
 describe('Galerie — collections du seed après L70 (L75)', () => {
-  it('trois pastilles, dont Collections = 3', async () => {
+  it('trois pastilles, dont Collections = 2', async () => {
     const { el } = await rendre();
     const stats = Array.from(el.querySelectorAll('.stat-label')).map((e) => e.textContent?.trim());
     expect(stats).toEqual(['Œuvres', 'Artistes', 'Collections']);
     const col = Array.from(el.querySelectorAll('.stat-card')).find((s) => s.querySelector('.stat-label')?.textContent?.trim() === 'Collections');
-    expect(col?.querySelector('.stat-num')?.textContent?.trim()).toBe('3');
+    expect(col?.querySelector('.stat-num')?.textContent?.trim()).toBe('2');
   });
 
-  it('le panneau annonce 8 / 1 / 8 œuvres, sans dépasser le total', async () => {
+  it('le panneau annonce 8 / 8 œuvres, sans dépasser le total', async () => {
     const { el, artworks } = await rendre();
     const lignes = Array.from(el.querySelectorAll('.col-row small')).map((e) => e.textContent?.trim()).sort();
-    expect(lignes).toEqual(['1 œuvre', '8 œuvres', '8 œuvres']);
+    expect(lignes).toEqual(['8 œuvres', '8 œuvres']);
     const somme = Array.from(el.querySelectorAll('.col-row small')).reduce((t, e) => t + parseInt(e.textContent!, 10), 0);
     const total = Array.from(el.querySelectorAll('.stat-card')).find((s) => s.querySelector('.stat-label')?.textContent?.trim() === 'Œuvres');
     expect(somme).toBeLessThanOrEqual(parseInt(total!.querySelector('.stat-num')!.textContent!, 10));
@@ -66,7 +67,7 @@ describe('Galerie — collections du seed après L70 (L75)', () => {
     const { f, el, artworks } = await rendre();
     const sansFiltre = Math.min(24, artworks.length);
     const rows = Array.from(el.querySelectorAll<HTMLButtonElement>('.col-row'));
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(2);
     for (const row of rows) {
       const attendu = parseInt(row.querySelector('small')!.textContent!, 10);
       row.click();

@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import type { Server } from 'node:http';
 import type { Browser, Locator, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../testing/dist-server';
+import { ARTISTES_MISE_EN_PAGE } from '../../testing/galerie-artistes-l146'; // L146 : artistes d'avant, données de test
 
 const { built, stale } = distState([
   'src/app/features/gallery/gallery.component.ts',
@@ -63,7 +64,7 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
   let browser: Browser;
   let base: string;
   beforeAll(async () => {
-    ({ base, server } = await startDistServer());
+    ({ base, server } = await startDistServer({ artistes: ARTISTES_MISE_EN_PAGE }));
     browser = await chromium!.launch();
   });
   afterAll(async () => {

@@ -57,10 +57,22 @@ function seed(file: string): unknown {
   return cache.get(file);
 }
 
+/** Options d'un serveur de test. */
+export interface OptionsDistServer {
+  /** L146 : artiste de chaque œuvre du catalogue (id → nom) à la place du seed, pour les e2e de mise en page. */
+  artistes?: Readonly<Record<string, string>>;
+}
+
+/** Œuvres du catalogue, artistes remplacés par `artistes` (copies : le seed en cache n'est jamais modifié). */
+function oeuvres(o: OptionsDistServer): { id: string; artist: string }[] {
+  const liste = seed('artworks.json') as { id: string; artist: string }[];
+  return o.artistes ? liste.map((a) => ({ ...a, artist: o.artistes![a.id] ?? a.artist })) : liste;
+}
+
 /** Artistes du catalogue, triés par nombre d'œuvres (copie de `ArtworksService.deriveArtists`). */
-function artists(): { id: string; name: string; artworkCount: number }[] {
+function artists(o: OptionsDistServer): { id: string; name: string; artworkCount: number }[] {
   const counts = new Map<string, number>();
-  for (const a of seed('artworks.json') as { artist: string }[]) counts.set(a.artist, (counts.get(a.artist) ?? 0) + 1);
+  for (const a of oeuvres(o)) counts.set(a.artist, (counts.get(a.artist) ?? 0) + 1);
   return [...counts.entries()]
     .map(([name, artworkCount]) => ({ id: name.toLowerCase().replace(/\s+/g, '-'), name, artworkCount }))
     .sort((a, b) => b.artworkCount - a.artworkCount);
@@ -94,29 +106,29 @@ function imageLocale(p: string): string | null {
   return existsSync(file) ? file : null;
 }
 
-function api(path: string, query: URLSearchParams): [number, unknown] {
+function api(path: string, query: URLSearchParams, o: OptionsDistServer): [number, unknown] {
   const p = path.replace(/^\/api\//, '').replace(/\/$/, '');
   // Image locale absente : 404 comme le backend (le fichier présent est servi avant, par `startDistServer`).
   if (/^images\/(datasheets|portraits)\//.test(p)) return [404, { statusCode: 404 }];
   if (p === 'images/unit-images') return [200, { datasheets: idsImages('datasheets'), portraits: idsImages('portraits') }]; // L222
   if (OBJECTS.some((o) => p === o || p.startsWith(o + '/'))) return [200, p.startsWith('wiki-image') ? { imageUrl: null } : {}];
-  if (p === 'artwork-artists') return [200, artists()]; // L239 : même dérivation que ArtworksService (backend)
+  if (p === 'artwork-artists') return [200, artists(o)]; // L239 : même dérivation que ArtworksService (backend)
   if (COLLECTIONS[p]) {
-    let data = seed(COLLECTIONS[p]);
+    let data = p === 'artworks' ? oeuvres(o) : seed(COLLECTIONS[p]);
     const fid = query.get('factionId');
     if (fid && Array.isArray(data)) data = data.filter((x: { factionId?: string }) => x.factionId === fid);
     return [200, p === 'units' ? avecImagesLocales(data) : data];
   }
   const m = /^(.*)\/([^/]+)$/.exec(p);
   if (m && COLLECTIONS[m[1]]) {
-    const item = (seed(COLLECTIONS[m[1]]) as { id: string }[]).find((x) => x.id === m[2]);
+    const item = ((m[1] === 'artworks' ? oeuvres(o) : seed(COLLECTIONS[m[1]])) as { id: string }[]).find((x) => x.id === m[2]);
     if (!item) return [404, { statusCode: 404 }];
     return [200, m[1] === 'units' ? avecImagesLocales(item) : item];
   }
   return [200, []];
 }
 
-export async function startDistServer(): Promise<{ base: string; server: Server }> {
+export async function startDistServer(options: OptionsDistServer = {}): Promise<{ base: string; server: Server }> {
   const server = createServer((req, res) => {
     const url = new URL(req.url!, 'http://x');
     const path = normalize(decodeURIComponent(url.pathname));
@@ -126,7 +138,7 @@ export async function startDistServer(): Promise<{ base: string; server: Server 
       return;
     }
     if (path.startsWith('/api/')) {
-      const [status, body] = api(path, url.searchParams);
+      const [status, body] = api(path, url.searchParams, options);
       res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
       return;
     }
