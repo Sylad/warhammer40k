@@ -3046,6 +3046,7 @@ lots:
     estimate: 1
     quickwin: true
     visible: true
+    delivered: { date: 2026-12-01, sha: 7b3fe5dadd5a986aa540ba6da5a099fba70218ff }
     created: 2026-12-01
     started: 2026-12-01
     review: { date: 2026-12-01, verdict: "conforme revue de code du 01-12 : 0 bloquant, note mineure (7 classes du partiel de survol sans cas e2e) — tmp/lead/revue-L270.md", commit: 79eded7bd7b468707ff3d30b79b9607688944e4e }
