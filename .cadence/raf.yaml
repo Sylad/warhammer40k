@@ -3042,11 +3042,12 @@ lots:
     created: 2026-12-01
   - id: L270
     title: "En-tête : badge « 9+ » à 4,25:1 (seuil 4,5:1, toutes les pages) et cartes de chaîne qui montent au survol malgré prefers-reduced-motion (revue UX L141 H3, m1)"
-    status: todo
+    status: doing
     estimate: 1
     quickwin: true
     visible: true
     created: 2026-12-01
+    started: 2026-12-01
   - id: L271
     title: "Attendus QA : /api/units?factionId=adeptus-custodes répond 200 vide sur /factions/adeptus-custodes — données manquantes ou « may be empty » à poser dans docs/qa/expectations.md (QA L141, 01-12)"
     status: todo
