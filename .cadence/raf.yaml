@@ -1630,6 +1630,7 @@ lots:
     screen: component
     created: 2026-10-18
     started: 2026-12-01
+    review: { date: 2026-12-01, verdict: "conforme — revue sonnet de 195fb58 : aucun défaut ; Nouveautés identiques à npm run news ; tests ciblés verts (25+49) ; e2e l141 non joué (tmp/lead/revue-wh-L141.md)", commit: 195fb5809ac85ccc31b6a1bf2f369a7266a252ce }
   - id: L142
     title: "Vidéos : une vidéo retirée de YouTube (vignette 404, erreur console) s'affiche avec la vignette grise et sans signe — signaler la vidéo indisponible sur la carte ; cas réel 18-10 : « Raptors » (raptors-CcFcmPQklyY, importée en prod, oEmbed 404)"
     status: done
