@@ -1670,18 +1670,21 @@ lots:
     finished: 2026-10-18
   - id: L146
     title: "Galerie, œuvres du seed : liste œuvre → image vérifiée + auteur + source (≈ 15 sur 35 montrent autre chose que leur sujet : Marneus Calgar = étoile du Chaos, Yvraine = rune, armoiries pour Sanguinius, Magnus, Abaddon… ; artiste crédité sur une image dont il n'est pas l'auteur) — VALIDATION de Sylvain avant écriture (revue UX L7)"
-    status: todo
+    status: doing
     estimate: 0.5
     created: 2026-10-18
     notes:
       - { date: 2026-12-01, text: "01-12 21 h 41, règle validée par Sylvain : chaque œuvre garde une image vérifiée de son sujet avec sa source (page Lexicanum ou wiki) ; l'artiste n'est crédité que si la source le nomme, sinon « Games Workshop » ; une œuvre sans image vérifiable est retirée." }
       - { date: 2026-12-01, text: "01-12 23 h : revue conforme (données 34/34, tmp/lead/revue-L146.md) mais NE PAS livrer seul : artistes et lien Source s'affichent à côté d'une autre image (19/34) tant que L147 n'est pas fait. Commit 3aea94a gardé sur dark-blue/L146, hors main ; L147 se fait par-dessus, puis livraison commune." }
+    started: 2026-12-02
+    review: { date: 2026-12-02, verdict: "compliant after 1 fix: données conformes 34/34 (tmp/lead/revue-L146.md) ; ne pas livrer sans L147 (artistes et lien Source à côté d'une autre image, 19/34)", commit: 8d62e7db7ddc89f60c5c56d87b4cb38ec33c35ec }
   - id: L147
     title: "Galerie, œuvres du seed : appliquer la liste validée — artiste affiché seulement si vérifié, lien Source dans la visionneuse, likes inventés retirés (tri « Populaires » revu), titres des images perso au lieu de « Œuvre #N » (revue UX L7)"
-    status: todo
+    status: doing
     estimate: 0.5
     after: [ L146 ]
     created: 2026-10-18
+    started: 2026-12-02
   - id: L148
     title: "Galerie, contenu d'abord : catégories en une rangée compacte (1440) ou bande défilante de puces 44 px (390), première œuvre ≤ 650 px à 1440×900 (998 aujourd'hui) et ≤ 900 px à 390 (1669), clic sur une catégorie → défilement vers la grille ; test de mesure (Nielsen 8, même schéma que L140, revue UX L7)"
     status: todo
