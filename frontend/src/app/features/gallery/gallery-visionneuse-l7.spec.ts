@@ -13,8 +13,8 @@ import { WarhammerService } from '../../core/services/warhammer.service';
 import { GalleryComponent } from './gallery.component';
 
 const ARTWORKS = [
-  { id: 'aw-1', title: 'Ultramarines', artist: 'Alice', image: 'u.jpg', category: 'Space Marines', likes: 1 },
-  { id: 'aw-2', title: 'Nécron', artist: 'Bob', image: 'n.jpg', category: 'Xénos', likes: 2 },
+  { id: 'aw-1', title: 'Ultramarines', artist: 'Alice', image: 'u.jpg', category: 'Space Marines' },
+  { id: 'aw-2', title: 'Nécron', artist: 'Bob', image: 'n.jpg', category: 'Xénos' },
 ];
 
 async function render(): Promise<ComponentFixture<GalleryComponent>> {

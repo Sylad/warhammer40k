@@ -1096,10 +1096,6 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "gap": "14px",
     "grid-template-columns": "repeat(4, minmax(0, 1fr))",
   },
-  ".art-likes": {
-    "color": "var(--gold)",
-    "white-space": "nowrap",
-  },
   ".art-meta": {
     "display": "flex",
     "font-size": "12px",
@@ -2457,19 +2453,19 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "gap": "12px",
     "margin-top": "12px",
   },
+  "app-gallery .vi-btn .sr-only": {
+    "clip": "rect(0 0 0 0)",
+    "height": "1px",
+    "margin": "-1px",
+    "overflow": "hidden",
+    "position": "absolute",
+    "white-space": "nowrap",
+    "width": "1px",
+  },
   "app-gallery .vi-credit": {
     "display": "grid",
     "gap": "2px",
     "margin-top": "8px",
-  },
-  "app-gallery .vi-ecart": {
-    "color": "#c9beaa",
-    "font-size": "12px",
-    "line-height": "1.5",
-    "margin": "0",
-  },
-  "app-gallery .vi-ecart-erreur": {
-    "color": "var(--text)",
   },
   "app-gallery .vi-meta": {
     "align-items": "center",
@@ -2478,21 +2474,6 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "flex-wrap": "wrap",
     "font-size": "13px",
     "gap": "8px",
-  },
-  "app-gallery .vi-reessayer": {
-    "background": "none",
-    "border": "0",
-    "color": "var(--gold)",
-    "cursor": "pointer",
-    "font": "inherit",
-    "margin-left": "6px",
-    "min-height": "24px",
-    "padding": "0 4px",
-    "text-decoration": "underline",
-  },
-  "app-gallery .vi-reessayer[aria-disabled=true]": {
-    "cursor": "default",
-    "text-decoration": "none",
   },
   "app-gallery .vi-title": {
     "color": "var(--gold-bright)",

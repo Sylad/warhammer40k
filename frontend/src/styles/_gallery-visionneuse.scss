@@ -71,18 +71,14 @@ app-gallery {
   }
 }
 
-/* L238 r1 — crédit réel de l'image affichée : ligne « Image : … » des cartes du catalogue, écart et crédit
-   de la visionneuse (12 px, --muted). Ici et non dans la feuille du composant (budget, L29). */
+/* L238 r1 — crédit réel de l'image affichée : ligne « Image : … » des cartes du catalogue et crédit de la
+   visionneuse (12 px, --muted). Ici et non dans la feuille du composant (budget, L29). */
 app-gallery {
   .art-source { margin-top: 4px; color: var(--muted); font-size: 0.75rem; line-height: 1.4; }
   .vi-credit { margin-top: 8px; display: grid; gap: 2px; }
-  .vi-ecart { margin: 0; color: #c9beaa; font-size: 0.75rem; line-height: 1.5; }
-  /* r2 — panne du wiki : texte clair, bouton souligné d'au moins 24 px de haut (WCAG 2.5.8). */
-  .vi-ecart-erreur { color: var(--text); }
-  .vi-reessayer {
-    min-height: 24px; margin-left: 6px; padding: 0 4px; border: 0; background: none; cursor: pointer;
-    color: var(--gold); font: inherit; text-decoration: underline;
-    /* r3 — nouvelle recherche en cours : le bouton reste (il garde le focus) mais ne s'offre plus au clic. */
-    &[aria-disabled='true'] { cursor: default; text-decoration: none; }
+  /* L147 : « (nouvel onglet) » du lien Source, pour lecteur d'écran seulement. */
+  .vi-btn .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
 }

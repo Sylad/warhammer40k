@@ -35,7 +35,7 @@ describe.skipIf(!built || !chromium)('galerie — voile sous le texte des cartes
   });
 
   for (const width of [390, 320]) {
-    it(`${width} px : titre sur plusieurs lignes, artiste et ♥ ≥ 4,5:1 sur image blanche`, async () => {
+    it(`${width} px : titre sur plusieurs lignes et artiste ≥ 4,5:1 (L147 : plus de ♥) sur image blanche`, async () => {
       const page = await browser.newPage();
       await page.setViewportSize({ width, height: 844 });
       await page.goto(base + '/gallery');
@@ -44,7 +44,7 @@ describe.skipIf(!built || !chromium)('galerie — voile sous le texte des cartes
       // Pire cas : fond blanc (le dégradé propre à la carte est retiré, seul le voile du texte compte).
       await page.addStyleTag({ content: '.art-card::before { background: #fff !important; }' });
       await page.evaluate((t) => { document.querySelectorAll('.art-title').forEach((e) => { e.textContent = t; }); }, LONG);
-      const cibles = ['.art-title', '.art-artist', '.art-likes'];
+      const cibles = ['.art-title', '.art-artist'];
       const fg = await page.evaluate((sels) => sels.map((s) => getComputedStyle(document.querySelector(s)!).color), cibles);
       const lignes = await page.evaluate(() => {
         const e = document.querySelector('.art-title') as HTMLElement;

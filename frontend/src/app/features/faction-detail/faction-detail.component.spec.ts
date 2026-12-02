@@ -51,9 +51,9 @@ const VIDEOS = [
   { id: 'helsreach', titre: 'Helsreach', thumbnail: 'Helsreach Black Templars', embedType: 'video', tags: ['Black Templars', 'Orks'] },
 ];
 const ARTWORKS = [
-  { id: 'aw-001', title: 'Ultramarines', image: 'u.jpg', faction: 'space-marines', likes: 256, wikiQuery: 'Ultramarines warhammer' },
-  { id: 'aw-n', title: 'Nécron', image: 'n.jpg', faction: 'necrons', likes: 10, wikiQuery: 'Necron warrior' },
-  { id: 'aw-o', title: 'Ork', image: 'o.jpg', faction: 'orks', likes: 5, wikiQuery: 'Ork boyz' },
+  { id: 'aw-001', title: 'Ultramarines', image: 'u.jpg', faction: 'space-marines', wikiQuery: 'Ultramarines warhammer' },
+  { id: 'aw-n', title: 'Nécron', image: 'n.jpg', faction: 'necrons', wikiQuery: 'Necron warrior' },
+  { id: 'aw-o', title: 'Ork', image: 'o.jpg', faction: 'orks', wikiQuery: 'Ork boyz' },
 ];
 
 async function renderFaction(params: BehaviorSubject<ParamMap>, wiki: (q: string) => unknown) {

@@ -256,11 +256,14 @@ export interface Artwork {
   category: ArtworkCategory;
   extraCategories?: string[];
   faction?: string;
-  likes?: number;
   colors?: string[];
   collectionId?: string;
   bookmarked?: boolean;
+  /** L146 : page (wiki ou Lexicanum) qui montre l'image avec une légende nommant le sujet — lien « Source ↗ ». */
   source?: string;
+  /** L146 : page du fichier de l'image — lien « Page du fichier » du crédit de la visionneuse (L147). */
+  sourceFichier?: string;
+  /** Hors de la galerie seulement : depuis L147 la galerie montre `image`, jamais une recherche wiki. */
   wikiQuery?: string;
   isLocal?: boolean;
 }

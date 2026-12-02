@@ -16,7 +16,7 @@
     "src/app/features/subfaction-detail/subfaction-bandeau-l98.e2e.spec.ts": 23,
     "src/app/features/faction-detail/glyphes-l101.e2e.spec.ts": 16,
     "src/app/features/gallery/gallery-artiste-actif-l248.e2e.spec.ts": 16,
-    "src/app/layout/credits-page/credits-l238.e2e.spec.ts": 12,
+    "src/app/layout/credits-page/credits-l238.e2e.spec.ts": 7,
     "src/app/features/faction-detail/controles-nommes-l99.e2e.spec.ts": 11,
     "src/app/core/utils/morceau-absent.e2e.spec.ts": 10,
     "src/app/features/videos/videos-play-l107.e2e.spec.ts": 10,

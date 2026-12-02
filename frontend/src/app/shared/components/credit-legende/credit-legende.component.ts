@@ -5,7 +5,8 @@ import { creditImage, type CreditImage } from '../../../core/credits/credit-imag
  * L238 r1 — crédit visible (12 px) d'une image vue en grand (visionneuse de la galerie, agrandissement
  * de la fiche unité) : au toucher, l'infobulle n'existe pas. Même texte que l'infobulle et que la liste
  * du pied de page (`creditImage`), avec le lien vers le fichier d'origine quand l'adresse le donne.
- * `texte` remplace le texte déduit de l'adresse quand la source est connue autrement.
+ * `texte` remplace le texte déduit de l'adresse quand la source est connue autrement ; `lien` (L147) remplace
+ * de même le lien déduit (page du fichier vérifiée d'une œuvre du seed, `sourceFichier`).
  */
 @Component({
   selector: 'app-credit-legende',
@@ -14,8 +15,8 @@ import { creditImage, type CreditImage } from '../../../core/credits/credit-imag
     @if (credit; as c) {
       <p class="credit-legende" data-testid="credit-legende">
         <span>{{ texte || c.texte }}</span>
-        @if (c.lien) {
-          <a [href]="c.lien" target="_blank" rel="noopener noreferrer">{{ c.source === 'youtube' ? 'Voir la vidéo' : 'Page du fichier' }}<span class="sr-only"> (nouvel onglet)</span></a>
+        @if (lien || c.lien; as href) {
+          <a [href]="href" target="_blank" rel="noopener noreferrer">{{ c.source === 'youtube' ? 'Voir la vidéo' : 'Page du fichier' }}<span class="sr-only"> (nouvel onglet)</span></a>
         }
       </p>
     }
@@ -33,6 +34,8 @@ export class CreditLegendeComponent {
   credit: CreditImage | null = null;
   /** Texte du crédit quand la source est connue autrement que par l'adresse. */
   @Input() texte: string | null = null;
+  /** Lien vers l'origine quand il est connu autrement que par l'adresse (L147). */
+  @Input() lien: string | null = null;
 
   /** Adresse de l'image affichée (relative ou absolue). `@Input` : TestBed JIT sans entrées-signaux. */
   @Input({ required: true }) set adresse(a: string | null | undefined) {

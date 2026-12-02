@@ -23,7 +23,7 @@ Le suivi d'usage / solde Claude (`claude-usage`, `/api/claude/usage`, `/api/clau
 Endpoints clés :
 - `GET /api/factions/:id`, `GET /api/units?factionId=X`, `GET /api/units/:id`
 - `POST /api/units/:id/description` — génère une description Claude
-- `GET /api/wiki-image?q=NAME` — proxy images Wiki avec cache. Toujours 200 : `imageUrl: null` seul = le wiki a répondu sans image (gardé en cache) ; avec `erreur: true` = la recherche a échoué chez Fandom (réseau, délai, 429, HTML ; jamais en cache) — L238, `wiki-image/fandom-lookup.ts`, module sans dépendance que l'e2e du frontend importe. La visionneuse de la galerie lit ce champ (« Réessayer ») ; les autres pages se passent d'image.
+- `GET /api/wiki-image?q=NAME` — proxy images Wiki avec cache. Toujours 200 : `imageUrl: null` seul = le wiki a répondu sans image (gardé en cache) ; avec `erreur: true` = la recherche a échoué chez Fandom (réseau, délai, 429, HTML ; jamais en cache) — L238, `wiki-image/fandom-lookup.ts`, module sans dépendance que l'e2e du frontend importe. Depuis L147 aucune page ne lit ce champ (la galerie montre l'image vérifiée du seed) : elles se passent d'image ; `getWikiImage` ne garde pas une réponse `erreur: true`.
 - `GET /api/images?category=X` — galerie utilisateur (1468 images perso)
 - `POST /api/image-import` — import depuis Reddit/URL externe
 
@@ -214,6 +214,8 @@ Images locales d'unités, dans l'image Docker (`backend/public/`, copié en enti
 **`wikiQuery` toujours en EN** dans les seeds — le scrape MediaWiki en FR (em-dash, accents) renvoie NULL.
 
 ## Imagerie galerie : image-meta.json + import workflow
+
+**Œuvres du seed (L147)** : carte et visionneuse montrent `image` (image vérifiée par L146), jamais une recherche wiki d'après `wikiQuery` ou le titre ; artiste = `artist` du seed (nommé par la source, sinon « Games Workshop ») ; « Source ↗ » → `source`, lien « Page du fichier » du crédit → `sourceFichier`. Plus de `likes` (inventés) ni de tri « Populaires » : ordre du catalogue, titre, artiste. Image perso sans titre saisi : nom du fichier rendu lisible (`titreDepuisFichier`), jamais « Œuvre #N ». Garde : `gallery-oeuvres-seed-l147.spec.ts` (les 34 œuvres du seed).
 
 Avant d'ajouter manuellement une image à la galerie, vérifier `image-meta.json` (`data/image-meta.json` : PVC en prod, `backend/data/` en local) — c'est le store des catégorisations user (1468 fichiers user + imports). Endpoints :
 

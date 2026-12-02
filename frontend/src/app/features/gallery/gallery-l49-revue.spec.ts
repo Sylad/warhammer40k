@@ -10,7 +10,7 @@ import { GalleryComponent } from './gallery.component';
 
 const ARTWORKS = Array.from({ length: 30 }, (_, i) => ({
   id: `aw-${i}`, title: `Œuvre ${i}`, artist: 'A', image: `${i}.jpg`,
-  category: i < 6 ? 'Space Marines' : 'Xénos', faction: 'space-marines', likes: 1,
+  category: i < 6 ? 'Space Marines' : 'Xénos', faction: 'space-marines',
 }));
 
 async function harness(artworks$: Observable<unknown>, images$: Observable<unknown> = of([])) {

@@ -8,11 +8,11 @@ import { of } from 'rxjs';
 import { GalleryComponent } from './gallery.component';
 
 const ARTWORKS = [
-  { id: 'aw-1', title: 'Ultramarines', artist: 'A', image: 'u.jpg', category: 'Space Marines', faction: 'space-marines', likes: 1 },
-  { id: 'aw-2', title: 'Nécron', artist: 'B', image: 'n.jpg', category: 'Xénos', faction: 'necrons', likes: 1 },
-  { id: 'aw-3', title: 'Commissaire', artist: 'C', image: 'c.jpg', category: 'Imperium', faction: 'astra-militarum', likes: 1 },
-  { id: 'aw-4', title: 'Tau', artist: 'D', image: 't.jpg', category: 'Xénos', faction: 'tau', likes: 1 },
-  { id: 'aw-5', title: 'Célestine', artist: 'E', image: 's.jpg', category: 'Imperium', faction: 'soeurs-de-bataille', likes: 1 },
+  { id: 'aw-1', title: 'Ultramarines', artist: 'A', image: 'u.jpg', category: 'Space Marines', faction: 'space-marines' },
+  { id: 'aw-2', title: 'Nécron', artist: 'B', image: 'n.jpg', category: 'Xénos', faction: 'necrons' },
+  { id: 'aw-3', title: 'Commissaire', artist: 'C', image: 'c.jpg', category: 'Imperium', faction: 'astra-militarum' },
+  { id: 'aw-4', title: 'Tau', artist: 'D', image: 't.jpg', category: 'Xénos', faction: 'tau' },
+  { id: 'aw-5', title: 'Célestine', artist: 'E', image: 's.jpg', category: 'Imperium', faction: 'soeurs-de-bataille' },
 ];
 const FACTIONS = [
   { id: 'space-marines', nom: 'Space Marines' },

@@ -10,7 +10,7 @@ import { WarhammerService } from '../../core/services/warhammer.service';
 import { PinService } from '../../core/services/pin.service';
 import { GalleryComponent } from './gallery.component';
 
-const PERSO = { id: 'p', title: 'Perso', artist: 'Moi', image: 'perso.jpg', category: 'Imperium', isLocal: true, likes: 0 };
+const PERSO = { id: 'p', title: 'Perso', artist: 'Moi', image: 'perso.jpg', category: 'Imperium', isLocal: true};
 
 async function render(overrides: Record<string, unknown> = {}): Promise<ComponentFixture<GalleryComponent>> {
   polyfillDialog();

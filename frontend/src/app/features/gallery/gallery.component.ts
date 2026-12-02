@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, signal, computed, effect, untracked, HostListener } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, signal, computed, HostListener } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { toSafeSignal } from '../../shared/safe-signal';
 import { CommonModule, ViewportScroller } from '@angular/common';
@@ -35,7 +35,21 @@ const CATEGORIES: CategoryDef[] = [
 ];
 
 const PAGE_SIZE = 24;
-type SortBy = 'recent' | 'popular' | 'alpha';
+
+/**
+ * L147 — titre d'une image perso sans titre saisi : son nom de fichier rendu lisible (« space_marine-01.jpg » →
+ * « Space marine 01 »). Un nom sans mot (empreinte hexadécimale, chiffres) → « Image sans titre (nom) ».
+ */
+export function titreDepuisFichier(fichier: string): string {
+  let nom = fichier.replace(/^.*\//, '');
+  try { nom = decodeURIComponent(nom); } catch { /* nom tel quel */ }
+  const base = nom.replace(/\.[a-z0-9]{2,5}$/i, '');
+  const lisible = base.replace(/[_\-.+]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const aUnMot = /\p{L}{3,}/u.test(lisible) && !/^[0-9a-f]+$/i.test(base.replace(/[_\-.]/g, ''));
+  if (!aUnMot) return `Image sans titre (${nom})`;
+  return lisible.charAt(0).toLocaleUpperCase('fr') + lisible.slice(1);
+}
+type SortBy = 'catalogue' | 'alpha' | 'artiste';
 
 @Component({
   selector: 'app-gallery',
@@ -156,9 +170,11 @@ type SortBy = 'recent' | 'popular' | 'alpha';
           <div class="filter-row">
             <label for="gallery-filter-sort">Trier par</label>
             <select id="gallery-filter-sort" data-testid="filtre-tri" [disabled]="!catalogReady()" [ngModel]="sortBy()" (ngModelChange)="onSortChange($event)">
-              <option value="recent">Plus récentes</option>
-              <option value="popular">Populaires</option>
-              <option value="alpha">A — Z</option>
+              <!-- L147 : plus de tri « Populaires » (likes inventés) ni « Plus récentes » (aucune date) : l'ordre du
+                   catalogue, le titre ou l'artiste. -->
+              <option value="catalogue">Ordre du catalogue</option>
+              <option value="alpha">Titre (A — Z)</option>
+              <option value="artiste">Artiste (A — Z)</option>
             </select>
           </div>
         </section>
@@ -278,10 +294,8 @@ type SortBy = 'recent' | 'popular' | 'alpha';
                     <div class="art-content">
                       <div class="art-title" aria-hidden="true">{{ art.title }}</div>
                       <div class="art-meta">
-                        <!-- L238 r1 : l'artiste est celui de l'œuvre au catalogue, pas forcément de l'image affichée
-                             (cherchée sur le wiki d'après le titre) ; la source réelle de l'image est dite dessous. -->
-                        <span class="art-artist">{{ art.isLocal ? art.artist : 'Catalogue : ' + art.artist }}</span>
-                        <span class="art-likes">♥ {{ art.likes ?? 0 }}</span>
+                        <!-- L147 : image, titre, artiste et source viennent de la même entrée du seed (image vérifiée, L146). -->
+                        <span class="art-artist">{{ art.artist }}</span>
                       </div>
                       @if (sourceImageCatalogue(art); as src) {
                         <div class="art-source" data-testid="source-image">Image : {{ src }}</div>
@@ -377,38 +391,14 @@ type SortBy = 'recent' | 'popular' | 'alpha';
           <div class="viewer-info">
             <div class="vi-title" id="viewer-titre">{{ art.title }}</div>
             <div class="vi-meta">
-              <span>{{ art.isLocal ? art.artist : 'Artiste au catalogue : ' + art.artist }}</span>
+              <span data-testid="viewer-artiste">{{ art.artist }}</span>
               <span class="vi-dot">·</span>
               <span>{{ art.category }}</span>
-              @if (art.likes) {
-                <span class="vi-dot">·</span>
-                <span>♥ {{ art.likes }}</span>
-              }
             </div>
-            <!-- L238 r1 : crédit réel de l'image affichée ; pour une œuvre du catalogue, l'écart est dit. -->
+            <!-- L238 r1 : crédit réel de l'image affichée. L147 : pour une œuvre du seed, l'image vérifiée (L146) et
+                 le lien vers la page de son fichier (sourceFichier). -->
             <div class="vi-credit" data-testid="viewer-credit">
-              @if (!art.isLocal) {
-                <!-- r2 : chargement, panne du wiki et vraie absence sont trois états distincts (un échec se voit comme un échec). -->
-                @switch (viewerEtatImage()) {
-                  @case ('trouvee') {
-                    <p class="vi-ecart" data-testid="viewer-ecart">Image trouvée sur le Warhammer 40k Wiki d’après le titre de l’œuvre : rien n’indique qu’elle soit de {{ art.artist }}.</p>
-                  }
-                  @case ('chargement') {
-                    <p class="vi-ecart" data-testid="viewer-ecart" data-etat="chargement" role="status">Recherche de l’image sur le Warhammer 40k Wiki…</p>
-                  }
-                  @case ('erreur') {
-                    <!-- r3 : le bouton reste dans la page pendant la nouvelle recherche (aria-disabled), il garde donc le focus si elle échoue encore (WCAG 2.4.3). -->
-                    <p class="vi-ecart vi-ecart-erreur" data-testid="viewer-ecart" [attr.data-etat]="viewerReessai() ? 'chargement' : 'erreur'" role="alert">
-                      {{ viewerReessai() ? 'Nouvelle recherche de l’image sur le Warhammer 40k Wiki…' : 'La recherche de l’image sur le Warhammer 40k Wiki a échoué.' }}
-                      <button type="button" class="vi-reessayer" data-testid="viewer-reessayer" [attr.aria-disabled]="viewerReessai() ? 'true' : null" (click)="reessayerImage(art)">Réessayer</button>
-                    </p>
-                  }
-                  @default {
-                    <p class="vi-ecart" data-testid="viewer-ecart" data-etat="absente">Aucune image trouvée pour cette œuvre.</p>
-                  }
-                }
-              }
-              <app-credit-legende [adresse]="viewerImageUrl()" [texte]="art.isLocal ? creditLocal(art) : null" />
+              <app-credit-legende [adresse]="viewerImageUrl()" [texte]="art.isLocal ? creditLocal(art) : null" [lien]="art.isLocal ? null : (art.sourceFichier ?? null)" />
             </div>
             <div class="vi-actions">
               @if (art.isLocal && editMode()) {
@@ -417,8 +407,8 @@ type SortBy = 'recent' | 'popular' | 'alpha';
                 </button>
               }
               @if (art.source) {
-                <a class="vi-btn" [href]="art.source" target="_blank" rel="noopener">
-                  Source ↗
+                <a class="vi-btn" data-testid="viewer-source" [href]="art.source" target="_blank" rel="noopener noreferrer">
+                  Source ↗<span class="sr-only"> (nouvel onglet)</span>
                 </a>
               }
             </div>
@@ -765,13 +755,12 @@ export class GalleryComponent {
       const extra = cats.slice(1);
       return {
         id: `local-${idx}`,
-        title: m?.title || `Œuvre #${idx + 1}`,
+        title: m?.title || titreDepuisFichier(filename),
         artist: m?.artist || 'Mes images',
         image: filename,
         category: primary,
         extraCategories: extra.length ? extra : undefined,
         faction: m?.faction,
-        likes: 0,
         isLocal: true,
       };
     });
@@ -931,7 +920,7 @@ export class GalleryComponent {
   readonly filterFaction = signal<string>('');
   readonly filterArtist = signal<string>('');
   readonly filterCollection = signal<string>('');
-  readonly sortBy = signal<SortBy>('recent');
+  readonly sortBy = signal<SortBy>('catalogue');
   /** Page courante (1-indexed) — pagination numérotée plutôt que load-more. */
   readonly currentPage = signal(1);
 
@@ -941,13 +930,6 @@ export class GalleryComponent {
   readonly heroBgUrl = signal<string>('linear-gradient(135deg, #1a0a08 0%, #050403 100%)');
   private readonly imgCache = signal<Record<string, string>>({});
   private readonly imgInflight = new Set<string>();
-  /**
-   * r2 — issue d'une recherche sans image : le wiki a répondu « rien » (`absente`) ou la recherche a échoué
-   * (`erreur` : notre API en erreur, ou — r3 — sa réponse `erreur: true` quand Fandom n'a pas répondu).
-   */
-  private readonly imgIssue = signal<Record<string, 'absente' | 'erreur'>>({});
-  /** r3 — clé de l'image dont « Réessayer » a relancé la recherche, tant qu'elle n'a pas abouti. */
-  private readonly imgReessai = signal<string | null>(null);
 
   /** Cap simultaneous wiki-image fetches to ease load on the backend proxy. */
   private static readonly FETCH_QUEUE_LIMIT = 6;
@@ -1070,8 +1052,8 @@ export class GalleryComponent {
     if (cat) list = list.filter(a => a.category === cat || (a.extraCategories ?? []).includes(cat));
 
     const sort = this.sortBy();
-    if (sort === 'popular') list.sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0));
-    else if (sort === 'alpha') list.sort((a, b) => a.title.localeCompare(b.title));
+    if (sort === 'alpha') list.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+    else if (sort === 'artiste') list.sort((a, b) => a.artist.localeCompare(b.artist, 'fr') || a.title.localeCompare(b.title, 'fr'));
 
     return list;
   });
@@ -1183,17 +1165,7 @@ export class GalleryComponent {
     for (const cat of CATEGORIES) {
       this.fetchImage(`cat:${cat.key}`, cat.query);
     }
-
-    effect(() => {
-      const list = this.artworks();
-      const cache = this.imgCache();
-      for (const a of list) {
-        if (a.isLocal) continue;
-        const key = `art:${a.id}`;
-        if (cache[key] || this.imgInflight.has(key) || untracked(this.imgIssue)[key]) continue;
-        this.fetchImage(key, a.wikiQuery ?? `${a.title} warhammer 40k`);
-      }
-    });
+    // L147 : plus de recherche wiki pour les œuvres du seed — chacune porte son image vérifiée (`image`, L146).
   }
 
   private fetchImage(key: string, query: string): void {
@@ -1203,35 +1175,16 @@ export class GalleryComponent {
       this.service.getWikiImage(query).subscribe({
         next: r => {
           if (r.imageUrl) this.imgCache.update(c => ({ ...c, [key]: r.imageUrl! }));
-          // r3 : `erreur` = Fandom n'a pas répondu (réseau, délai, 429) ; ce n'est pas une absence.
-          this.finRecherche(key, r.imageUrl ? null : r.erreur ? 'erreur' : 'absente');
+          this.finRecherche(key);
         },
-        error: () => this.finRecherche(key, 'erreur'),
+        error: () => this.finRecherche(key),
       });
     });
     this.pumpFetchQueue();
   }
 
-  /** Fin d'une recherche d'image : son issue (`null` = image trouvée), puis la place rendue à la file. */
-  private finRecherche(key: string, issue: 'absente' | 'erreur' | null): void {
-    this.imgIssue.update(c => {
-      const { [key]: _, ...reste } = c;
-      return issue ? { ...reste, [key]: issue } : reste;
-    });
-    if (this.imgReessai() === key) {
-      this.imgReessai.set(null);
-      // r3 : nouvel échec → le bouton « Réessayer », resté en place, garde le focus. Sinon il disparaît :
-      // le focus va au message qui le remplace, au lieu de retomber sur le corps de la page (WCAG 2.4.3).
-      const bouton = this.host.nativeElement.querySelector<HTMLElement>('dialog [data-testid="viewer-reessayer"]');
-      if (issue !== 'erreur' && bouton && document.activeElement === bouton) {
-        this.cdr.detectChanges(); // le message remplace le bouton tout de suite, pour y porter le focus
-        const message = this.host.nativeElement.querySelector<HTMLElement>('dialog [data-testid="viewer-ecart"]');
-        if (message) {
-          message.tabIndex = -1;
-          message.focus();
-        }
-      }
-    }
+  /** Fin d'une recherche d'image (fond du bandeau et des catégories) : la place est rendue à la file. */
+  private finRecherche(key: string): void {
     this.imgInflight.delete(key);
     this.releaseFetchSlot();
   }
@@ -1255,19 +1208,21 @@ export class GalleryComponent {
     const arts = this.artworks().filter(a => a.category === key || (a.extraCategories ?? []).includes(key));
     if (arts.length > 0) {
       const first = arts[0];
-      if (first.isLocal) return `url('${this.service.imageUrl(first.image)}')`;
-      const url = this.imgCache()[`art:${first.id}`];
-      if (url) return `url('${url}')`;
+      return `url('${this.imageOeuvre(first)}')`;
     }
     return 'linear-gradient(135deg, #1a0a08 0%, #050403 100%)';
   }
 
+  /**
+   * L147 : adresse de l'image d'une œuvre — fichier de la collection perso, ou image vérifiée du seed (`image`,
+   * L146) : jamais une image cherchée sur le wiki d'après le titre.
+   */
+  imageOeuvre(art: Artwork): string {
+    return art.isLocal ? this.service.imageUrl(art.image) : art.image;
+  }
+
   artBg(art: Artwork): string {
-    if (art.isLocal) {
-      return `url('${this.service.imageUrl(art.image)}')`;
-    }
-    const url = this.imgCache()[`art:${art.id}`];
-    return url ? `url('${url}')` : 'linear-gradient(135deg, #1a0a08 0%, #050403 100%)';
+    return art.image ? `url('${this.imageOeuvre(art)}')` : 'linear-gradient(135deg, #1a0a08 0%, #050403 100%)';
   }
 
   viewerBg(): string {
@@ -1275,50 +1230,19 @@ export class GalleryComponent {
     return url ? `url('${url}')` : '';
   }
 
-  /** Adresse de l'image de la visionneuse (collection perso, ou image du wiki trouvée d'après le titre). */
+  /** Adresse de l'image de la visionneuse : la même que celle de la carte. */
   viewerImageUrl(): string | null {
     const a = this.selectedArt();
-    if (!a) return null;
-    if (a.isLocal) return this.service.imageUrl(a.image);
-    return this.imgCache()[`art:${a.id}`] ?? null;
+    return a?.image ? this.imageOeuvre(a) : null;
   }
 
   /**
-   * L238 r2 — où en est l'image d'une œuvre du catalogue dans la visionneuse : `trouvee`, `chargement` (recherche
-   * en file ou en cours), `erreur` (la recherche a échoué ; l'état tient pendant la nouvelle recherche de
-   * « Réessayer », voir `viewerReessai`) ou `absente` (le wiki a répondu sans image).
-   */
-  viewerEtatImage(): 'trouvee' | 'chargement' | 'erreur' | 'absente' {
-    if (this.viewerImageUrl()) return 'trouvee';
-    const a = this.selectedArt();
-    return (a && this.imgIssue()[`art:${a.id}`]) || 'chargement';
-  }
-
-  /** L238 r3 — « Réessayer » a relancé la recherche de l'image affichée et elle n'a pas encore abouti. */
-  viewerReessai(): boolean {
-    const a = this.selectedArt();
-    return !!a && this.imgReessai() === `art:${a.id}`;
-  }
-
-  /**
-   * L238 r2 — relance la recherche d'une image après une panne du wiki. r3 : l'état `erreur` (donc le bouton,
-   * avec le focus) reste en place jusqu'à la réponse ; un second appui pendant la recherche ne fait rien.
-   */
-  reessayerImage(art: Artwork): void {
-    const key = `art:${art.id}`;
-    if (this.imgInflight.has(key)) return;
-    this.imgReessai.set(key);
-    this.fetchImage(key, art.wikiQuery ?? `${art.title} warhammer 40k`);
-  }
-
-  /**
-   * L238 r1 — source réelle de l'image affichée par une carte du catalogue (« Warhammer 40k Wiki »),
-   * `null` pour une image de la collection perso ou tant qu'aucune image n'est trouvée.
+   * L238 r1 — source de l'image d'une carte du catalogue (« Warhammer 40k Wiki »), déduite de son adresse ;
+   * `null` pour une image de la collection perso.
    */
   sourceImageCatalogue(art: Artwork): string | null {
-    if (art.isLocal) return null;
-    const url = this.imgCache()[`art:${art.id}`];
-    const c = url ? creditImage(url, location.origin) : null;
+    if (art.isLocal || !art.image) return null;
+    const c = creditImage(art.image, location.origin);
     if (!c) return null;
     return c.source === 'fandom' ? 'Warhammer 40k Wiki' : SOURCES_IMAGES[c.source].nom;
   }
@@ -1551,7 +1475,7 @@ export class GalleryComponent {
     const tags = [a.category, ...(a.extraCategories ?? [])].filter(t => t && t !== 'Mes images') as string[];
     this.catSelectedTags.set(tags);
     this.catInput.set('');
-    this.catTitle.set(a.title.startsWith('Œuvre #') ? '' : a.title);
+    this.catTitle.set(this.imageMeta()[a.image]?.title ?? ''); // L147 : un titre tiré du nom de fichier n'est pas saisi
     this.catArtist.set(a.artist === 'Mes images' ? '' : a.artist);
     this.catFaction.set(a.faction ?? '');
     this.catError.set('');

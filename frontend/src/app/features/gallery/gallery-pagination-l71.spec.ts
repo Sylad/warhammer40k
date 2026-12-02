@@ -12,7 +12,7 @@ import { GalleryComponent } from './gallery.component';
 // 60 œuvres → 3 pages de 24 ; les 10 premières en « Xénos » pour tester un filtre.
 const ARTWORKS = Array.from({ length: 60 }, (_, i) => ({
   id: `aw-${i}`, title: `Œuvre ${i}`, artist: 'Alice', image: `${i}.jpg`,
-  category: i < 10 ? 'Xénos' : 'Space Marines', likes: 0,
+  category: i < 10 ? 'Xénos' : 'Space Marines',
 }));
 
 async function render(): Promise<ComponentFixture<GalleryComponent>> {

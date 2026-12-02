@@ -13,12 +13,11 @@ export interface Artwork {
   image: string;                   // L146 : URL de l'image vérifiée (seed) ; nom de fichier pour la collection perso
   category: ArtworkCategory;
   faction?: string;                // 'space-marines', 'chaos-space-marines', ...
-  likes?: number;                  // affiché sur la card
   colors?: string[];               // palette dominante (hex) pour filtre couleur
   collectionId?: string;           // ref Collection
   bookmarked?: boolean;            // état UI
   source?: string;                 // L146 : page du wiki (ou de Lexicanum) qui montre l'image, légende nommant le sujet
-  sourceFichier?: string;          // L146 : page du fichier de l'image sur le même wiki
+  sourceFichier?: string;          // L146 : page du fichier de l'image sur le même wiki (lien « Page du fichier » de la visionneuse, L147)
   wikiQuery?: string;
 }
 

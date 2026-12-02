@@ -14,8 +14,8 @@ import { Component } from '@angular/core';
 class OtherPage {}
 
 const ARTWORKS = [
-  { id: 'aw-001', title: 'Ultramarines', artist: 'A', image: 'u.jpg', category: 'Space Marines', faction: 'space-marines', likes: 1 },
-  { id: 'aw-n', title: 'Nécron', artist: 'B', image: 'n.jpg', category: 'Xénos', faction: 'necrons', likes: 1 },
+  { id: 'aw-001', title: 'Ultramarines', artist: 'A', image: 'u.jpg', category: 'Space Marines', faction: 'space-marines' },
+  { id: 'aw-n', title: 'Nécron', artist: 'B', image: 'n.jpg', category: 'Xénos', faction: 'necrons' },
 ];
 const FACTIONS = [
   { id: 'space-marines', nom: 'Space Marines' },

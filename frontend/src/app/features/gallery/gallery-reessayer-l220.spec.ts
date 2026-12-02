@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { GalleryComponent } from './gallery.component';
 
-const ARTWORKS = [{ id: 'aw-001', title: 'Ultramarines', artist: 'A', image: 'u.jpg', category: 'Space Marines', faction: 'space-marines', likes: 1 }];
+const ARTWORKS = [{ id: 'aw-001', title: 'Ultramarines', artist: 'A', image: 'u.jpg', category: 'Space Marines', faction: 'space-marines'}];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ROUTES: Routes = [{ path: 'gallery', component: GalleryComponent }];
 

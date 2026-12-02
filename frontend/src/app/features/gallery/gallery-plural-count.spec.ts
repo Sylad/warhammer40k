@@ -4,7 +4,7 @@ import { renderGallery } from '../../../testing/gallery-testbed';
 import { describe, expect, it } from 'vitest';
 import { of } from 'rxjs';
 
-const art = (id: string, category: string) => ({ id, title: id, artist: 'A', image: `${id}.jpg`, category, faction: 'x', likes: 1 });
+const art = (id: string, category: string) => ({ id, title: id, artist: 'A', image: `${id}.jpg`, category, faction: 'x'});
 
 async function render(artworks: unknown[]): Promise<HTMLElement> {
   return (await renderGallery({ artworks$: of(artworks), factions$: of([]), images$: of([]) })).nativeElement as HTMLElement;

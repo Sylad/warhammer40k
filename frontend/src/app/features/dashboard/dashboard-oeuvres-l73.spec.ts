@@ -14,7 +14,7 @@ import { WarhammerService } from '../../core/services/warhammer.service';
 import { nombreOeuvresGalerie } from '../../core/utils/galerie';
 
 const CATALOGUE = Array.from({ length: 35 }, (_, i) => ({
-  id: `a${i}`, title: `Œuvre ${i}`, artist: `Artiste ${i % 20}`, image: `a${i}.jpg`, category: 'Xénos', likes: 0,
+  id: `a${i}`, title: `Œuvre ${i}`, artist: `Artiste ${i % 20}`, image: `a${i}.jpg`, category: 'Xénos',
 }));
 const IMAGES = ['perso-1.jpg', 'perso-2.jpg', 'perso-3.jpg', 'perso-4.jpg'];
 

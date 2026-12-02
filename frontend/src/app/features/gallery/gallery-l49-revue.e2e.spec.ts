@@ -18,7 +18,7 @@ try {
 const FACTIONS = [{ id: 'space-marines', nom: 'Space Marines' }, { id: 'necrons', nom: 'Nécrons' }, { id: 'grey-knights', nom: 'Chevaliers Gris' }];
 const ARTWORKS = Array.from({ length: 30 }, (_, i) => ({
   id: `aw-${i + 1}`, title: `Œuvre ${i + 1}`, artist: `Artiste ${(i % 7) + 1}`, image: `img-${i + 1}.jpg`,
-  category: i < 9 ? 'Space Marines' : 'Xénos', faction: i < 9 ? 'space-marines' : 'necrons', likes: i + 1,
+  category: i < 9 ? 'Space Marines' : 'Xénos', faction: i < 9 ? 'space-marines' : 'necrons',
 }));
 
 describe.skipIf(!built || !chromium)('galerie — relecture L49 (navigateur, dist)', () => {
