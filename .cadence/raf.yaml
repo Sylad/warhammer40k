@@ -3113,10 +3113,12 @@ lots:
     finished: 2026-12-02
   - id: L276
     title: "Tests e2e instables en CI : page.goto(…, waitUntil: 'networkidle') sur /gallery a dépassé 30 s en CI le 02-12 (R5 de texte-200-contenu-l253, run 46877186252, bfe83d1) alors que la porte locale était verte ; remplacer networkidle par l'attente d'un élément de la page (h1 #contenu, images de la grille) dans les 4 fichiers qui l'utilisent ; mesure : 5 runs CI de suite sans échec de navigation"
-    status: doing
+    status: done
     estimate: 1
     created: 2026-12-02
     started: 2026-12-02
+    review: { date: 2026-12-02, verdict: "conforme (b34ed4f, a042111) : plus de networkidle dans les e2e de la CI, attente d'un élément puis 0 requête en vol et polices ; mutations main.js 500/plantage/hors ligne restent rouges ; 3 mineurs (rapport tmp/lead/revue-warhammer-L276.md)", commit: a042111bff54db322f25b3bfbc25985309d870c2 }
+    finished: 2026-12-02
   - id: L277
     title: "Attentes QA de /gallery périmées (QA du 02-12, tmp/lead/qa-warhammer-bfe83d1.md) : docs/qa/expectations.md attend « 39 œuvres et 20 artistes », le site en montre 38 (retrait du 40K Core Book, L146) et 4 artistes ; tirer ces nombres de la source des données ou les mettre à jour, et retirer le tri « Populaires » disparu"
     status: todo
