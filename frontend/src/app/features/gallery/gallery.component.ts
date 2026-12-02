@@ -66,12 +66,8 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
           <div class="hero-text">
             <span class="eyebrow">Codex visuel du 41e millénaire</span>
             <h1>Galerie Impériale</h1>
-            <p class="hero-desc">
-              Explorez les illustrations, artworks et visuels du 41e millénaire.<br/>
-              @if (catalogOk()) {
-                {{ nombreOeuvres() | pluriel:'œuvre triée, classée et archivée':'œuvres triées, classées et archivées' }}.
-              }
-            </p>
+            <!-- L148 : une phrase, une ligne au bureau (le nombre d'œuvres est dans la pastille « Œuvres », D5). -->
+            <p class="hero-desc">Explorez les illustrations, artworks et visuels du 41e millénaire.</p>
             <div class="search-bar-wrap">
               <!-- L45/t1 (WCAG 1.3.1 / 2.5.3 / 3.3.2) : libellé VISIBLE relié au champ, qui en fait le nom
                    accessible ; le placeholder (disparaît à la saisie, coupé à 390 px) reste une indication. -->
@@ -191,10 +187,12 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
             }
           </div>
 
-          <!-- CATEGORIES -->
-          <section class="section">
-            <h2 class="section-title">Parcourir par catégorie</h2>
-            <div class="category-grid" [class.attente]="!catalogReady() || catalogFailed()">
+          <!-- CATEGORIES — L148 (Nielsen 8, revue UX L7) : contenu d'abord. Une bande de puces de 44 px (vignette, nom,
+               effectif) sur une seule rangée, qui défile en largeur quand elles ne tiennent pas (catégories des images
+               perso en prod) ; la page, elle, ne défile jamais en largeur. Un clic amène la grille en vue (filtrer()). -->
+          <section class="section categories" aria-labelledby="titre-categories">
+            <h2 class="section-title titre-categories" id="titre-categories">Parcourir par catégorie</h2>
+            <div class="category-grid" data-testid="bande-categories" [class.attente]="!catalogReady() || catalogFailed()">
               @if (catalogReady()) {
                 @for (cat of availableCategories(); track cat.key) {
                   <button class="category-card"
@@ -208,7 +206,7 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
                   </button>
                 }
               } @else {
-                <!-- L49/R8-R9 : pendant la lecture (ou son échec) les cartes restent là, désactivées, sans effectif. -->
+                <!-- L49/R8-R9 : pendant la lecture (ou son échec) les puces restent là, désactivées, sans effectif. -->
                 @for (cat of categories; track cat.key) {
                   <button class="category-card" type="button" disabled [style.--cat-bg]="categoryBg(cat.key)">
                     <span class="cat-name">{{ cat.label }}</span>
@@ -1096,9 +1094,13 @@ export class GalleryComponent {
       ro.observe(aside);
       // L108 r1 (M2) : fondu en bas d'une liste de l'aside qui défile et n'est pas au bout
       const arreterIndice = suivreIndiceDeSuite(aside, '.side-list');
+      // L148 : fondu aux bords de la bande des catégories quand des puces sont hors de vue
+      const categories = this.host.nativeElement.querySelector<HTMLElement>('.categories');
+      const arreterBande = categories ? suivreIndiceDeSuite(categories, '.category-grid', 'x') : () => {};
       this.destroyRef.onDestroy(() => {
         ro.disconnect();
         arreterIndice();
+        arreterBande();
       });
     });
     // L42 : ?q= (alias historique ?search=, liens des pages Lore) et ?faction=<id> (carte
@@ -1264,8 +1266,9 @@ export class GalleryComponent {
     return this.searchedArtworks().filter(a => a.category === key || (a.extraCategories ?? []).includes(key)).length;
   }
 
+  /** L148 : la grille suit la bande des catégories ; le clic l'amène en vue (première œuvre entière, sinon défilement). */
   toggleCategoryFilter(key: string): void {
-    this.filtrer(() => this.filterCategory.set(this.filterCategory() === key ? null : key));
+    this.filtrer(() => this.filterCategory.set(this.filterCategory() === key ? null : key), null, '.art-card');
   }
 
   /**
@@ -1287,8 +1290,8 @@ export class GalleryComponent {
    * rabattement ne déplacent la page ; après le rendu, le titre et le compte des résultats sont en vue (sinon un
    * défilement les y amène, focus sur la liste) — voir avantFiltre().
    */
-  private filtrer(appliquer: () => void, controle?: HTMLElement | null): void {
-    const fin = avantFiltre(controle);
+  private filtrer(appliquer: () => void, controle?: HTMLElement | null, premier?: string): void {
+    const fin = avantFiltre(controle, { premier });
     appliquer();
     this.currentPage.set(1);
     afterNextRender(

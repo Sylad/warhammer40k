@@ -1,0 +1,72 @@
+/*
+ * L148 — Galerie, contenu d'abord : les catégories en bande de puces de 44 px (vignette, nom, effectif), une seule
+ * rangée qui défile en largeur quand elles ne tiennent pas (catégories des images perso en prod), jamais la page.
+ * Fondu au bord où des puces sont hors de vue (data-suite / data-precede, core/utils/indice-de-suite.ts).
+ * Partiel global (budget anyComponentStyle de la feuille du composant, L29) : préfixé .gallery-page ; le titre est
+ * .section-title.titre-categories, plus spécifique que .section-title du composant (chargé après).
+ * Garde : gallery-contenu-d-abord-l148.e2e.spec.ts.
+ */
+.gallery-page {
+  .section-title.titre-categories { margin-bottom: 8px; font-size: 0.875rem; letter-spacing: 0.14em; }
+  .category-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 3px; /* l'anneau de focus (2 px + 1) reste dans la bande, qui rogne ce qui dépasse */
+    margin: -3px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) transparent;
+    scroll-padding-inline: 48px; /* une puce atteinte au clavier sort du fondu */
+    --fondu-g: #000;
+    --fondu-d: #000;
+    -webkit-mask-image: linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d));
+    mask-image: linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d));
+  }
+  /* fondu au bord où des puces sont hors de vue (data-suite / data-precede, indice-de-suite.ts) */
+  .category-grid[data-suite] { --fondu-d: transparent; }
+  .category-grid[data-precede] { --fondu-g: transparent; }
+  .category-card {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 14px 4px 6px;
+    border: 1px solid rgba(201, 162, 74, 0.32);
+    background: var(--panel);
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  /* vignette : l'image de la catégorie, en pastille (cartes image-first, la puce garde son image) */
+  .category-card::before {
+    content: '';
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 162, 74, 0.45);
+    background: var(--cat-bg) center / cover, var(--panel-2);
+    filter: contrast(1.2) saturate(0.9) brightness(0.85);
+  }
+  .category-card:hover { border-color: rgba(201, 162, 74, 0.75); background: #17120c; }
+  .category-card:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
+  /* filtre actif : fond éclairé, bordure et filet bas or vif (pas la seule couleur du texte, WCAG 1.4.1) */
+  .category-card.active {
+    border-color: var(--gold-bright);
+    background: #211a0f;
+    box-shadow: inset 0 -3px 0 var(--gold-bright);
+  }
+  .cat-name {
+    color: var(--gold-bright);
+    font-family: var(--serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .cat-count { color: #c9beaa; font-size: 0.75rem; }
+}

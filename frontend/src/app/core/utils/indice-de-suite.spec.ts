@@ -32,4 +32,24 @@ describe('suivreIndiceDeSuite (L108 r1)', () => {
     expect(longue.hasAttribute('data-suite')).toBe(true); // plus suivi après l'arrêt
     racine.remove();
   });
+
+  it("L148 — axe x : data-suite tant qu'il en reste à droite, data-precede hors du début", () => {
+    const racine = document.createElement('section');
+    const bande = document.createElement('div');
+    bande.className = 'category-grid';
+    Object.defineProperty(bande, 'scrollWidth', { value: 1400, configurable: true });
+    Object.defineProperty(bande, 'clientWidth', { value: 360, configurable: true });
+    racine.append(bande);
+    document.body.append(racine);
+    const arreter = suivreIndiceDeSuite(racine, '.category-grid', 'x');
+    expect([bande.hasAttribute('data-suite'), bande.hasAttribute('data-precede')]).toEqual([true, false]);
+    bande.scrollLeft = 500;
+    bande.dispatchEvent(new Event('scroll'));
+    expect([bande.hasAttribute('data-suite'), bande.hasAttribute('data-precede')]).toEqual([true, true]);
+    bande.scrollLeft = 1040;
+    bande.dispatchEvent(new Event('scroll'));
+    expect([bande.hasAttribute('data-suite'), bande.hasAttribute('data-precede')]).toEqual([false, true]);
+    arreter();
+    racine.remove();
+  });
 });

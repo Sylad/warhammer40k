@@ -39,6 +39,8 @@ interface Cas {
   ouvrirFiltres?: boolean;
   /** Liste déroulante : le focus reste dessus (WCAG 3.2.2), le compte est dans le panneau au téléphone. */
   liste?: boolean;
+  /** L148 : la carte de catégorie amène aussi la GRILLE en vue — ce premier élément de la liste, entier dans la fenêtre. */
+  premier?: string;
 }
 
 const clic = (c: Locator) => c.click();
@@ -51,7 +53,7 @@ const CAS: Cas[] = [
   { page: '/gallery', nom: 'collection « Horus Heresy »', controle: (p) => p.locator('.col-row', { hasText: 'Horus Heresy' }), appliquer: clic, resultats: GALERIE },
   // au-dessus de la grille
   { page: '/gallery', nom: 'faction « Space Marines »', controle: (p) => p.getByTestId('filtre-faction'), appliquer: async (c) => { await c.focus(); await c.selectOption({ label: 'Space Marines' }); }, resultats: GALERIE, ouvrirFiltres: true, liste: true },
-  { page: '/gallery', nom: 'carte de catégorie', controle: (p) => p.locator('.category-card').first(), appliquer: clic, resultats: GALERIE },
+  { page: '/gallery', nom: 'carte de catégorie', controle: (p) => p.locator('.category-card').first(), appliquer: clic, resultats: GALERIE, premier: '.art-card' },
   // barre d'outils, dans l'en-tête de la liste (L140)
   { page: '/videos', nom: 'puce « Lore »', controle: (p) => p.locator('.toolbar .filter', { hasText: 'Lore' }), appliquer: clic, resultats: VIDEOS },
   { page: '/videos', nom: 'puce « Animations »', controle: (p) => p.locator('.toolbar .filter', { hasText: 'Animations' }), appliquer: clic, resultats: VIDEOS },
@@ -146,10 +148,11 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
   }
 
   /** scrollY, haut de la section des résultats et de son en-tête (titre + compte), élément focalisé, dans la fenêtre. */
-  const mesure = (page: Page, sel: string) =>
-    page.evaluate((s) => {
-      const section = document.querySelector<HTMLElement>(s)!;
+  const mesure = (page: Page, sel: string, premier?: string) =>
+    page.evaluate(([s, p]) => {
+      const section = document.querySelector<HTMLElement>(s!)!;
       const tete = section.querySelector(':scope > header')!.getBoundingClientRect();
+      const un = p ? section.querySelector(p)?.getBoundingClientRect() : undefined;
       const actif = document.activeElement as HTMLElement;
       const a = actif.getBoundingClientRect();
       return {
@@ -163,10 +166,12 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
         focusResultats: actif === section,
         actifHaut: Math.round(a.top),
         actifBas: Math.round(a.bottom),
+        // L148 : premier élément de la liste entier dans la fenêtre (vrai sans sélecteur)
+        premierEnVue: !un || un.bottom <= innerHeight + 1,
       };
-    }, sel);
+    }, [sel, premier] as const);
   type Mesure = Awaited<ReturnType<typeof mesure>>;
-  const teteEnVue = (m: Mesure) => m.teteHaut >= m.marge - 2 && m.teteBas <= m.fenetre + 2;
+  const teteEnVue = (m: Mesure) => m.teteHaut >= m.marge - 2 && m.teteBas <= m.fenetre + 2 && m.premierEnVue;
 
   /**
    * Règle du lot, mesurée après le filtre :
@@ -245,10 +250,10 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
         await page.evaluate(() => window.scrollBy(0, 200 - innerHeight / 2));
         await controle.scrollIntoViewIfNeeded();
         await page.waitForTimeout(100);
-        const avant = await mesure(page, c.resultats);
+        const avant = await mesure(page, c.resultats, c.premier);
         await c.appliquer(controle);
         await page.waitForTimeout(400);
-        await verifier(page, c, controle, avant, await mesure(page, c.resultats), width);
+        await verifier(page, c, controle, avant, await mesure(page, c.resultats, c.premier), width);
         if (c.liste) expect(await controle.inputValue()).not.toBe('');
       });
     }

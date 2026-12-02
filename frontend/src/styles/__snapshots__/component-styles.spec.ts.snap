@@ -1176,17 +1176,6 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   ".cat-combo-row": {
     "position": "relative",
   },
-  ".cat-count": {
-    "bottom": "12px",
-    "color": "#c9beaa",
-    "display": "block",
-    "font-size": "11px",
-    "left": "0",
-    "letter-spacing": "0.05em",
-    "position": "absolute",
-    "right": "0",
-    "z-index": "1",
-  },
   ".cat-dropdown": {
     "backdrop-filter": "blur(2px)",
     "background": "rgba(8, 6, 4, 0.98)",
@@ -1209,21 +1198,6 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   ".cat-item-check": {
     "color": "var(--gold-bright)",
     "font-size": "12px",
-  },
-  ".cat-name": {
-    "bottom": "32px",
-    "color": "var(--gold-bright)",
-    "display": "block",
-    "font-family": "var(--serif)",
-    "font-size": "14px",
-    "font-weight": "700",
-    "left": "0",
-    "letter-spacing": "0.08em",
-    "padding": "0 8px",
-    "position": "absolute",
-    "right": "0",
-    "text-transform": "uppercase",
-    "z-index": "1",
   },
   ".cat-row": {
     "display": "flex",
@@ -1338,47 +1312,6 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   },
   ".cat-toggle:hover": {
     "color": "var(--gold-bright)",
-  },
-  ".category-card": {
-    "aspect-ratio": "1/1.15",
-    "background": "var(--panel)",
-    "border": "1px solid rgba(201, 162, 74, 0.24)",
-    "box-shadow": "0 12px 38px rgba(0, 0, 0, 0.5)",
-    "cursor": "pointer",
-    "font-family": "inherit",
-    "overflow": "hidden",
-    "padding": "0",
-    "position": "relative",
-    "text-align": "center",
-    "transition": "transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
-  },
-  ".category-card.active": {
-    "border-color": "rgba(201, 162, 74, 0.85)",
-    "box-shadow": "0 0 0 1px rgba(201, 162, 74, 0.35), 0 22px 60px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(201, 162, 74, 0.12)",
-  },
-  ".category-card::before": {
-    "background": "linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.95) 100%), var(--cat-bg)",
-    "background-position": "center",
-    "background-size": "cover",
-    "content": """",
-    "filter": "contrast(1.25) saturate(0.95) brightness(0.78)",
-    "inset": "0",
-    "position": "absolute",
-    "transition": "transform 0.4s ease, filter 0.4s ease",
-  },
-  ".category-card:hover": {
-    "border-color": "rgba(201, 162, 74, 0.7)",
-    "box-shadow": "0 22px 60px rgba(0, 0, 0, 0.6), 0 0 32px rgba(201, 162, 74, 0.12)",
-    "transform": "translateY(-4px)",
-  },
-  ".category-card:hover::before": {
-    "filter": "contrast(1.35) saturate(1.05) brightness(0.88)",
-    "transform": "scale(1.06)",
-  },
-  ".category-grid": {
-    "display": "grid",
-    "gap": "12px",
-    "grid-template-columns": "repeat(6, minmax(0, 1fr))",
   },
   ".chip": {
     "align-items": "center",
@@ -1599,9 +1532,80 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "padding": "1px 6px",
     "text-align": "center",
   },
+  ".gallery-page .cat-count": {
+    "color": "#c9beaa",
+    "font-size": "12px",
+  },
+  ".gallery-page .cat-name": {
+    "color": "var(--gold-bright)",
+    "font-family": "var(--serif)",
+    "font-size": "13px",
+    "font-weight": "700",
+    "letter-spacing": "0.06em",
+    "text-transform": "uppercase",
+  },
+  ".gallery-page .category-card": {
+    "align-items": "center",
+    "background": "var(--panel)",
+    "border": "1px solid rgba(201, 162, 74, 0.32)",
+    "color": "var(--text)",
+    "cursor": "pointer",
+    "display": "inline-flex",
+    "flex": "none",
+    "font-family": "inherit",
+    "gap": "8px",
+    "min-height": "44px",
+    "padding": "4px 14px 4px 6px",
+    "text-align": "left",
+    "transition": "border-color 0.2s ease, background-color 0.2s ease",
+    "white-space": "nowrap",
+  },
+  ".gallery-page .category-card.active": {
+    "background": "#211a0f",
+    "border-color": "var(--gold-bright)",
+    "box-shadow": "inset 0 -3px 0 var(--gold-bright)",
+  },
+  ".gallery-page .category-card::before": {
+    "background": "var(--cat-bg) center/cover, var(--panel-2)",
+    "border": "1px solid rgba(201, 162, 74, 0.45)",
+    "border-radius": "50%",
+    "content": """",
+    "filter": "contrast(1.2) saturate(0.9) brightness(0.85)",
+    "flex": "none",
+    "height": "30px",
+    "width": "30px",
+  },
   ".gallery-page .category-card:disabled": {
     "cursor": "default",
     "opacity": "0.5",
+  },
+  ".gallery-page .category-card:focus-visible": {
+    "outline": "2px solid var(--gold-bright)",
+    "outline-offset": "1px",
+  },
+  ".gallery-page .category-card:hover": {
+    "background": "#17120c",
+    "border-color": "rgba(201, 162, 74, 0.75)",
+  },
+  ".gallery-page .category-grid": {
+    "--fondu-d": "#000",
+    "--fondu-g": "#000",
+    "-webkit-mask-image": "linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d))",
+    "display": "flex",
+    "gap": "8px",
+    "margin": "-3px",
+    "mask-image": "linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d))",
+    "overflow-x": "auto",
+    "padding": "3px",
+    "scroll-padding-inline": "48px",
+    "scrollbar-color": "var(--gold) transparent",
+    "scrollbar-width": "thin",
+  },
+  ".gallery-page .category-grid[data-precede]": {
+    "--fondu-g": "transparent",
+  },
+  ".gallery-page .category-grid[data-suite]": {
+    "--fondu-d": "transparent",
   },
   ".gallery-page .etat-erreur": {
     "align-items": "center",
@@ -1717,6 +1721,11 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   ".gallery-page .rappel-vide": {
     "display": "none",
   },
+  ".gallery-page .section-title.titre-categories": {
+    "font-size": "14px",
+    "letter-spacing": "0.14em",
+    "margin-bottom": "8px",
+  },
   ".gallery-page .skel": {
     "aspect-ratio": "3/4",
     "background": "linear-gradient(90deg, var(--panel-2), #1c160f, var(--panel-2))",
@@ -1730,8 +1739,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "background": "var(--panel)",
     "border": "1px solid var(--border)",
     "box-shadow": "var(--shadow), inset 0 0 110px rgba(201, 162, 74, 0.045)",
-    "margin-bottom": "28px",
-    "min-height": "320px",
+    "margin-bottom": "20px",
     "overflow": "hidden",
     "position": "relative",
   },
@@ -1758,8 +1766,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "display": "grid",
     "gap": "26px",
     "grid-template-columns": "minmax(0, 1.1fr) auto",
-    "min-height": "320px",
-    "padding": "36px 40px",
+    "padding": "28px 40px",
     "position": "relative",
     "z-index": "1",
   },
@@ -2102,7 +2109,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "text-transform": "uppercase",
   },
   ".section": {
-    "margin-bottom": "32px",
+    "margin-bottom": "24px",
   },
   ".section-head": {
     "align-items": "end",
@@ -2285,17 +2292,11 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   "@media (max-width: 1280px) .art-grid": {
     "grid-template-columns": "repeat(3, minmax(0, 1fr))",
   },
-  "@media (max-width: 1280px) .category-grid": {
-    "grid-template-columns": "repeat(3, minmax(0, 1fr))",
-  },
   "@media (max-width: 760px) .art-content": {
     "padding": "14px 12px",
   },
   "@media (max-width: 760px) .art-grid": {
     "gap": "10px",
-    "grid-template-columns": "repeat(2, minmax(0, 1fr))",
-  },
-  "@media (max-width: 760px) .category-grid": {
     "grid-template-columns": "repeat(2, minmax(0, 1fr))",
   },
   "@media (max-width: 760px) .gallery-page": {
@@ -2414,13 +2415,6 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   },
   "@media (min-width: 1024.02px) .gallery-page .layout .sidebar .side-panel h3": {
     "flex": "none",
-  },
-  "@media (min-width: 1281px) .gallery-page .category-grid.attente": {
-    "grid-template-columns": "repeat(7, minmax(0, 1fr))",
-  },
-  "@media (min-width: 1281px) .gallery-page .category-grid.attente .category-card": {
-    "aspect-ratio": "auto",
-    "height": "92px",
   },
   "app-gallery": {},
   "app-gallery .art-source": {

@@ -93,11 +93,6 @@
     mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
   }
 }
-/* R8/R9 : cartes désactivées et vides sur une rangée compacte, pour que le message d'état (et Réessayer) reste dans le premier écran */
-@media (min-width: 1281px) {
-  .gallery-page .category-grid.attente { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .gallery-page .category-grid.attente .category-card { aspect-ratio: auto; height: 92px; }
-}
 @media (max-width: 1024px) {
   .gallery-page .layout { grid-template-areas: "filtres" "main" "aside"; grid-template-rows: auto; }
   .gallery-page .p-filtres { grid-area: filtres; position: static; margin-bottom: 0; }

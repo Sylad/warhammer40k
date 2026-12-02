@@ -48,6 +48,11 @@ import { defilementSelonPreference } from './section-anchor';
  * 200 px, et un second clic au même point activait la rangée voisine (768) ou tombait dans la marge (1024).
  * `avantFiltre(controle, { sousLePointeur: true })` : la page défile d'exactement ce dont la liste a changé, la rangée
  * garde sa place dans la fenêtre (focus compris) ; le téléphone (390 px) garde le défilement vers les résultats de L239.
+ *
+ * L148 (galerie, contenu d'abord) : une carte de catégorie doit amener la GRILLE en vue, pas seulement son en-tête.
+ * `avantFiltre(null, { premier: '.art-card' })` : rien ne bouge si l'en-tête ET le premier élément de la liste
+ * (`premier`, cherché dans la section des résultats) sont entiers dans la fenêtre ; sinon le même défilement pose le
+ * haut des résultats sous la barre (focus sur la liste).
  */
 
 /** Délai maximal avant de rendre au document sa hauteur (navigateur sans `scrollend`, rendu qui n'arrive pas). */
@@ -58,7 +63,7 @@ let gelActif: (() => void) | null = null;
 /** Coupe l'ancrage et garde la hauteur du document le temps d'un filtre. Rend la fonction à appeler après le rendu. */
 export function avantFiltre(
   controle?: HTMLElement | null,
-  options: { sousLePointeur?: boolean } = {},
+  options: { sousLePointeur?: boolean; premier?: string } = {},
 ): (resultats: HTMLElement | null | undefined, controle?: HTMLElement | null) => boolean {
   gelActif?.();
   const html = document.documentElement;
@@ -122,7 +127,7 @@ export function avantFiltre(
       // L240 r2 : la colonne reste où elle était (rangée sous le pointeur) ; défilement vers les résultats borné en conséquence
       const depart = window.scrollY;
       const borne = colonne.borneBasse();
-      const versResultats = butDuDefilement(resultats, hauteurFiltree, null, false, colonne.plafond(hauteurFiltree));
+      const versResultats = butDuDefilement(resultats, hauteurFiltree, null, { focus: false, plafond: colonne.plafond(hauteurFiltree) });
       let but = Math.max(0, borne, versResultats ?? depart);
       if (Math.abs(but - depart) < 1) but = depart;
       finColonne = () => colonne.tenir(but);
@@ -144,7 +149,7 @@ export function avantFiltre(
       defiler(but, glisse);
       return true;
     }
-    const but = butDuDefilement(resultats, hauteurFiltree, ctrl);
+    const but = butDuDefilement(resultats, hauteurFiltree, ctrl, { premier: options.premier });
     if (but === null) {
       liberer();
       return false;
@@ -269,15 +274,29 @@ export function garderResultatsEnVue(
   return true;
 }
 
+/**
+ * L148 : premier élément de la liste (`premier`, dans la section des résultats) entier dans la fenêtre — ou, s'il est
+ * plus haut que la place laissée sous l'en-tête posé sous la barre, déjà à cette place. Vrai sans sélecteur ou sans élément (liste vide : l'en-tête suffit).
+ */
+function premierEnVue(resultats: HTMLElement, premier?: string): boolean {
+  const el = premier ? resultats.querySelector(premier) : null;
+  if (!el) return true;
+  const r = el.getBoundingClientRect();
+  if (r.bottom <= window.innerHeight + 1) return true;
+  // place sous l'en-tête une fois les résultats posés sous la barre : un élément plus haut n'y tiendrait jamais entier
+  const marge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const avantPremier = r.top - resultats.getBoundingClientRect().top;
+  return r.height > window.innerHeight - marge - avantPremier && r.top <= marge + avantPremier + 1;
+}
+
 /** `scrollY` visé pour garder l'en-tête des résultats en vue (focus posé sur la liste), ou null si rien ne doit bouger. */
 function butDuDefilement(
   resultats: HTMLElement | null | undefined,
   hauteur: number,
   controle?: HTMLElement | null,
-  focus = true,
-  plafond = hauteur - window.innerHeight,
+  { focus = true, plafond = hauteur - window.innerHeight, premier }: { focus?: boolean; plafond?: number; premier?: string } = {},
 ): number | null {
-  if (!resultats?.isConnected || enteteEnVue(resultats)) return null;
+  if (!resultats?.isConnected || (enteteEnVue(resultats) && premierEnVue(resultats, premier))) return null;
   const marge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   // But borné par la hauteur de la page filtrée (`hauteur`, sans celle que garde avantFiltre()) : sinon le défilement
   // irait plus bas qu'elle ne le permet et la page sauterait de la différence quand on lui rend sa hauteur.

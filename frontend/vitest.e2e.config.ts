@@ -63,6 +63,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/videos/videos-barre-l140.e2e.spec.ts'),
   // L141 : Vidéos, noms des chaînes entiers, chaînes en liens « nouvel onglet », durées « — » masquées, « Sans dialogue ».
   path.resolve(__dirname, 'src/app/features/videos/videos-lisibilite-l141.e2e.spec.ts'),
+  // L148 : galerie, contenu d'abord — première œuvre ≤ 650 px (1440×900) / ≤ 900 px (390×844), bande de puces, clic → grille en vue.
+  path.resolve(__dirname, 'src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts'),
   // L270 : pastille « 9+ » ≥ 4,5:1 sur chaque page ; cartes immobiles au survol avec prefers-reduced-motion: reduce.
   path.resolve(__dirname, 'src/app/layout/main-layout/pastille-survol-l270.e2e.spec.ts'),
   // L96 : /factions, chargement, erreur avec « Réessayer », recherche vide avec « Effacer les filtres », compte annoncé.

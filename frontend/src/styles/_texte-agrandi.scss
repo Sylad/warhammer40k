@@ -78,11 +78,10 @@ app-main-layout.contenu-600 #contenu app-dashboard {
   .cta-primary, .cta-secondary { letter-spacing: 0.06em; padding-inline: 14px; }
 }
 
-/* Galerie — les grilles de cartes comptent leurs colonnes en rem (4 colonnes au bureau, 2 au téléphone gardaient
+/* Galerie — la grille des œuvres compte ses colonnes en rem (4 colonnes au bureau, 2 au téléphone gardaient
    des cartes de 62 à 145 px : « Ultram|arines », « Nicol|as ») ; les pastilles du bandeau passent à la ligne au
    lieu de couper « COLLEC|TIONS » ; les noms d'artistes et de collections passent à la ligne au lieu d'être rognés. */
 app-main-layout.texte-plus-grand #contenu app-gallery {
-  .category-grid, .category-grid.attente { grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); }
   .art-grid { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
   .art-meta { flex-wrap: wrap; }
   .hero-stats { display: flex; flex-wrap: wrap; }

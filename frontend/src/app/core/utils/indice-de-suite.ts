@@ -6,8 +6,11 @@
  * `selecteur`, déborde (contenu plus haut que sa boîte) et n'est pas au bout de son défilement ; la feuille de style
  * en tire un fondu en bas. L'attribut suit le défilement (écouteur en capture sur `racine`), les changements de taille
  * (ResizeObserver) et de contenu (MutationObserver : une liste qui arrive après coup). Rend la fonction qui arrête tout.
+ *
+ * L148 : `axe: 'x'` pour une bande qui défile en largeur (catégories de la galerie) : `data-suite` tant qu'il en
+ * reste à droite, `data-precede` dès qu'elle n'est plus à son début (fondu à gauche).
  */
-export function suivreIndiceDeSuite(racine: HTMLElement, selecteur: string): () => void {
+export function suivreIndiceDeSuite(racine: HTMLElement, selecteur: string, axe: 'x' | 'y' = 'y'): () => void {
   const observes = new Set<Element>();
   const maj = () => {
     racine.querySelectorAll<HTMLElement>(selecteur).forEach((e) => {
@@ -15,8 +18,10 @@ export function suivreIndiceDeSuite(racine: HTMLElement, selecteur: string): () 
         observes.add(e);
         ro?.observe(e);
       }
-      const suite = e.scrollHeight - e.clientHeight > 1 && e.scrollTop + e.clientHeight < e.scrollHeight - 1;
+      const [plein, vu, pos] = axe === 'x' ? [e.scrollWidth, e.clientWidth, e.scrollLeft] : [e.scrollHeight, e.clientHeight, e.scrollTop];
+      const suite = plein - vu > 1 && pos + vu < plein - 1;
       if (suite !== e.hasAttribute('data-suite')) e.toggleAttribute('data-suite', suite);
+      if (axe === 'x' && (pos > 1) !== e.hasAttribute('data-precede')) e.toggleAttribute('data-precede', pos > 1);
     });
   };
   const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(maj);
