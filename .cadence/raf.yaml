@@ -1698,7 +1698,7 @@ lots:
     tasks:
       - { id: t1, title: "Galerie : la puce focalisée au clavier entre entière dans la bande (scrollIntoView inline nearest au focusin ; Chaos coupée de 61 px à 390, Personnages de 98 px à 1440 ; critère C3 ; le test e2e doit parcourir toutes les puces, pas seulement la 7e)", status: done }
       - { id: t2, title: "Galerie : à 1440 px les catégories hors de vue de la bande compacte se voient et s'atteignent (boutons ‹ › ou retour à la ligne ; 11 puces sur 16 hors de vue, seul un fondu le signale ; Nielsen 6)", status: done }
-    review: { date: 2026-12-02, verdict: "02-12 12 h 48, cadence:code-reviewer : conforme, 0 bloquant (tmp/lead/revue-L148.md ; e2e L148/L239/L270 76/76 sur 272b506 reconstruit, unitaires ciblés 40/40 ; 2 notes mineures : branche « 1re œuvre plus haute que l'espace sous l'en-tête » sans test unitaire, resultats-en-vue.ts:289 ; contrôle L270 sur .category-card ne peut plus rougir)", commit: 272b5066360050c2d0851bea264a9c2ae7351d1c }
+    review: { date: 2026-12-02, verdict: "conforme — revue de code : test de mesure rouge sans correctif (11 cas), 76/76 e2e et 40/40 unitaires verts sur 272b506 reconstruit ; 2 notes mineures (branche resultats-en-vue.ts:289 sans test unitaire, vérif L270 sur .category-card devenue sans effet). Rapport tmp/lead/revue-L148.md", commit: 35f587ef9c92fe00e38aed822dadf40ef42a6592 }
     ux: { date: 2026-12-02, verdict: "02-12 12 h 48 : non conforme, 2 majeurs (tmp/lead/ux-L148.md) — puce focalisée au clavier coupée (C3) → L148/t1 ; à 1440 px 11 catégories sur 16 hors de vue, seul un fondu le signale (Nielsen 6) → L148/t2" }
     started: 2026-12-02
   - id: L149
