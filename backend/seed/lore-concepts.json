@@ -32,7 +32,7 @@
       },
       {
         "name": "L'Empereur",
-        "description": "Lien vers la fiche Empereur (/lore/emperor)"
+        "description": "Maintenu en vie sur le Trône d'Or depuis dix mille ans"
       }
     ]
   },
@@ -106,7 +106,7 @@
       },
       {
         "name": "Panthéon Chaos",
-        "description": "Lien vers /lore/chaos-gods"
+        "description": "Les Quatre Dieux du Chaos, nés des émotions qui hantent le Warp"
       }
     ]
   },

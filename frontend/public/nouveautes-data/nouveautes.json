@@ -1,6 +1,6 @@
 {
   "project": "warhammer40k",
-  "generated": "2026-11-25 09:35",
+  "generated": "2026-12-02 09:08",
   "entries": [
     {
       "slug": "2026-12-02-galerie-chaque-oeuvre-montre-son-image-verifiee-et-son-auteur",
@@ -18,6 +18,23 @@
         "Galerie au téléphone (390 px) : grille de cartes à deux colonnes, chacune avec son image, son titre, son auteur (Games Workshop, ou Kev Walker sous « Titan Warlord ») et la ligne « Image : Warhammer 40k Wiki », sans compteur de mentions j’aime"
       ],
       "html": "<p>Dans la galerie, l’image d’une œuvre du catalogue était jusqu’ici cherchée sur le wiki d’après son titre : pour plus de la moitié des œuvres, ce n’était pas la bonne, et le nom de l’artiste ou le lien « Source » se retrouvaient à côté d’une autre illustration. Chaque œuvre affiche désormais l’image vérifiée de son sujet, avec son auteur quand la source le nomme (Kev Walker, Neil Roberts, Kai Lim), « Games Workshop » sinon.</p>\n<p>Dans la visionneuse, le crédit sous l’image mène à la page du fichier sur le wiki, et le bouton « Source ↗ » ouvre la page qui présente cette image et nomme son sujet.</p>\n<p>Les nombres de « ♥ » affichés sur les cartes ne reposaient sur aucun vote réel : ils ont disparu, et le tri « Populaires » avec eux. Le tri propose maintenant l’ordre du catalogue, le titre ou l’artiste. Enfin, vos images personnelles sans titre ne portent plus un simple numéro (« Œuvre #12 ») : elles prennent le nom de leur fichier.</p>"
+    },
+    {
+      "slug": "2026-12-02-concepts-et-lieux-texte-plus-facile-a-lire",
+      "title": "Concepts & Lieux : un texte plus facile à lire, des liens sans adresse technique",
+      "date": "2026-12-02",
+      "lots": [
+        "L196"
+      ],
+      "captures": [
+        "captures/L196-concepts-colonne-1440.png",
+        "captures/L196-concepts-colonne-390.png"
+      ],
+      "alts": [
+        "Fiche « Le Trône d’Or » de la page Concepts & Lieux à 1440 px : le résumé en italique doré, le texte du lore et la citation tiennent dans une colonne d’environ 70 caractères par ligne, « Faits clés » à droite ; dessous, les liens inter-concepts Astronomican, Webway et L’Empereur, ce dernier décrit « Maintenu en vie sur le Trône d’Or depuis dix mille ans »",
+        "La même fiche à 390 px : résumé, texte, citation, liens inter-concepts puis faits clés, l’un sous l’autre, sans rien qui dépasse de l’écran"
+      ],
+      "html": "<p>Sur la page Concepts &amp; Lieux, le récit de chaque concept s’étalait sur toute la largeur de l’écran : sur grand écran, une ligne comptait plus de 120 caractères et l’œil perdait le début de la suivante. Le résumé, le récit et la citation tiennent désormais dans une colonne de lecture d’environ 70 caractères par ligne.</p>\n<p>Deux cartes des « Liens inter-concepts » montraient une adresse technique au lieu d’un texte : « L’Empereur » se présentait comme « Lien vers la fiche Empereur (/lore/emperor) » et « Panthéon Chaos » comme « Lien vers /lore/chaos-gods ». Elles disent maintenant ce qui relie ces sujets au concept : l’Empereur, « maintenu en vie sur le Trône d’Or depuis dix mille ans », et les Quatre Dieux du Chaos, « nés des émotions qui hantent le Warp ».</p>"
     },
     {
       "slug": "2026-12-01-pastille-des-nouveautes-plus-lisible-cartes-immobiles-en-mouvement-reduit",
