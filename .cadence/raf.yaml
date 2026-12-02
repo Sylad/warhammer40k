@@ -3092,9 +3092,12 @@ lots:
     created: 2026-12-02
   - id: L275
     title: "Test e2e ancres /plan#<lot> rouge depuis que tous les lots publics sont done (02-12) : il prend en repli plan.lots[0], un lot livré il y a plus de 30 jours que /plan n'affiche plus → attente de l'ancre jusqu'au délai (2 échecs sur 479, porte de 3d3ff5c rouge). Choisir un lot que la page affiche vraiment (en cours, prévu, sinon le dernier livré de moins de 30 jours ; aucun : le cas est dit, pas un délai)"
-    status: todo
+    status: done
     estimate: 0.1
     created: 2026-12-02
+    review: { date: 2026-12-02, verdict: "02-12 12 h 15, relu par le lead : conforme — le choix du lot passe par groupPlan et RECENT_DAYS de plan.utils (la règle de la page, pas recopiée) ; aucun lot affiché → saut motivé, plus d'attente jusqu'au délai. Test seulement, page inchangée.", commit: 6c243329d5f9fee3a3a1bb6ee3465612093e89a2 }
+    started: 2026-12-02
+    finished: 2026-12-02
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
