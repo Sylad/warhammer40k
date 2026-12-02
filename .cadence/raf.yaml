@@ -2324,7 +2324,7 @@ lots:
     review: { date: 2026-12-02, verdict: "conforme — 0 bloquant ; non vérifié : e2e L196 non rejoué sur un dist reconstruit (tmp/lead/revue-L196.md)", commit: 46e722a80a30c411cb342f2926241bb3952a0f53 }
     ux: { date: 2026-12-02, verdict: "non conforme — 1 majeur : texte borné à 460 px mais .concept-body pleine largeur, 548 px vides avant « Faits clés » à 1440 px (388 à 1280, 1034 à 2560) ; mineurs hors lot (tmp/lead/ux-L196.md)" }
     tasks:
-      - { id: t1, title: "Concepts : borner la grille .concept-body — 548 px vides entre texte et Faits clés à 1440 px (revue UX L196)", status: todo }
+      - { id: t1, title: "Concepts : borner la grille .concept-body — 548 px vides entre texte et Faits clés à 1440 px (revue UX L196)", status: done }
   - id: L197
     title: "Concepts : titre de la visionneuse en teinte lisible (teinteLisible du contextColor) ≥ 4,5:1 — 11 titres sous 4,5:1 dont 5 sous 3:1 (Imperium Nihilus 1,8:1, Maelstrom 2,21:1) ; test sur les 15 concepts (QA prod L13)"
     public: "Concepts & Lieux : titre de la visionneuse lisible"
