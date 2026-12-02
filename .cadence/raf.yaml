@@ -3125,6 +3125,7 @@ lots:
     title: "Polices hébergées par le site (D-53 du registre parent, règle « héberge tes polices ») : Cinzel, Inter et Material Icons servies depuis le site au lieu de fonts.googleapis.com (les fichiers latins existent déjà pour les tests, src/testing/polices/, L259) ; même rendu (capture avant/après), font-display: swap, préchargement de la police du titre ; mesure : 0 requête vers fonts.googleapis.com et fonts.gstatic.com en QA"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-02, sha: 4119842db0f656e6e48d9137706355f5eedba4b1 }
     created: 2026-12-02
     started: 2026-12-02
     review: { date: 2026-12-02, verdict: "conforme — 0 lien Google (index, CSP font-src 'self', garde polices-dist au build), 9 woff2 OFL en font-display swap, 1 préchargement, cache nginx testé, bornes L148 retestées avec les vraies polices ; mineur noté : e2e L148 sans document.fonts.check (tmp/lead/revue-warhammer-L278.md)", commit: 7e997c705e1d49737c980fafbca2f10d5f377f63 }
