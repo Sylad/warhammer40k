@@ -3132,9 +3132,17 @@ lots:
     finished: 2026-12-02
   - id: L279
     title: "Failles des dépendances (D-32) : Dependabot signale 1 haute et 4 modérées sur main au 02-12 — mettre à jour ou justifier chacune, npm audit à 0 haute"
-    status: todo
+    status: done
     estimate: 1
     quickwin: true
+    created: 2026-12-02
+    review: { date: 2026-12-02, verdict: "conforme (relu par le lead) — npm audit 0/0 au front et au back rejoué, overrides ciblés sans majeure, risque tar 8 sous pacote documenté et borné (ng add local seul)", commit: e00930c5128bf56f23660bf81b1618834258c8b1 }
+    started: 2026-12-02
+    finished: 2026-12-02
+  - id: L280
+    title: Angular 21 puis 22 et @nestjs/cli 12, puis retrait des overrides de sécurité (glob, minimatch, tar) posés par L279
+    status: todo
+    estimate: 1
     created: 2026-12-02
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
