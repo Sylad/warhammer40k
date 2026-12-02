@@ -1694,6 +1694,7 @@ lots:
     title: "Galerie, contenu d'abord : catégories en une rangée compacte (1440) ou bande défilante de puces 44 px (390), première œuvre ≤ 650 px à 1440×900 (998 aujourd'hui) et ≤ 900 px à 390 (1669), clic sur une catégorie → défilement vers la grille ; test de mesure (Nielsen 8, même schéma que L140, revue UX L7)"
     status: done
     estimate: 0.5
+    delivered: { date: 2026-12-02, sha: 269719c7883e790a8b863794cd534c5872b75586 }
     created: 2026-10-18
     tasks:
       - { id: t1, title: "Galerie : la puce focalisée au clavier entre entière dans la bande (scrollIntoView inline nearest au focusin ; Chaos coupée de 61 px à 390, Personnages de 98 px à 1440 ; critère C3 ; le test e2e doit parcourir toutes les puces, pas seulement la 7e)", status: done }
