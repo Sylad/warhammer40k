@@ -21,6 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/features/videos/videos.component.ts',
@@ -55,10 +56,8 @@ describe.skipIf(!built || !chromium)('Vidéos, barre de filtres au-dessus des r�
 
   async function ouvrir(width: number, edition = false): Promise<Page> {
     const page = await browser.newPage({ viewport: { width, height: width < 600 ? 844 : 900 }, reducedMotion: 'reduce' });
-    await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort()); // aucune requête externe
     if (edition) await page.addInitScript(() => sessionStorage.setItem('wh40k.pin', '1234'));
-    await page.goto(base + '/videos', { waitUntil: 'networkidle' });
-    await page.locator('[data-testid="liste-videos"] .results-count').waitFor();
+    await ouvrirPage(page, base + '/videos', '[data-testid="liste-videos"] .results-count'); // aucune requête externe
     await page.evaluate(() => document.fonts.ready);
     return page;
   }

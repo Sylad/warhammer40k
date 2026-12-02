@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 
 const SOURCES = ['src/app/features/videos/videos.component.ts', 'src/app/features/videos/videos.component.scss'];
 const { built, stale } = distState(SOURCES);
@@ -59,8 +60,7 @@ describe.skipIf(!built || stale || !chromium)('L107 — le ▶ des cartes vidéo
 
   async function ouvrir(width: number): Promise<Page> {
     const page = await browser.newPage({ viewport: { width, height: width < 600 ? 844 : 900 } });
-    await page.goto(base + '/videos', { waitUntil: 'networkidle' });
-    await page.waitForSelector('article.video-card');
+    await ouvrirPage(page, base + '/videos', 'article.video-card'); // aucune requête externe (vignettes YouTube en échec)
     // Toutes les cartes : « Charger plus » déplié jusqu'au bout.
     // Clic dans la page (le bouton est recréé à chaque rendu : un clic Playwright attendait parfois un nœud détaché).
     await page.evaluate(async () => {

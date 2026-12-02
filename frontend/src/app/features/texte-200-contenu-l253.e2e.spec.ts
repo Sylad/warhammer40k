@@ -32,6 +32,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../testing/dist-server';
+import { ouvrirPage } from '../../testing/page-reglee';
 import { MARGE } from '../core/utils/titres-ajustes';
 import { bloquerPolicesWeb } from '../../testing/polices-locales';
 
@@ -176,8 +177,7 @@ describe.skipIf(!built || !chromium)('contenu — texte de la page à 200 % (nav
       const context = await browser.newContext({ viewport: { width: LARGEURS[0], height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       await bloquerPolicesWeb(page);
-      await page.goto(`${(globalThis as { __base?: string }).__base}${route}`, { waitUntil: 'networkidle' });
-      await page.locator('#contenu h1').first().waitFor({ timeout: 10_000 });
+      await ouvrirPage(page, `${(globalThis as { __base?: string }).__base}${route}`, '#contenu h1');
       // Des boutons ont `transition: all` : leur taille de police s'anime, on mesure la valeur d'arrivée.
       await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
       const ecarts: string[] = [];
@@ -233,8 +233,7 @@ describe.skipIf(!built || !chromium)('contenu — texte de la page à 200 % (nav
         const page = await context.newPage();
         if (defaut !== 16) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: defaut } });
         await bloquerPolicesWeb(page);
-        await page.goto(`${(globalThis as { __base?: string }).__base}${route}`, { waitUntil: 'networkidle' });
-        await page.locator('#contenu h1').first().waitFor({ timeout: 10_000 });
+        await ouvrirPage(page, `${(globalThis as { __base?: string }).__base}${route}`, '#contenu h1');
         await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
         return { context, page };
       };

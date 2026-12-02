@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../testing/dist-server';
+import { ouvrirPage } from '../../testing/page-reglee';
 import { refluxTexte, type RefluxRapport } from '../../testing/reflux-texte-200';
 import { bloquerPolicesWeb, cinzelChargee, servirPolicesLocales } from '../../testing/polices-locales';
 
@@ -73,8 +74,7 @@ describe.skipIf(!built || !chromium)('contenu — texte à 200 %, ni mot coupé 
     const page = await context.newPage();
     if (defaut !== 16) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: defaut } });
     await bloquerPolicesWeb(page);
-    await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-    await page.locator('#contenu h1').first().waitFor({ timeout: 10_000 });
+    await ouvrirPage(page, `${base}${route}`, '#contenu h1');
     await page.addStyleTag({ content: SANS_ANIMATION });
     return { context, page };
   }
@@ -226,8 +226,7 @@ describe.skipIf(!built || !chromium)('pages de lore — vraie police Cinzel : ti
     const page = await context.newPage();
     if (police !== 16) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: police } });
     await servirPolicesLocales(page);
-    await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
-    await page.locator('#contenu h1').first().waitFor({ timeout: 10_000 });
+    await ouvrirPage(page, `${base}${route}`, '#contenu h1');
     await page.addStyleTag({ content: SANS_ANIMATION });
     expect(await cinzelChargee(page), `${route} ${width} px : Cinzel chargée`).toBe(true);
     await stable(page);

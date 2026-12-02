@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/features/videos/videos.component.ts',
@@ -43,10 +44,8 @@ describe.skipIf(!built || !chromium)('Vidéos, « Effacer les filtres » de l’
 
   async function ouvrir(width: number, height: number, mouvement: 'reduce' | 'no-preference'): Promise<Page> {
     const page = await browser.newPage({ reducedMotion: mouvement });
-    await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort());
     await page.setViewportSize({ width, height });
-    await page.goto(base + '/videos', { waitUntil: 'networkidle' });
-    await page.locator('[data-testid="liste-videos"] .results-count').waitFor();
+    await ouvrirPage(page, base + '/videos', '[data-testid="liste-videos"] .results-count'); // aucune requête externe
     return page;
   }
 

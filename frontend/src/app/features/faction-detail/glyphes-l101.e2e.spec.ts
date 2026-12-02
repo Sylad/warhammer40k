@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/features/factions/factions.component.ts',
@@ -59,15 +60,14 @@ describe.skipIf(!built || !chromium)('glyphes décoratifs hors de l\'arbre d\'ac
     expect(stale).toBe(false);
   });
 
-  async function ouvrir(page: Page, adresse: string): Promise<void> {
-    await page.goto(base + adresse);
-    await page.locator('main h1').waitFor();
+  /** L276 : rend « page réglée » (requêtes en vol, polices), à rappeler après une attente d'élément. */
+  function ouvrir(page: Page, adresse: string): Promise<() => Promise<void>> {
+    return ouvrirPage(page, base + adresse, 'main h1');
   }
 
   async function nouvellePage(largeur: number): Promise<Page> {
     const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: largeur, height: largeur < 600 ? 844 : 900 } });
-    await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort());
-    return page;
+    return page; // requêtes externes coupées par ouvrirPage
   }
 
   for (const largeur of [390, 1440]) {
@@ -111,9 +111,9 @@ describe.skipIf(!built || !chromium)('glyphes décoratifs hors de l\'arbre d\'ac
     try {
       const fautes: Record<string, string[]> = {};
       for (const id of FACTIONS) {
-        await ouvrir(page, `/factions/${id}`);
+        const reglee = await ouvrir(page, `/factions/${id}`);
         await page.locator('main .sidebar .sp').first().waitFor();
-        await page.waitForLoadState('networkidle');
+        await reglee();
         const lus = [...await glyphesLus(page), ...(await indicationsFlechees(page)).map((p) => `placeholder: ${p}`)];
         if (lus.length) fautes[id] = lus;
       }
@@ -126,9 +126,9 @@ describe.skipIf(!built || !chromium)('glyphes décoratifs hors de l\'arbre d\'ac
   it('fiche Space Marines à 390 px : aucun glyphe décoratif lu (titres, liens rapides, cartes, « Voir toutes les unités »)', async () => {
     const page = await nouvellePage(390);
     try {
-      await ouvrir(page, '/factions/space-marines');
+      const reglee = await ouvrir(page, '/factions/space-marines');
       await page.locator('main .sf-card').first().waitFor();
-      await page.waitForLoadState('networkidle');
+      await reglee();
       // Les glyphes sont bien rendus à l'écran : le test ne passe pas parce qu'ils auraient disparu.
       expect(await page.locator('main .t-flourish').count()).toBeGreaterThan(3);
       expect(await page.locator('main .rl-ico').count()).toBeGreaterThan(0);

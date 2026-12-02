@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/layout/main-layout/main-layout.component.ts',
@@ -154,13 +155,11 @@ describe.skipIf(!built || !chromium)('Pastille « 9+ » contrastée, cartes immo
       viewport: { width, height: width < 600 ? 844 : 900 },
       reducedMotion: reduce ? 'reduce' : 'no-preference',
     });
-    await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort()); // aucune requête externe
     if (pastille) {
       await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-09-01', slugs: [] })));
       await page.route('**/nouveautes-data/nouveautes.json', (r) => r.fulfill({ json: NEWS }));
     }
-    await page.goto(base + chemin, { waitUntil: 'networkidle' });
-    await page.locator('main h1').first().waitFor();
+    await ouvrirPage(page, base + chemin, 'main h1'); // aucune requête externe
     await page.evaluate(() => document.fonts.ready);
     return page;
   }

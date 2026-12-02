@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 import { bloquerPolicesWeb } from '../../../testing/polices-locales';
 
 const { built, stale } = distState(['src/styles/_texte-agrandi.scss', 'src/app/core/utils/titres-ajustes.ts', 'src/app/features/lore-concepts/lore-concepts.component.scss']);
@@ -28,9 +29,8 @@ type Mesure = { h1: number; boite: number; mots: { mot: string; morceaux: number
 async function ouvrir(browser: Browser, base: string, width: number): Promise<Page> {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   await bloquerPolicesWeb(page);
-  await page.goto(`${base}/lore/concepts`, { waitUntil: 'networkidle' });
+  await ouvrirPage(page, `${base}/lore/concepts`, '#contenu .concept-names h2');
   await page.locator('#contenu h1').waitFor({ timeout: 10_000 });
-  await page.locator('#contenu .concept-names h2').first().waitFor({ timeout: 10_000 });
   await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
   return page;
 }

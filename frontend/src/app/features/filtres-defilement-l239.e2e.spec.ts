@@ -13,6 +13,7 @@ import type { Server } from 'node:http';
 import type { Browser, Locator, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../testing/dist-server';
 import { ARTISTES_MISE_EN_PAGE } from '../../testing/galerie-artistes-l146'; // L146 : artistes d'avant, données de test
+import { ouvrirPage } from '../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/features/gallery/gallery.component.ts',
@@ -82,7 +83,7 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
 
   /**
    * Page de `adresse` telle qu'au premier chargement. Correction L240 du 21-11 : chaque cas ouvrait sa page et attendait
-   * le repos du réseau (~1,3 s par cas). La page d'une configuration est chargée une fois ; les cas suivants y reviennent
+   * le repos du réseau (~1,3 s par cas ; L276 : plus `networkidle`, page réglée de `ouvrirPage`). La page d'une configuration est chargée une fois ; les cas suivants y reviennent
    * par la navigation de l'application (/about puis `adresse` : composant recréé, filtres et panneaux d'origine), après
    * la fin du gel d'un filtre précédent (`avantFiltre`, au plus GEL_MAX_MS) et un redimensionnement qui rend toute hauteur
    * tenue ; l'état d'arrivée est vérifié : haut de page, focus sur le corps, document sans style posé, images toutes
@@ -99,9 +100,9 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
     });
     if (!deja) {
       const page = await browser.newPage({ reducedMotion });
-      await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort()); // aucune requête externe
       await page.setViewportSize({ width, height });
-      await page.goto(base + adresse, { waitUntil: 'networkidle' }); // vignettes en échec posées : la page ne bouge plus
+      // aucune requête externe ; réglée = vignettes en échec posées : la page ne bouge plus
+      await ouvrirPage(page, base + adresse, `${adresse === '/gallery' ? GALERIE : VIDEOS} > header`);
       pages.set(cle, { page, style: (await page.evaluate(() => document.documentElement.getAttribute('style'))) ?? '' });
       return page;
     }

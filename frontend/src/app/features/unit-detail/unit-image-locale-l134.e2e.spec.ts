@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page, Request, Response } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { suivreRequetes } from '../../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/core/services/warhammer.service.ts',
@@ -36,6 +37,7 @@ describe.skipIf(!built || !chromium)('images d\'unité par imageLocale, sans HEA
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); // aucune requête externe (icônes du wiki)
     const page = await ctx.newPage();
     const j: Journal = { heads: [], index: [], images404: [], wiki: [], locales200: [] };
+    const reglee = suivreRequetes(page); // L276 : à la place de networkidle
     page.on('request', (r: Request) => {
       if (r.method() === 'HEAD') j.heads.push(r.url());
       if (r.url().includes('/api/images/unit-images')) j.index.push(r.url());
@@ -50,7 +52,7 @@ describe.skipIf(!built || !chromium)('images d\'unité par imageLocale, sans HEA
       if (prep) await prep(page);
       await page.goto(`${base}${path}`);
       await pret(page);
-      await page.waitForLoadState('networkidle');
+      await reglee({ calmeMs: 500 }); // 500 ms sans requête : une requête tardive (HEAD, index) a le temps de partir
       return j;
     } finally {
       await ctx.close();

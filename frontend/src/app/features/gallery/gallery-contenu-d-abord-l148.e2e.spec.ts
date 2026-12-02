@@ -17,6 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { ouvrirPage } from '../../../testing/page-reglee';
 
 const { built, stale } = distState([
   'src/app/features/gallery/gallery.component.ts',
@@ -56,7 +57,6 @@ describe.skipIf(!built || !chromium)('Galerie, contenu d\'abord (navigateur, dis
 
   async function ouvrir(width: number, height: number, prod: boolean): Promise<Page> {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
-    await page.route((u) => !u.host.startsWith('127.0.0.1'), (r) => r.abort()); // aucune requête externe
     if (prod) {
       // 60 images perso : 54 classées dans 9 catégories hors de la liste de base, 6 sans catégorie (« Mes images »)
       const fichiers = Array.from({ length: 60 }, (_, i) => `perso-${i + 1}.jpg`);
@@ -64,8 +64,7 @@ describe.skipIf(!built || !chromium)('Galerie, contenu d\'abord (navigateur, dis
       await page.route('**/api/images', (r) => r.fulfill({ json: fichiers }));
       await page.route('**/api/image-meta', (r) => r.fulfill({ json: meta }));
     }
-    await page.goto(base + '/gallery', { waitUntil: 'networkidle' });
-    await page.locator('[data-testid="grille-oeuvres"] .art-card').first().waitFor();
+    await ouvrirPage(page, base + '/gallery', '[data-testid="grille-oeuvres"] .art-card'); // aucune requête externe
     await page.evaluate(() => document.fonts.ready);
     return page;
   }
