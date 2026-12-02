@@ -38,14 +38,15 @@ const PAGE_SIZE = 24;
 
 /**
  * L147 — titre d'une image perso sans titre saisi : son nom de fichier rendu lisible (« space_marine-01.jpg » →
- * « Space marine 01 »). Un nom sans mot (empreinte hexadécimale, chiffres) → « Image sans titre (nom) ».
+ * « Space marine 01 »). Un nom sans mot (empreinte hexadécimale d'au moins 16 caractères, chiffres) → « Image sans
+ * titre (nom) ». Un mot court fait de a-f (« decade.jpg ») reste un mot.
  */
 export function titreDepuisFichier(fichier: string): string {
   let nom = fichier.replace(/^.*\//, '');
   try { nom = decodeURIComponent(nom); } catch { /* nom tel quel */ }
   const base = nom.replace(/\.[a-z0-9]{2,5}$/i, '');
   const lisible = base.replace(/[_\-.+]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const aUnMot = /\p{L}{3,}/u.test(lisible) && !/^[0-9a-f]+$/i.test(base.replace(/[_\-.]/g, ''));
+  const aUnMot = /\p{L}{3,}/u.test(lisible) && !/^[0-9a-f]{16,}$/i.test(base.replace(/[_\-.]/g, ''));
   if (!aUnMot) return `Image sans titre (${nom})`;
   return lisible.charAt(0).toLocaleUpperCase('fr') + lisible.slice(1);
 }

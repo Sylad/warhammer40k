@@ -130,13 +130,36 @@ describe('Galerie — œuvres du seed : image, titre, artiste et source de la m�
     const textes = toutesLesCartes(f).map((c) => c.textContent!);
     expect(textes.some((t) => /Œuvre #\d/.test(t))).toBe(false);
   });
+
+  it('« Catégoriser » d\'une image perso : titre pré-rempli depuis imageMeta, jamais depuis le nom de fichier', async () => {
+    const f = await rendre();
+    const g = f.componentInstance;
+    const ouvrir = (fichier: string) => {
+      const art = g.artworks().find((a) => a.isLocal && a.image === fichier)!;
+      expect(art, fichier).toBeDefined();
+      g.openViewer(art, 0);
+      g.openCategorize();
+      f.detectChanges();
+      return art;
+    };
+    const sansTitre = ouvrir('ultramarines_heresy-01.jpg');
+    expect(sansTitre.title).toBe('Ultramarines heresy 01');
+    expect(g.catTitle()).toBe('');
+    g.closeCategorize(); g.closeViewer(); f.detectChanges();
+    ouvrir('titre.jpg');
+    expect(g.catTitle()).toBe('Ma bannière');
+  });
 });
 
 describe('titreDepuisFichier (L147)', () => {
   it.each([
     ['space_marine-01.jpg', 'Space marine 01'],
     ['Kh%C3%A2rn%20berserker.webp', 'Khârn berserker'],
-    ['deadbeef1234.jpg', 'Image sans titre (deadbeef1234.jpg)'],
+    ['deadbeef1234.jpg', 'Deadbeef1234'], // 12 caractères hex : trop court pour une empreinte
+    ['deadbeefcafe0123babe.png', 'Image sans titre (deadbeefcafe0123babe.png)'], // 20 caractères hex : empreinte
+    ['decade.jpg', 'Decade'],
+    ['facade_cafe.jpg', 'Facade cafe'],
+    ['bad-face.png', 'Bad face'],
     ['20240101_1200.png', 'Image sans titre (20240101_1200.png)'],
     ['dossier/la.chute.de.cadia.jpeg', 'La chute de cadia'],
   ])('%s → %s', (fichier, titre) => {
