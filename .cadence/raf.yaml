@@ -2321,6 +2321,7 @@ lots:
     visible: true
     created: 2026-10-23
     started: 2026-12-02
+    review: { date: 2026-12-02, verdict: "conforme — 0 bloquant ; non vérifié : e2e L196 non rejoué sur un dist reconstruit (tmp/lead/revue-L196.md)", commit: 46e722a80a30c411cb342f2926241bb3952a0f53 }
   - id: L197
     title: "Concepts : titre de la visionneuse en teinte lisible (teinteLisible du contextColor) ≥ 4,5:1 — 11 titres sous 4,5:1 dont 5 sous 3:1 (Imperium Nihilus 1,8:1, Maelstrom 2,21:1) ; test sur les 15 concepts (QA prod L13)"
     public: "Concepts & Lieux : titre de la visionneuse lisible"
