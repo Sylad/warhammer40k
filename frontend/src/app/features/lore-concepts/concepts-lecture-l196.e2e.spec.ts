@@ -6,6 +6,9 @@
 //   M2 — à 390 px, la page ne défile pas en largeur ;
 //   M3 — aucun texte affiché de la page ne contient « /lore/ » (carte « L'Empereur » : « Lien vers la fiche
 //        Empereur (/lore/emperor) »).
+//   M4 — L196/t1 : à 1440 et 2560 px, « Faits clés » (aside.concept-side) suit le texte : de 28 à 64 px entre le bord droit
+//        de la colonne de texte (p.description, p.loreLong, citation) et l'aside, sur la même rangée ; avant : 548 et
+//        1034 px de vide (grille en 1fr 280px, texte borné à 28.75rem).
 // Chromium via playwright-core (sauté s'il manque).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
@@ -22,6 +25,8 @@ try {
 }
 
 const MAX_CARACTERES = 80;
+
+const ECART_MAX = 64;
 
 async function ouvrir(browser: Browser, base: string, width: number, polices = false): Promise<Page> {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -108,6 +113,26 @@ describe.skipIf(!built || !chromium)('/lore/concepts — largeur de lecture et l
         client: document.documentElement.clientWidth,
       }));
       expect(scroll).toBeLessThanOrEqual(client);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it.each([1440, 2560])(`M4 — %i px : « Faits clés » à ${ECART_MAX} px au plus du texte, sur la même rangée`, async (width) => {
+    const page = await ouvrir(browser, base, width);
+    try {
+      const mesures = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#contenu article')].map((a) => {
+        const textes = [...a.querySelectorAll<HTMLElement>('.concept-main p.description, .concept-main p.loreLong, .concept-main .citation')];
+        const droite = Math.max(...textes.map((t) => t.getBoundingClientRect().right));
+        const side = a.querySelector<HTMLElement>('.concept-side')!.getBoundingClientRect();
+        const main = a.querySelector<HTMLElement>('.concept-main')!.getBoundingClientRect();
+        return { concept: a.id, ecart: Math.round(side.left - droite), memeRangee: Math.abs(side.top - main.top) <= 1 };
+      }));
+      expect(mesures.length).toBeGreaterThan(5);
+      const ecarts = mesures
+        .filter((m) => !m.memeRangee || m.ecart > ECART_MAX || m.ecart < 0)
+        .map((m) => `${m.concept} : écart ${m.ecart} px${m.memeRangee ? '' : ', aside hors de la rangée'}`);
+      expect(ecarts).toEqual([]);
     } finally {
       await page.close();
     }

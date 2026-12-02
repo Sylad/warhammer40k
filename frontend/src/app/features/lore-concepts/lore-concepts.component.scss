@@ -201,9 +201,12 @@
       text-transform: uppercase;
     }
 
+    /* L196/t1 : la colonne de texte est bornée comme ses paragraphes (28.75rem, voir plus bas) et la grille se range à
+       gauche : « Faits clés » suit le texte à 28 px au lieu de rester au bord droit (388 à 1034 px de vide). */
     .concept-body {
       display: grid;
-      grid-template-columns: 1fr 280px;
+      grid-template-columns: minmax(0, 28.75rem) 280px;
+      justify-content: start;
       gap: 28px;
       padding: 28px 38px 32px;
     }
