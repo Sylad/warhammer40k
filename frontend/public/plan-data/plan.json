@@ -756,8 +756,9 @@
     {
       "id": "L196",
       "title": "Concepts & Lieux : liens lisibles et texte plus confortable à lire",
-      "status": "doing",
+      "status": "done",
       "started": "2026-12-02",
+      "finished": "2026-12-02",
       "tasks": {
         "done": 1,
         "total": 1
