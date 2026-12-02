@@ -1670,7 +1670,7 @@ lots:
     finished: 2026-10-18
   - id: L146
     title: "Galerie, œuvres du seed : liste œuvre → image vérifiée + auteur + source (≈ 15 sur 35 montrent autre chose que leur sujet : Marneus Calgar = étoile du Chaos, Yvraine = rune, armoiries pour Sanguinius, Magnus, Abaddon… ; artiste crédité sur une image dont il n'est pas l'auteur) — VALIDATION de Sylvain avant écriture (revue UX L7)"
-    status: doing
+    status: done
     estimate: 0.5
     created: 2026-10-18
     notes:
@@ -1678,14 +1678,16 @@ lots:
       - { date: 2026-12-01, text: "01-12 23 h : revue conforme (données 34/34, tmp/lead/revue-L146.md) mais NE PAS livrer seul : artistes et lien Source s'affichent à côté d'une autre image (19/34) tant que L147 n'est pas fait. Commit 3aea94a gardé sur dark-blue/L146, hors main ; L147 se fait par-dessus, puis livraison commune." }
     started: 2026-12-02
     review: { date: 2026-12-02, verdict: "compliant after 1 fix: données conformes 34/34 (tmp/lead/revue-L146.md) ; ne pas livrer sans L147 (artistes et lien Source à côté d'une autre image, 19/34)", commit: 8d62e7db7ddc89f60c5c56d87b4cb38ec33c35ec }
+    finished: 2026-12-02
   - id: L147
     title: "Galerie, œuvres du seed : appliquer la liste validée — artiste affiché seulement si vérifié, lien Source dans la visionneuse, likes inventés retirés (tri « Populaires » revu), titres des images perso au lieu de « Œuvre #N » (revue UX L7)"
-    status: doing
+    status: done
     estimate: 0.5
     after: [ L146 ]
     created: 2026-10-18
     started: 2026-12-02
     review: { date: 2026-12-02, verdict: "conforme — correction 3ac9e9f relue par le lead : test « Catégoriser » (titre vide sans imageMeta, « Ma bannière » avec), empreinte hex ≥ 16 avec cas decade/facade, README Galerie ; 2 majeurs et 1 mineur de tmp/lead/revue-L147.md traités", commit: 3ac9e9f234f641427c22c33b664b104912327f2d }
+    finished: 2026-12-02
   - id: L148
     title: "Galerie, contenu d'abord : catégories en une rangée compacte (1440) ou bande défilante de puces 44 px (390), première œuvre ≤ 650 px à 1440×900 (998 aujourd'hui) et ≤ 900 px à 390 (1669), clic sur une catégorie → défilement vers la grille ; test de mesure (Nielsen 8, même schéma que L140, revue UX L7)"
     status: todo
@@ -2316,15 +2318,16 @@ lots:
   - id: L196
     title: "Lore Concepts & Lieux : une carte de liens affiche une route brute au visiteur (« Lien vers la fiche Empereur (/lore/emperor) », lore-concepts.json:34) — libellé sans chemin ; et largeur de lecture du loreLong (980 px, ~124 caractères par ligne) bornée vers 70 caractères ; tests (revue L13)"
     public: "Concepts & Lieux : liens lisibles et texte plus confortable à lire"
-    status: doing
+    status: done
     estimate: 0.25
     visible: true
     created: 2026-10-23
     started: 2026-12-02
-    review: { date: 2026-12-02, verdict: "conforme — 0 bloquant ; non vérifié : e2e L196 non rejoué sur un dist reconstruit (tmp/lead/revue-L196.md)", commit: 46e722a80a30c411cb342f2926241bb3952a0f53 }
-    ux: { date: 2026-12-02, verdict: "non conforme — 1 majeur : texte borné à 460 px mais .concept-body pleine largeur, 548 px vides avant « Faits clés » à 1440 px (388 à 1280, 1034 à 2560) ; mineurs hors lot (tmp/lead/ux-L196.md)" }
+    review: { date: 2026-12-02, verdict: "conforme (relu par le lead : 87f3416, grille minmax(0, 28.75rem) 280px + justify-content start, test M4 à 1440 et 2560 px qui borne l'écart texte → Faits clés à 64 px et rougit sur l'ancienne grille 1fr 280px)", commit: 87f3416bdd0019dc556b66e528693c29ea318f4c }
+    ux: { date: 2026-12-02, verdict: "conforme (2e revue) : M1 corrigé — texte et « Faits clés » à 28 px sur les 15 fiches à 1280/1440/1920 ; axe 0 violation aux 7 largeurs + paysage, 0 débordement, 200 % et 1.4.12 tenus ; mineurs en notes (m6 cadre vide à droite de Faits clés, m1-m4 hors lot). tmp/lead/ux-L196-2.md" }
     tasks:
       - { id: t1, title: "Concepts : borner la grille .concept-body — 548 px vides entre texte et Faits clés à 1440 px (revue UX L196)", status: done }
+    finished: 2026-12-02
   - id: L197
     title: "Concepts : titre de la visionneuse en teinte lisible (teinteLisible du contextColor) ≥ 4,5:1 — 11 titres sous 4,5:1 dont 5 sous 3:1 (Imperium Nihilus 1,8:1, Maelstrom 2,21:1) ; test sur les 15 concepts (QA prod L13)"
     public: "Concepts & Lieux : titre de la visionneuse lisible"
