@@ -164,7 +164,7 @@ describe.skipIf(!built || !chromium)('Fiche Primarque, sections (navigateur, dis
     const cas: [string, boolean][] = [...FICHES.map((id): [string, boolean] => [id, false]), ['horus', true], ['sanguinius', true]];
     for (const [id, withImage] of cas) {
       const page = await open(id, 1440, withImage);
-      expect(await page.evaluate(() => document.fonts.check('15px Inter')), 'police Inter chargée (réseau requis)').toBe(true);
+      expect(await page.evaluate(() => document.fonts.check('15px Inter')), 'police Inter chargée (servie par le build, L278)').toBe(true);
       for (const [nom, sel] of Object.entries(SECTIONS_TEXTE)) {
         const l = await lignes(page, sel);
         const med = mediane(l.length > 1 ? l.slice(0, -1) : l); // lignes pleines : la dernière d'un paragraphe est courte par nature

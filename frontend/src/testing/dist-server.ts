@@ -46,7 +46,7 @@ const COLLECTIONS: Record<string, string> = {
   'lore/saints': 'living-saints.json',
 };
 const OBJECTS = ['demo', 'wiki-image', 'image-meta'];
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 /** Les extensions de frontend/nginx.conf dont un fichier absent répond 404 (L51) et non le repli HTML. */
 const RESSOURCE = /\.(?:js|mjs|css|map|json|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|eot)$/i;

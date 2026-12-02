@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { bloquerPolicesWeb } from '../../../testing/polices-locales';
 
 const { built, stale } = distState(['src/app/layout/main-layout/main-layout.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -103,7 +104,7 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
           const cdp = await context.newCDPSession(page);
           await cdp.send('Page.setFontSizes', { fontSizes: { standard: cfg.fontSize } });
         }
-        if (!cfg.webFonts) await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+        if (!cfg.webFonts) await bloquerPolicesWeb(page);
         await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-09-01', slugs: [] })));
         await page.route('**/nouveautes-data/nouveautes.json', (r) => r.fulfill({ json: news(badge ? 12 : 0) }));
         await page.goto(`${base}/about`);

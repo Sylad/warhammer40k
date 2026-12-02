@@ -73,7 +73,7 @@ export const CREDITS: CreditLigne[] = [
   },
   {
     id: 'polices', nom: 'Polices Cinzel et Inter', url: 'https://fonts.google.com/',
-    usage: 'Titres (Cinzel) et texte courant (Inter), servis par Google Fonts.',
+    usage: 'Titres (Cinzel) et texte courant (Inter), fichiers de Google Fonts servis par ce site.',
     droits: 'SIL Open Font License 1.1.',
   },
   {

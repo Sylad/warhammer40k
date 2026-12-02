@@ -100,6 +100,7 @@ DEMO_FORCED=                 # true → toute l'instance en démo verrouillée (
 ## Conventions code
 
 - **Pure custom gothique** — Angular Material désinstallé (aucun composant Material), tokens CSS dans `frontend/src/styles.scss` (`--gold #c9a24a`, `--red #7b1113`, `--bg #050403`, polices Cinzel + Inter).
+- **Polices servies par le site (L278)** — Cinzel et Inter dans `frontend/public/polices/` (fichiers de Google Fonts, OFL, `LISEZMOI.md`), `@font-face` dans `src/styles/_polices.scss`, Cinzel latin préchargée par `index.html` ; plus de Material Icons (inutilisées). Jamais de lien vers fonts.googleapis.com / fonts.gstatic.com : `npm run build` finit par `scripts/polices-dist.mjs` (code 1 sinon, ou si un `url()` de `@font-face` manque au dist), CSP `font-src 'self'`. Dans un e2e, couper les polices web = `bloquerPolicesWeb(page)` (`src/testing/polices-locales.ts`).
 - Standalone components (zéro NgModule), Signals + RxJS interop.
 - Routes flat : `/units/:id` (pas `/factions/:fid/units/:uid`, redirect en place).
 - Sidebar 320px sticky sur les pages list/detail.

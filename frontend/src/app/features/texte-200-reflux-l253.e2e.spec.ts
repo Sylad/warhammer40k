@@ -16,7 +16,7 @@ import type { Server } from 'node:http';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../testing/dist-server';
 import { refluxTexte, type RefluxRapport } from '../../testing/reflux-texte-200';
-import { cinzelChargee, servirPolicesLocales } from '../../testing/polices-locales';
+import { bloquerPolicesWeb, cinzelChargee, servirPolicesLocales } from '../../testing/polices-locales';
 
 const { built, stale } = distState(['src/styles.scss', 'src/styles/_texte-agrandi.scss', 'src/app/core/utils/titres-ajustes.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -72,7 +72,7 @@ describe.skipIf(!built || !chromium)('contenu — texte à 200 %, ni mot coupé 
     const context = await browser.newContext({ viewport: { width: LARGEURS[0], height: 900 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     if (defaut !== 16) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: defaut } });
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await bloquerPolicesWeb(page);
     await page.goto(`${base}${route}`, { waitUntil: 'networkidle' });
     await page.locator('#contenu h1').first().waitFor({ timeout: 10_000 });
     await page.addStyleTag({ content: SANS_ANIMATION });

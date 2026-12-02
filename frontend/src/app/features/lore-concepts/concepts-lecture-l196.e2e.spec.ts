@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
-import { servirPolicesLocales } from '../../../testing/polices-locales';
+import { bloquerPolicesWeb, servirPolicesLocales } from '../../../testing/polices-locales';
 
 const { built, stale } = distState(['src/app/features/lore-concepts/lore-concepts.component.scss', 'src/app/features/lore-concepts/lore-concepts.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -31,7 +31,7 @@ const ECART_MAX = 64;
 async function ouvrir(browser: Browser, base: string, width: number, polices = false): Promise<Page> {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   if (polices) await servirPolicesLocales(page);
-  else await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  else await bloquerPolicesWeb(page);
   await page.goto(`${base}/lore/concepts`, { waitUntil: 'networkidle' });
   await page.locator('#contenu p.loreLong').first().waitFor({ timeout: 10_000 });
   if (polices) {

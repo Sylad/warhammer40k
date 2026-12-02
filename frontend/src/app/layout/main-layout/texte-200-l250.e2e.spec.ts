@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { bloquerPolicesWeb } from '../../../testing/polices-locales';
 
 const { built, stale } = distState([
   'src/styles.scss',
@@ -42,7 +43,7 @@ async function ouvrir(browser: Browser, route: string, width: number, fontSize =
   }
   // Pastille « 9+ » (bouton Menu le plus large) : aucune nouveauté vue.
   await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-01-01', slugs: [] })));
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await bloquerPolicesWeb(page);
   await page.goto(`${(globalThis as { __base?: string }).__base}${route}`);
   await page.locator('.topbar').waitFor();
   await page.locator('main h1').first().waitFor({ timeout: 10_000 }).catch(() => undefined);
@@ -163,7 +164,7 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
       s.textContent = 'html { font-size: 200% !important; }';
       document.head.append(s);
     }));
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await bloquerPolicesWeb(page);
     await page.goto(`${(globalThis as { __base?: string }).__base}/`);
     await page.locator('.topbar').waitFor();
     expect(await page.locator('.menu-toggle').isVisible()).toBe(true);

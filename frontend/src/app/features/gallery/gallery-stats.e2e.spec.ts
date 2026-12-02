@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { bloquerPolicesWeb } from '../../../testing/polices-locales';
 
 const { built, stale } = distState(['src/styles.scss', 'src/app/features/gallery/gallery.component.scss', 'src/app/features/gallery/gallery.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -136,7 +137,7 @@ describe.skipIf(!built || !chromium)('galerie — statistiques du bandeau à 390
   // max-width ou une marge qui rétrécit le h1 passerait tant que le bandeau n'a pas grossi.
   it('au-dessus de 1024 px, polices web bloquées : bandeau au plus 2 % au-delà de 333 px, titre sur toute la place restante', async () => {
     const page = await browser.newPage();
-    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await bloquerPolicesWeb(page);
     await page.goto(base + '/gallery');
     await page.locator('.hero-stats .stat-card').first().waitFor();
     await page.evaluate(() => document.fonts.ready);

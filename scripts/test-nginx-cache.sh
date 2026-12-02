@@ -297,6 +297,7 @@ expect '/favicon.svg'                       /favicon.svg             200 image/s
 expect '/galaxy-map.jpg'                    /galaxy-map.jpg          200 image/jpeg no-cache
 expect '/plan-data/plan.json'               /plan-data/plan.json     200 application/json no-cache
 expect '/nouveautes-data/nouveautes.json'   /nouveautes-data/nouveautes.json 200 application/json no-cache
+expect '/polices/cinzel-latin.woff2'       /polices/cinzel-latin.woff2 200 font/woff2 no-cache   # L278 : police préchargée, servie par le site
 probe /favicon.svg
 expect '/favicon.svg + If-None-Match'       /favicon.svg             304 - no-cache -H "If-None-Match: $ETAG"
 

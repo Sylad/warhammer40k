@@ -2,7 +2,7 @@
 // L259 r1 — QA en prod du 25-11 : /lore/concepts à 320 px, police du navigateur à 32 px (texte à 200 %), le h1
 // « Concepts & Lieux Sacrés » se coupait encore au milieu du mot (« CONCEPT / S ») : la garde de L259
 // (concepts-h1-l259.e2e.spec.ts) bloquait les polices web et mesurait la police de secours, plus étroite que Cinzel.
-// Ici, Cinzel et Inter sont réellement chargées (fichiers du dépôt, src/testing/polices-locales.ts, aucun réseau) et
+// Ici, Cinzel et Inter sont réellement chargées (servies par le build depuis L278, public/polices/, aucun réseau) et
 // le texte est agrandi comme le fait l'utilisateur (réglage de police du navigateur, Page.setFontSizes). Attendu :
 //   P1 — à 320 et 390 px, police du navigateur à 16 et 32 px, Cinzel chargée : chaque mot du h1 tient sur sa ligne et
 //        dans la boîte du h1 ; à 32 px, le h1 reste au moins 1,05 fois les noms de concepts ;

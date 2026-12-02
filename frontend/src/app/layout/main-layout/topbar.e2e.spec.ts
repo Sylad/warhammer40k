@@ -10,6 +10,7 @@ import { createServer, type Server } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import type { Browser, Page } from 'playwright-core';
+import { bloquerPolicesWeb } from '../../../testing/polices-locales';
 
 const FRONTEND = resolve(__dirname, '../../../..');
 const DIST = join(FRONTEND, 'dist/frontend/browser');
@@ -128,7 +129,7 @@ describe.skipIf(!built || !chromium)('barre du haut, seuils en em ±1 px, pastil
         const cdp = await page.context().newCDPSession(page);
         await cdp.send('Page.setFontSizes', { fontSizes: { standard: cfg.fontSize } });
       }
-      if (!cfg.webFonts) await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      if (!cfg.webFonts) await bloquerPolicesWeb(page);
       await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-09-01', slugs: [] })));
       await page.route('**/nouveautes-data/nouveautes.json', (r) => r.fulfill({ json: NEWS }));
       await page.goto(`${base}/about`);
