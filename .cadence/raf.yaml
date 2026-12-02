@@ -3135,6 +3135,7 @@ lots:
     status: done
     estimate: 1
     quickwin: true
+    delivered: { date: 2026-12-02, sha: 9ab0b56cb18c4840a15d4331eedef071dd138dc6 }
     created: 2026-12-02
     review: { date: 2026-12-02, verdict: "conforme (relu par le lead) — npm audit 0/0 au front et au back rejoué, overrides ciblés sans majeure, risque tar 8 sous pacote documenté et borné (ng add local seul)", commit: e00930c5128bf56f23660bf81b1618834258c8b1 }
     started: 2026-12-02
