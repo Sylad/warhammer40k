@@ -3114,6 +3114,16 @@ lots:
     status: todo
     estimate: 1
     created: 2026-12-02
+  - id: L277
+    title: "Attentes QA de /gallery périmées (QA du 02-12, tmp/lead/qa-warhammer-bfe83d1.md) : docs/qa/expectations.md attend « 39 œuvres et 20 artistes », le site en montre 38 (retrait du 40K Core Book, L146) et 4 artistes ; tirer ces nombres de la source des données ou les mettre à jour, et retirer le tri « Populaires » disparu"
+    status: todo
+    estimate: 1
+    created: 2026-12-02
+  - id: L278
+    title: "Polices hébergées par le site (D-53 du registre parent, règle « héberge tes polices ») : Cinzel, Inter et Material Icons servies depuis le site au lieu de fonts.googleapis.com (les fichiers latins existent déjà pour les tests, src/testing/polices/, L259) ; même rendu (capture avant/après), font-display: swap, préchargement de la police du titre ; mesure : 0 requête vers fonts.googleapis.com et fonts.gstatic.com en QA"
+    status: todo
+    estimate: 1
+    created: 2026-12-02
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
