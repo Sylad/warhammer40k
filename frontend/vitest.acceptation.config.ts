@@ -14,6 +14,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     reporters: ['default'],
+    // L276 : goto rechargé si le réseau de la machine coupe une ressource locale (net::ERR_NETWORK_CHANGED)
+    setupFiles: [path.resolve(__dirname, 'src/testing/e2e-setup.ts')],
     include: acceptationOnly().map((f) => path.resolve(root, f)),
   },
 });

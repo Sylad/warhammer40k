@@ -96,6 +96,8 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 30000,
     hookTimeout: 60000,
+    // L276 : goto rechargé si le réseau de la machine coupe une ressource locale (net::ERR_NETWORK_CHANGED)
+    setupFiles: [path.resolve(__dirname, 'src/testing/e2e-setup.ts')],
     include: partie ? partager(E2E_FICHIERS, partie.total, dureesMesurees(), __dirname)[partie.partie - 1].fichiers : E2E_FICHIERS,
   },
 });
