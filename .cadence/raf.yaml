@@ -1672,6 +1672,7 @@ lots:
     title: "Galerie, œuvres du seed : liste œuvre → image vérifiée + auteur + source (≈ 15 sur 35 montrent autre chose que leur sujet : Marneus Calgar = étoile du Chaos, Yvraine = rune, armoiries pour Sanguinius, Magnus, Abaddon… ; artiste crédité sur une image dont il n'est pas l'auteur) — VALIDATION de Sylvain avant écriture (revue UX L7)"
     status: done
     estimate: 0.5
+    delivered: { date: 2026-12-02, sha: bfe83d10029627a36583c4fb21ac6763d0a360c5 }
     created: 2026-10-18
     notes:
       - { date: 2026-12-01, text: "01-12 21 h 41, règle validée par Sylvain : chaque œuvre garde une image vérifiée de son sujet avec sa source (page Lexicanum ou wiki) ; l'artiste n'est crédité que si la source le nomme, sinon « Games Workshop » ; une œuvre sans image vérifiable est retirée." }
@@ -1684,6 +1685,7 @@ lots:
     status: done
     estimate: 0.5
     after: [ L146 ]
+    delivered: { date: 2026-12-02, sha: bfe83d10029627a36583c4fb21ac6763d0a360c5 }
     created: 2026-10-18
     started: 2026-12-02
     review: { date: 2026-12-02, verdict: "conforme — correction 3ac9e9f relue par le lead : test « Catégoriser » (titre vide sans imageMeta, « Ma bannière » avec), empreinte hex ≥ 16 avec cas decade/facade, README Galerie ; 2 majeurs et 1 mineur de tmp/lead/revue-L147.md traités", commit: 3ac9e9f234f641427c22c33b664b104912327f2d }
@@ -2327,6 +2329,7 @@ lots:
     status: done
     estimate: 0.25
     visible: true
+    delivered: { date: 2026-12-02, sha: bfe83d10029627a36583c4fb21ac6763d0a360c5 }
     created: 2026-10-23
     started: 2026-12-02
     review: { date: 2026-12-02, verdict: "conforme (relu par le lead : 87f3416, grille minmax(0, 28.75rem) 280px + justify-content start, test M4 à 1440 et 2560 px qui borne l'écart texte → Faits clés à 64 px et rougit sur l'ancienne grille 1fr 280px)", commit: 87f3416bdd0019dc556b66e528693c29ea318f4c }
@@ -2466,6 +2469,7 @@ lots:
       - { date: 2026-12-01, text: "Livraison b616213 : titres publics livrés « Vidéos : filtres au-dessus des résultats ». Article : ../claude-code-codex/frontend/src/pages/case-studies/warhammer40k.astro. Sections à relire : (aucun titre trouvé : relire tout l'article). Réécrire ce que ces changements rendent faux ou incomplet, sans rien inventer ; les commits du dépôt ../claude-code-codex citent le lot et « warhammer40k »." }
       - { date: 2026-12-01, text: "Livraison 195fb58 : titres publics livrés « Vidéos : chaînes et cartes plus lisibles ». Article : ../claude-code-codex/frontend/src/pages/case-studies/warhammer40k.astro. Sections à relire : (aucun titre trouvé : relire tout l'article). Réécrire ce que ces changements rendent faux ou incomplet, sans rien inventer ; les commits du dépôt ../claude-code-codex citent le lot et « warhammer40k »." }
       - { date: 2026-12-01, text: "Livraison 7b3fe5d : titres publics livrés « Pastille des nouveautés plus lisible, cartes fixes en mouvement réduit ». Article : ../claude-code-codex/frontend/src/pages/case-studies/warhammer40k.astro. Sections à relire : (aucun titre trouvé : relire tout l'article). Réécrire ce que ces changements rendent faux ou incomplet, sans rien inventer ; les commits du dépôt ../claude-code-codex citent le lot et « warhammer40k »." }
+      - { date: 2026-12-02, text: "Livraison bfe83d1 : titres publics livrés « Concepts & Lieux : liens lisibles et texte plus confortable à lire ». Article : ../claude-code-codex/frontend/src/pages/case-studies/warhammer40k.astro. Sections à relire : (aucun titre trouvé : relire tout l'article). Réécrire ce que ces changements rendent faux ou incomplet, sans rien inventer ; les commits du dépôt ../claude-code-codex citent le lot et « warhammer40k »." }
   - id: L206
     title: "cadence.yaml : plan.onWrite régénère frontend/public/plan-data/plan.json à chaque écriture du plan — livraison de L200 refusée le 27-10 par la CI « Plan publié à jour » après un raf ux/done du lead"
     status: done
@@ -3100,10 +3104,16 @@ lots:
     title: "Test e2e ancres /plan#<lot> rouge depuis que tous les lots publics sont done (02-12) : il prend en repli plan.lots[0], un lot livré il y a plus de 30 jours que /plan n'affiche plus → attente de l'ancre jusqu'au délai (2 échecs sur 479, porte de 3d3ff5c rouge). Choisir un lot que la page affiche vraiment (en cours, prévu, sinon le dernier livré de moins de 30 jours ; aucun : le cas est dit, pas un délai)"
     status: done
     estimate: 0.1
+    delivered: { date: 2026-12-02, sha: bfe83d10029627a36583c4fb21ac6763d0a360c5 }
     created: 2026-12-02
     review: { date: 2026-12-02, verdict: "02-12 12 h 15, relu par le lead : conforme — le choix du lot passe par groupPlan et RECENT_DAYS de plan.utils (la règle de la page, pas recopiée) ; aucun lot affiché → saut motivé, plus d'attente jusqu'au délai. Test seulement, page inchangée.", commit: 6c243329d5f9fee3a3a1bb6ee3465612093e89a2 }
     started: 2026-12-02
     finished: 2026-12-02
+  - id: L276
+    title: "Tests e2e instables en CI : page.goto(…, waitUntil: 'networkidle') sur /gallery a dépassé 30 s en CI le 02-12 (R5 de texte-200-contenu-l253, run 46877186252, bfe83d1) alors que la porte locale était verte ; remplacer networkidle par l'attente d'un élément de la page (h1 #contenu, images de la grille) dans les 4 fichiers qui l'utilisent ; mesure : 5 runs CI de suite sans échec de navigation"
+    status: todo
+    estimate: 1
+    created: 2026-12-02
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
