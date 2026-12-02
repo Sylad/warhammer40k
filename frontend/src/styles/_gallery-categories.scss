@@ -67,7 +67,14 @@
   /* fondu au bord où des puces sont hors de vue (data-suite / data-precede, indice-de-suite.ts) */
   .category-grid[data-suite] { --fondu-d: transparent; }
   .category-grid[data-precede] { --fondu-g: transparent; }
+  /*
+   * r2 (revue UX du 02-12, M1) : une puce tient toujours entière, anneau compris, entre les deux fondus — à 320 px
+   * « Adeptus Mechanicus » faisait 295 px pour une bande de 278. % = boîte de contenu de la bande (sa largeur moins
+   * les 2 × 3 px de marge intérieure, soit exactement la place des deux anneaux) ; 2 px de jeu pour les arrondis.
+   * Le nom passe à la ligne dans la puce, l'effectif jamais (ni coupé).
+   */
   .category-card {
+    max-width: calc(100% - 2 * var(--fondu-l) - 2px);
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -102,7 +109,20 @@
     background: #211a0f;
     box-shadow: inset 0 -3px 0 var(--gold-bright);
   }
+  /* r2 : nom puis effectif sur une ligne ; quand ils n'y tiennent pas, l'effectif passe dessous (jamais coupé), puis
+     le nom se coupe à ses espaces, et un mot plus long que la puce à une syllabe avec un trait (lang="fr") */
+  .cat-texte {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+  }
   .cat-name {
+    min-width: 0;
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: break-word; /* dernier recours, si le navigateur n'a pas la césure du français */
     color: var(--gold-bright);
     font-family: var(--serif);
     font-size: 0.8125rem;
@@ -110,5 +130,5 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
-  .cat-count { color: #c9beaa; font-size: 0.75rem; }
+  .cat-count { white-space: nowrap; color: #c9beaa; font-size: 0.75rem; }
 }

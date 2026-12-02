@@ -21,6 +21,17 @@ export function fonduDe(bande: HTMLElement): number {
   return Number.isFinite(v) ? v : FONDU_BANDE;
 }
 
+/**
+ * r2 (revue UX du 02-12) : débord de l'anneau de focus de la puce (`outline-width` + `outline-offset`), 0 sans
+ * contour. Il doit lui aussi rester hors du fondu : sinon il passait de 3 px sous le fondu, atténué.
+ */
+export function anneauDe(puce: HTMLElement): number {
+  const st = getComputedStyle(puce);
+  if (!st.outlineStyle || st.outlineStyle === 'none') return 0;
+  const v = (parseFloat(st.outlineWidth) || 0) + (parseFloat(st.outlineOffset) || 0);
+  return Math.max(0, v);
+}
+
 /** `scrollLeft` qui rend `puce` entière dans `bande`, hors du fondu des bords, ou null si elle l'est déjà. */
 export function butPourPuce(bande: HTMLElement, puce: HTMLElement, marge = fonduDe(bande)): number | null {
   const b = bande.getBoundingClientRect(), p = puce.getBoundingClientRect();
@@ -36,8 +47,8 @@ export function butPourPuce(bande: HTMLElement, puce: HTMLElement, marge = fondu
   return Math.round(Math.max(0, Math.min(max, but)));
 }
 
-/** Fait défiler la bande (et elle seule) pour que `puce` y soit entière ; vrai si la bande a bougé. */
-export function ramenerDansBande(bande: HTMLElement, puce: HTMLElement, behavior: ScrollBehavior = 'auto', marge = fonduDe(bande)): boolean {
+/** Fait défiler la bande (et elle seule) pour que `puce` y soit entière, anneau de focus compris ; vrai si la bande a bougé. */
+export function ramenerDansBande(bande: HTMLElement, puce: HTMLElement, behavior: ScrollBehavior = 'auto', marge = fonduDe(bande) + anneauDe(puce)): boolean {
   const but = butPourPuce(bande, puce, marge);
   if (but === null) return false;
   bande.scrollTo({ left: but, behavior });

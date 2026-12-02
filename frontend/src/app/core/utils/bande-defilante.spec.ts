@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ancrerBande, butDePage, butPourPuce, FONDU_BANDE, ramenerDansBande } from './bande-defilante';
+import { anneauDe, ancrerBande, butDePage, butPourPuce, FONDU_BANDE, ramenerDansBande } from './bande-defilante';
 
 // Modèle de mise en page (jsdom n'en a pas) : bande de `w` px à x = 100 de la fenêtre, puces de largeurs données
 // séparées de 8 px ; getBoundingClientRect suit scrollLeft, scrollTo le pose (borné comme un vrai navigateur).
@@ -50,6 +50,30 @@ describe('L148 r1 — bande de puces qui défile en largeur', () => {
         expect(entiere(b, p), `puce ${p.dataset['cat']} à scrollLeft ${b.scrollLeft}`).toBe(true);
       }
     }
+  });
+
+  // r2 (revue UX du 02-12) : l'anneau de focus (2 px + 1 px de décalage) passait sous le fondu.
+  it('r2 : l’anneau de focus de la puce reste lui aussi hors du fondu', () => {
+    const { b, puces, maj } = bande([180, 241, 172, 220, 167, 230], 358);
+    for (const p of puces()) { p.style.outlineStyle = 'solid'; p.style.outlineWidth = '2px'; p.style.outlineOffset = '1px'; }
+    expect(anneauDe(puces()[0])).toBe(3);
+    for (const p of [...puces(), ...[...puces()].reverse()]) {
+      ramenerDansBande(b, p);
+      maj();
+      const r = b.getBoundingClientRect(), q = p.getBoundingClientRect();
+      const fg = b.scrollLeft > 1 ? FONDU_BANDE : 0;
+      const fd = b.scrollLeft < b.scrollWidth - b.clientWidth - 1 ? FONDU_BANDE : 0;
+      // contre un fondu, l'anneau compte ; au bord sans suite, c'est la marge intérieure de 3 px de la bande (absente
+      // de ce modèle) qui le garde
+      const okG = fg ? q.left - 3 >= r.left + fg : q.left >= r.left;
+      const okD = fd ? q.right + 3 <= r.right - fd : q.right <= r.right;
+      expect(okG && okD, `puce ${p.dataset['cat']} à ${b.scrollLeft}`).toBe(true);
+    }
+  });
+
+  it('r2 : sans contour, l’anneau ne compte pas', () => {
+    const { puces } = bande([180], 358);
+    expect(anneauDe(puces()[0])).toBe(0);
   });
 
   it('puce déjà entière : rien ne bouge', () => {

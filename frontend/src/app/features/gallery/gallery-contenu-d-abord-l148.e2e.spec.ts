@@ -148,7 +148,13 @@ describe.skipIf(!built || !chromium)('Galerie, contenu d\'abord (navigateur, dis
     const fondu = parseFloat(getComputedStyle(bande).getPropertyValue('--fondu-l'));
     const fg = bande.hasAttribute('data-precede') ? fondu : 0, fd = bande.hasAttribute('data-suite') ? fondu : 0;
     const st = getComputedStyle(a);
+    // r2 : l'anneau de focus (outline + décalage) compte, sans tolérance ; nom et effectif jamais coupés
+    const anneau = parseFloat(st.outlineWidth) + parseFloat(st.outlineOffset);
+    const coupe = (e: Element | null) => !e || e.scrollWidth > e.clientWidth + 0.5 || e.getBoundingClientRect().right > p.right + 0.5;
     return {
+      avecAnneau: fondu > 0 && p.left - anneau >= b.left + fg - 0.5 && p.right + anneau <= b.right - fd + 0.5,
+      texteCoupe: coupe(a.querySelector('.cat-name')) || coupe(a.querySelector('.cat-count')),
+      hauteur: p.height, largeur: Math.round(p.width), bande: Math.round(b.width),
       puce: a.querySelector('.cat-name')!.textContent!.trim(),
       // 2 px de tolérance : à 2 px de son bord intérieur, le fondu de 48 px est encore opaque à 96 % (bande au début :
       // « Imperium » finit à 934,4 px pour un fondu qui commence à 933)
@@ -157,6 +163,32 @@ describe.skipIf(!built || !chromium)('Galerie, contenu d\'abord (navigateur, dis
       anneau: `${st.outlineStyle} ${st.outlineWidth}`, y: scrollY,
     };
   }, sel);
+
+  // L148 r2 (revue UX du 02-12, M1 / m1) : à 320×640, « Adeptus Mechanicus » focalisée faisait 295 px pour une bande de
+  // 278 px (41 px hors bande, « 6 œu… », anneau rogné) ; « Personnages » passait 11 px sous le fondu droit. Chaque puce,
+  // au Tab puis au Maj+Tab, ANNEAU COMPRIS et sans tolérance, entière dans la bande hors du fondu ; nom et effectif
+  // entiers ; cible ≥ 44 px.
+  for (const prod of [false, true]) {
+    for (const [width, height] of [[320, 640], [390, 844], [1440, 900]]) {
+      it(`C3 r2 — ${width} px, ${prod ? '16 catégories' : 'seed'} : chaque puce focalisée, anneau compris, entière hors du fondu, texte entier`, async () => {
+        const page = await ouvrir(width, height, prod);
+        const n = await page.locator('.category-card').count();
+        await page.locator('.category-card').first().focus();
+        for (const [touche, sens] of [['Tab', 'aller'], ['Shift+Tab', 'retour']] as const) {
+          for (let i = 0; i < n; i++) {
+            if (i > 0) await page.keyboard.press(touche);
+            await page.waitForTimeout(30);
+            const r = await placeDansBande(page);
+            expect(r, `${sens} ${i} : le focus a quitté les puces`).not.toBeNull();
+            expect(r!.avecAnneau, `${sens} ${i} : ${JSON.stringify(r)}`).toBe(true);
+            expect(r!.texteCoupe, `${sens} ${i} : ${JSON.stringify(r)}`).toBe(false);
+            expect(r!.hauteur, `${sens} ${i}`).toBeGreaterThanOrEqual(44);
+          }
+        }
+        await page.close();
+      });
+    }
+  }
 
   // L148 r1 (revue UX, M1) : la 7e puce seule tombait juste ; une puce sur deux restait coupée (Chaos : 61 px hors de la
   // bande à 390, Personnages : 98 px à 1440). Toutes les puces, à l'aller (Tab) puis au retour (Maj+Tab).

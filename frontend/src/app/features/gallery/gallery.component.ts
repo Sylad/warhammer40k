@@ -210,16 +210,17 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
                     [attr.aria-pressed]="filterCategory() === cat.key"
                     [style.--cat-bg]="categoryBg(cat.key)"
                     (click)="toggleCategoryFilter(cat.key)">
-                    <span class="cat-name">{{ cat.label }}</span>
-                    <span class="cat-count">{{ categoryCount(cat.key) | pluriel:'œuvre':'œuvres' }}</span>
+                    <!-- L148 r2 : nom et effectif passent l'un sous l'autre quand la puce, bornée à la bande, manque de place -->
+                    <span class="cat-texte"><span class="cat-name">{{ cat.label }}</span>
+                    <span class="cat-count">{{ categoryCount(cat.key) | pluriel:'œuvre':'œuvres' }}</span></span>
                   </button>
                 }
               } @else {
                 <!-- L49/R8-R9 : pendant la lecture (ou son échec) les puces restent là, désactivées, sans effectif. -->
                 @for (cat of categories; track cat.key) {
                   <button class="category-card" type="button" disabled [style.--cat-bg]="categoryBg(cat.key)">
-                    <span class="cat-name">{{ cat.label }}</span>
-                    <span class="cat-count">–</span>
+                    <span class="cat-texte"><span class="cat-name">{{ cat.label }}</span>
+                    <span class="cat-count">–</span></span>
                   </button>
                 }
               }
