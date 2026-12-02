@@ -9,6 +9,7 @@ import { createServer, type Server } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import type { Browser, Page } from 'playwright-core';
+import { RECENT_DAYS, groupPlan, type PlanLot } from '../../features/plan/plan.utils';
 
 const FRONTEND = resolve(__dirname, '../../../..');
 const SEED = resolve(FRONTEND, '../backend/seed');
@@ -60,6 +61,11 @@ function trackSettled(page: Page): () => Promise<void> {
 
 const news = JSON.parse(readFileSync(join(FRONTEND, 'public/nouveautes-data/nouveautes.json'), 'utf8'));
 const plan = JSON.parse(readFileSync(join(FRONTEND, 'public/plan-data/plan.json'), 'utf8'));
+// L275 : un lot que /plan affiche AUJOURD'HUI, choisi par la règle même de la page (groupPlan,
+// fenêtre RECENT_DAYS des livrés) : en cours, sinon prévu, sinon le dernier livré encore affiché.
+// Aucun → le cas est sauté en le disant (jamais une attente d'ancre jusqu'au délai).
+const lotsAffiches = groupPlan(plan.lots as PlanLot[], new Date());
+const lotPlan = lotsAffiches.doing[0] ?? lotsAffiches.todo[0] ?? lotsAffiches.done[0];
 
 describe.skipIf(!built || !chromium)('ancres : la cible arrive sous la barre du haut (navigateur, dist) — L39', () => {
   let server: Server;
@@ -146,7 +152,8 @@ describe.skipIf(!built || !chromium)('ancres : la cible arrive sous la barre du 
     }, id).then((m) => ({ ...m, stable }));
   }
 
-  const cases: [string, (p: Page) => Promise<string>][] = [
+  /** [nom, ouverture qui rend l'id de la cible, motif de saut si le cas n'a pas de sujet aujourd'hui]. */
+  const cases: [string, (p: Page) => Promise<string>, string?][] = [
     ['Panthéon Chaos, raccourci « Tzeentch »', async (p) => {
       await p.goto(`${base}/lore/chaos-gods`);
       await p.locator('a.quick-link').nth(1).click();
@@ -175,12 +182,11 @@ describe.skipIf(!built || !chromium)('ancres : la cible arrive sous la barre du 
       return 'subfactions';
     }],
     ['/plan#<lot>', async (p) => {
-      // Un lot que la page affiche quel que soit le jour : en cours, sinon prévu (un lot livré sort de /plan après 30 jours).
-      const parStatut = (s: string) => plan.lots.find((l: { status: string }) => l.status === s);
-      const id = (parStatut('doing') ?? parStatut('todo') ?? plan.lots[0]).id;
-      await p.goto(`${base}/plan#${id}`);
-      return id;
-    }],
+      await p.goto(`${base}/plan#${lotPlan!.id}`);
+      return lotPlan!.id;
+    }, lotPlan ? undefined
+      : `/plan n'affiche aucun lot aujourd'hui (public/plan-data/plan.json : rien en cours ni prévu, rien de livré `
+        + `ces ${RECENT_DAYS} derniers jours, ${lotsAffiches.olderDone} livrés plus anciens) — pas d'ancre /plan#<lot> à viser`],
     ['/nouveautes#<entrée>', async (p) => {
       const slug = news.entries.at(-1).slug;
       await p.goto(`${base}/nouveautes#${slug}`);
@@ -208,8 +214,9 @@ describe.skipIf(!built || !chromium)('ancres : la cible arrive sous la barre du 
   }
 
   for (const [w, h] of [[1440, 900], [390, 844]]) {
-    for (const [name, open] of cases) {
-      it(`${w} px — ${name} : entre le bas de la barre et +40 px`, async () => {
+    for (const [name, open, sauter] of cases) {
+      it(`${w} px — ${name} : entre le bas de la barre et +40 px`, async (ctx) => {
+        if (sauter) ctx.skip(sauter);
         const page = await browser.newPage({ viewport: { width: w, height: h } });
         await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-01-01', slugs: [], at: '2026-01-02T10:00:00Z' })));
         // L55 : polices web tardives (2,5 s) — le texte se reflue après l'arrivée sur l'ancre.
