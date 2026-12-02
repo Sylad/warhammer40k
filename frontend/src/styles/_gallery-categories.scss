@@ -4,11 +4,47 @@
  * Fondu au bord où des puces sont hors de vue (data-suite / data-precede, core/utils/indice-de-suite.ts).
  * Partiel global (budget anyComponentStyle de la feuille du composant, L29) : préfixé .gallery-page ; le titre est
  * .section-title.titre-categories, plus spécifique que .section-title du composant (chargé après).
+ * L148 r1 (revue UX, M2 — Nielsen 6) : quand des puces sont hors de vue et que la bande a la place (conteneur ≥ 600 px),
+ * deux boutons ‹ › de 44 px la font défiler d'une page, grisés (aria-disabled) au bout. Plus étroit, la bande se
+ * glisse au doigt et garde toute sa largeur (une puce doit y tenir entière, C3).
  * Garde : gallery-contenu-d-abord-l148.e2e.spec.ts.
  */
 .gallery-page {
-  .section-title.titre-categories { margin-bottom: 8px; font-size: 0.875rem; letter-spacing: 0.14em; }
+  /* titre sur toute la largeur, puis ‹ bande › (les boutons n'occupent leur colonne que lorsqu'ils sont affichés) */
+  .section.categories {
+    container: bande-categories / inline-size;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .section-title.titre-categories { grid-column: 1 / -1; margin-bottom: 8px; font-size: 0.875rem; letter-spacing: 0.14em; }
+  .bande-fleche {
+    display: none;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(201, 162, 74, 0.6);
+    background: var(--panel);
+    color: var(--gold-bright);
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .bande-fleche:hover:not([aria-disabled='true']) { border-color: var(--gold-bright); background: #17120c; }
+  .bande-fleche:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
+  .bande-fleche[aria-disabled='true'] { border-color: rgba(201, 162, 74, 0.22); color: #6f6553; cursor: default; }
+  @container bande-categories (min-width: 600px) {
+    .section.categories.deborde .bande-fleche { display: inline-flex; }
+  }
   .category-grid {
+    grid-column: 2;
+    min-width: 0;
     display: flex;
     gap: 8px;
     overflow-x: auto;
@@ -16,11 +52,17 @@
     margin: -3px;
     scrollbar-width: thin;
     scrollbar-color: var(--gold) transparent;
-    scroll-padding-inline: 48px; /* une puce atteinte au clavier sort du fondu */
+    /* largeur du fondu, lue aussi par core/utils/bande-defilante.ts (une puce atteinte au clavier en sort) */
+    --fondu-l: 48px;
+    scroll-padding-inline: var(--fondu-l);
     --fondu-g: #000;
     --fondu-d: #000;
-    -webkit-mask-image: linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d));
-    mask-image: linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d));
+    -webkit-mask-image: linear-gradient(to right, var(--fondu-g), #000 var(--fondu-l), #000 calc(100% - var(--fondu-l)), var(--fondu-d));
+    mask-image: linear-gradient(to right, var(--fondu-g), #000 var(--fondu-l), #000 calc(100% - var(--fondu-l)), var(--fondu-d));
+  }
+  /* r1 : au téléphone, fondu de 24 px — une puce longue (« Adeptus Mechanicus », 295 px) tient entière entre les deux */
+  @container bande-categories (max-width: 599.98px) {
+    .category-grid { --fondu-l: 24px; }
   }
   /* fondu au bord où des puces sont hors de vue (data-suite / data-precede, indice-de-suite.ts) */
   .category-grid[data-suite] { --fondu-d: transparent; }

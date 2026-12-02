@@ -14,6 +14,7 @@ import { nombreOeuvresGalerie } from '../../core/utils/galerie';
 import { defilementSelonPreference } from '../../core/utils/section-anchor';
 import { avantFiltre, relacherColonneTenue } from '../../core/utils/resultats-en-vue';
 import { suivreIndiceDeSuite } from '../../core/utils/indice-de-suite';
+import { ancrerBande, butDePage, ramenerDansBande } from '../../core/utils/bande-defilante';
 import { creditImage, SOURCES_IMAGES } from '../../core/credits/credit-image';
 import { CreditLegendeComponent } from '../../shared/components/credit-legende/credit-legende.component';
 import type { Artwork, ArtworkCategory, ArtworkCollection, ArtworkArtist, Faction } from '../../core/models/models';
@@ -190,13 +191,21 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
           <!-- CATEGORIES — L148 (Nielsen 8, revue UX L7) : contenu d'abord. Une bande de puces de 44 px (vignette, nom,
                effectif) sur une seule rangée, qui défile en largeur quand elles ne tiennent pas (catégories des images
                perso en prod) ; la page, elle, ne défile jamais en largeur. Un clic amène la grille en vue (filtrer()). -->
-          <section class="section categories" aria-labelledby="titre-categories">
+          <!-- L148 r1 (revue UX, M2) : boutons ‹ › quand des puces sont hors de vue (bande assez large, requête de
+               conteneur) ; aria-disabled au bout, pour ne pas perdre le focus du bouton pressé. La section est la
+               grille titre / ‹ bande › (pas de boîte autour de la bande : son parent reste la section, R2 de L49). -->
+          <section class="section categories" aria-labelledby="titre-categories" [class.deborde]="bande().deborde">
             <h2 class="section-title titre-categories" id="titre-categories">Parcourir par catégorie</h2>
-            <div class="category-grid" data-testid="bande-categories" [class.attente]="!catalogReady() || catalogFailed()">
+              <button type="button" class="bande-fleche precedente" data-testid="bande-precedente"
+                aria-label="Catégories précédentes" aria-controls="bande-categories"
+                [attr.aria-disabled]="!bande().precede" (click)="pageBande(-1)"><span aria-hidden="true">‹</span></button>
+            <div class="category-grid" id="bande-categories" data-testid="bande-categories" [class.attente]="!catalogReady() || catalogFailed()"
+              (focusin)="puceFocalisee($event)">
               @if (catalogReady()) {
                 @for (cat of availableCategories(); track cat.key) {
                   <button class="category-card"
                     type="button"
+                    [attr.data-cat]="cat.key"
                     [class.active]="filterCategory() === cat.key"
                     [attr.aria-pressed]="filterCategory() === cat.key"
                     [style.--cat-bg]="categoryBg(cat.key)"
@@ -215,6 +224,9 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
                 }
               }
             </div>
+              <button type="button" class="bande-fleche suivante" data-testid="bande-suivante"
+                aria-label="Catégories suivantes" aria-controls="bande-categories"
+                [attr.aria-disabled]="!bande().suite" (click)="pageBande(1)"><span aria-hidden="true">›</span></button>
           </section>
 
           <!-- ARTWORKS GRID — L239 : tabindex=-1, le focus y va quand un filtre placé sous la liste la fait défiler. -->
@@ -1096,7 +1108,7 @@ export class GalleryComponent {
       const arreterIndice = suivreIndiceDeSuite(aside, '.side-list');
       // L148 : fondu aux bords de la bande des catégories quand des puces sont hors de vue
       const categories = this.host.nativeElement.querySelector<HTMLElement>('.categories');
-      const arreterBande = categories ? suivreIndiceDeSuite(categories, '.category-grid', 'x') : () => {};
+      const arreterBande = categories ? suivreIndiceDeSuite(categories, '.category-grid', 'x', (e) => this.majBande(e)) : () => {};
       this.destroyRef.onDestroy(() => {
         ro.disconnect();
         arreterIndice();
@@ -1267,6 +1279,42 @@ export class GalleryComponent {
   }
 
   /** L148 : la grille suit la bande des catégories ; le clic l'amène en vue (première œuvre entière, sinon défilement). */
+  /** L148 r1 : état de la bande des catégories (débordement, puces hors de vue à gauche / à droite), suivi par suivreIndiceDeSuite. */
+  readonly bande = signal({ deborde: false, precede: false, suite: false });
+
+  /** L148 r1 : état des boutons ‹ › d'après la bande (signal lu par le gabarit : Angular planifie lui-même le rendu). */
+  private majBande(e: HTMLElement): void {
+    const etat = { deborde: e.scrollWidth - e.clientWidth > 1, precede: e.hasAttribute('data-precede'), suite: e.hasAttribute('data-suite') };
+    const avant = this.bande();
+    if (etat.deborde !== avant.deborde || etat.precede !== avant.precede || etat.suite !== avant.suite) this.bande.set(etat);
+  }
+
+  private grilleCategories(): HTMLElement | null {
+    return this.host.nativeElement.querySelector<HTMLElement>('[data-testid="bande-categories"]');
+  }
+
+  /** L148 r1 (M1, C3) : une puce atteinte au clavier entre entière dans la bande, hors du fondu ; la page ne bouge pas. */
+  puceFocalisee(ev: FocusEvent): void {
+    const puce = (ev.target as HTMLElement | null)?.closest?.<HTMLElement>('.category-card');
+    const bande = this.grilleCategories();
+    if (!puce || !bande) return;
+    let clavier = true;
+    try {
+      clavier = puce.matches(':focus-visible');
+    } catch {
+      /* sélecteur inconnu (jsdom) : comme au clavier */
+    }
+    if (clavier) ramenerDansBande(bande, puce, defilementSelonPreference());
+  }
+
+  /** L148 r1 (M2, Nielsen 6) : boutons ‹ › — page précédente / suivante de la bande, aucune puce sautée. */
+  pageBande(sens: 1 | -1): void {
+    const bande = this.grilleCategories();
+    if (!bande || !(sens === 1 ? this.bande().suite : this.bande().precede)) return;
+    const puces = Array.from(bande.querySelectorAll<HTMLElement>('.category-card'));
+    bande.scrollTo({ left: butDePage(bande, puces, sens), behavior: defilementSelonPreference() });
+  }
+
   toggleCategoryFilter(key: string): void {
     this.filtrer(() => this.filterCategory.set(this.filterCategory() === key ? null : key), null, '.art-card');
   }
@@ -1292,10 +1340,15 @@ export class GalleryComponent {
    */
   private filtrer(appliquer: () => void, controle?: HTMLElement | null, premier?: string): void {
     const fin = avantFiltre(controle, { premier });
+    // L148 r1 (m1) : un filtre qui retire des puces ne ramène pas la bande des catégories à son début
+    const rendreBande = ancrerBande(this.grilleCategories(), (p) => p.getAttribute('data-cat'));
     appliquer();
     this.currentPage.set(1);
     afterNextRender(
-      () => fin(this.host.nativeElement.querySelector<HTMLElement>('[data-testid="section-resultats"]')),
+      () => {
+        rendreBande();
+        fin(this.host.nativeElement.querySelector<HTMLElement>('[data-testid="section-resultats"]'));
+      },
       { injector: this.injector },
     );
   }

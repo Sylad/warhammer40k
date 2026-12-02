@@ -7,7 +7,9 @@
 //        puces ≥ 44 px de haut, la page ne défile jamais en largeur (320 px compris) ; un fondu signale les puces
 //        hors de vue ;
 //   C3 — un clic sur une catégorie amène la grille en vue (en-tête des résultats et première œuvre entiers dans la
-//        fenêtre), puce pressée ; une puce atteinte au clavier est entière dans la bande ;
+//        fenêtre), puce pressée ; une puce atteinte au clavier est entière dans la bande (r1 : TOUTES, à 390 et 1440) ;
+//   r1 (revue UX du 02-12, M2) — au bureau, boutons ‹ › de 44 px qui font défiler la bande, grisés au bout ; m1 : un
+//        filtre d'artiste ne ramène pas la bande à son début ;
 //   C4 — contrastes : nom et effectif des puces ≥ 4,5:1 sur leur fond, au repos comme pressées.
 // Deux jeux de données : le seed seul (6 catégories) et une galerie comme en prod (images perso classées dans 9
 // catégories de plus : 16 puces, celles qui ont fait passer les cartes sur deux rangées à 1440).
@@ -23,6 +25,7 @@ const { built, stale } = distState([
   'src/styles/_gallery-categories.scss',
   'src/app/core/utils/resultats-en-vue.ts',
   'src/app/core/utils/indice-de-suite.ts',
+  'src/app/core/utils/bande-defilante.ts',
 ]);
 let chromium: typeof import('playwright-core').chromium | null = null;
 try {
@@ -31,7 +34,7 @@ try {
   chromium = null;
 }
 
-const HAUT_MAX: Record<number, number> = { 1440: 650, 390: 900 };
+const HAUT_MAX: Record<number, number> = { 1440: 650, 390: 820 }; // r1 : 820 à 390 (consigne du lead, 804 mesuré)
 const CATEGORIES_PERSO = ['Primarques', 'Batailles', 'Titans', 'Inquisition', 'Adeptus Mechanicus', 'Nécrons', 'Orks', 'Aeldari', 'Tyranides'];
 
 describe.skipIf(!built || !chromium)('Galerie, contenu d\'abord (navigateur, dist) — L148', () => {
@@ -136,24 +139,139 @@ describe.skipIf(!built || !chromium)('Galerie, contenu d\'abord (navigateur, dis
     });
   }
 
-  it('C3 — 390 px : une puce hors de vue atteinte au clavier est entière dans la bande, anneau de focus visible', async () => {
+  /** Puce focalisée (ou `sel`) : entière dans la bande, hors du fondu (48 px) des bords qui ont une suite. */
+  const placeDansBande = (page: Page, sel?: string) => page.evaluate((s) => {
+    const a = (s ? document.querySelector(s) : document.activeElement) as HTMLElement | null;
+    const bande = a?.closest<HTMLElement>('[data-testid="bande-categories"]');
+    if (!a || !bande || !a.classList.contains('category-card')) return null;
+    const p = a.getBoundingClientRect(), b = bande.getBoundingClientRect();
+    const fondu = parseFloat(getComputedStyle(bande).getPropertyValue('--fondu-l'));
+    const fg = bande.hasAttribute('data-precede') ? fondu : 0, fd = bande.hasAttribute('data-suite') ? fondu : 0;
+    const st = getComputedStyle(a);
+    return {
+      puce: a.querySelector('.cat-name')!.textContent!.trim(),
+      // 2 px de tolérance : à 2 px de son bord intérieur, le fondu de 48 px est encore opaque à 96 % (bande au début :
+      // « Imperium » finit à 934,4 px pour un fondu qui commence à 933)
+      entiere: fondu > 0 && p.left >= b.left + fg - 2 && p.right <= b.right - fd + 2,
+      gauche: Math.round(p.left - b.left), droite: Math.round(b.right - p.right), fg, fd,
+      anneau: `${st.outlineStyle} ${st.outlineWidth}`, y: scrollY,
+    };
+  }, sel);
+
+  // L148 r1 (revue UX, M1) : la 7e puce seule tombait juste ; une puce sur deux restait coupée (Chaos : 61 px hors de la
+  // bande à 390, Personnages : 98 px à 1440). Toutes les puces, à l'aller (Tab) puis au retour (Maj+Tab).
+  for (const prod of [false, true]) {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      it(`C3 — ${width} px, ${prod ? '16 catégories' : 'seed'} : chaque puce atteinte au clavier, à l'aller et au retour, est entière dans la bande, hors du fondu`, async () => {
+        const page = await ouvrir(width, height, prod);
+        const n = await page.locator('.category-card').count();
+        await page.locator('.category-card').first().focus();
+        const vus: unknown[] = [];
+        const y0 = await page.evaluate(() => scrollY);
+        for (const [touche, sens] of [['Tab', 'aller'], ['Shift+Tab', 'retour']] as const) {
+          for (let i = 0; i < n; i++) {
+            if (i > 0) await page.keyboard.press(touche);
+            await page.waitForTimeout(30);
+            const r = await placeDansBande(page);
+            vus.push({ sens, i, ...r });
+            expect(r, `${sens} ${i} : le focus a quitté les puces`).not.toBeNull();
+            expect(r!.entiere, `${sens} ${i} : ${JSON.stringify(r)}`).toBe(true);
+            expect(r!.anneau).toBe('solid 2px');
+            expect(r!.y, 'la page ne défile pas pour une puce').toBe(y0);
+          }
+        }
+        await page.close();
+        expect(vus.length).toBe(2 * n);
+      });
+    }
+  }
+
+  // L148 r1 (revue UX, M2 — Nielsen 6) : à 1440, 11 catégories sur 16 hors de vue, signalées par un fondu seul.
+  for (const prod of [false, true]) {
+    it(`C2 — 1440×900, ${prod ? '16 catégories' : 'seed'} : boutons ‹ › de 44 px, chaque catégorie atteinte à la souris, grisés au bout`, async () => {
+      const page = await ouvrir(1440, 900, prod);
+      const prec = page.getByRole('button', { name: 'Catégories précédentes' });
+      const suiv = page.getByRole('button', { name: 'Catégories suivantes' });
+      for (const b of [prec, suiv]) {
+        const box = (await b.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+      expect(await prec.getAttribute('aria-disabled')).toBe('true');
+      expect(await suiv.getAttribute('aria-disabled')).toBe('false');
+      const n = await page.locator('.category-card').count();
+      const vues = new Set<string>();
+      const noter = async () => {
+        for (let i = 0; i < n; i++) {
+          const r = await placeDansBande(page, `.category-card:nth-child(${i + 1})`);
+          if (r?.entiere) vues.add(r.puce);
+        }
+      };
+      await noter();
+      let clics = 0;
+      while ((await suiv.getAttribute('aria-disabled')) === 'false' && clics < 20) {
+        await suiv.click();
+        await page.waitForTimeout(60);
+        clics++;
+        await noter();
+      }
+      expect(clics, 'la bande déborde : au moins une page').toBeGreaterThan(0);
+      expect(vues.size, [...vues].join(', ')).toBe(n);
+      expect(await suiv.getAttribute('aria-disabled')).toBe('true');
+      expect(await page.evaluate(() => document.activeElement?.getAttribute('data-testid')), 'le focus reste sur le bouton grisé').toBe('bande-suivante');
+      // un clic sur le bouton grisé ne fait rien
+      const auBout = await page.evaluate(() => document.querySelector('[data-testid="bande-categories"]')!.scrollLeft);
+      await suiv.click({ force: true }); // Playwright attend qu'un bouton aria-disabled redevienne actif
+      await page.waitForTimeout(60);
+      expect(await page.evaluate(() => document.querySelector('[data-testid="bande-categories"]')!.scrollLeft)).toBe(auBout);
+      vues.clear();
+      await noter();
+      clics = 0;
+      while ((await prec.getAttribute('aria-disabled')) === 'false' && clics < 20) {
+        await prec.click();
+        await page.waitForTimeout(60);
+        clics++;
+        await noter();
+      }
+      const debut = await page.evaluate(() => document.querySelector('[data-testid="bande-categories"]')!.scrollLeft);
+      await page.close();
+      expect(vues.size, [...vues].join(', ')).toBe(n);
+      expect(debut).toBe(0);
+    });
+  }
+
+  for (const [width, height] of [[390, 844], [320, 640]]) {
+    it(`C2 — ${width} px : pas de boutons ‹ › (la bande garde sa largeur, se glisse au doigt)`, async () => {
+      const page = await ouvrir(width, height, true);
+      const affichage = await page.evaluate(() =>
+        [...document.querySelectorAll('.bande-fleche')].map((b) => getComputedStyle(b).display));
+      await page.close();
+      expect(affichage).toEqual(['none', 'none']);
+    });
+  }
+
+  // L148 r1 (revue UX, m1) : à 390, un filtre d'artiste ramenait la bande à son début (dx -290 px).
+  it('390 px : un filtre d\'artiste laisse la bande des catégories où elle était', async () => {
     const page = await ouvrir(390, 844, true);
-    await page.locator('.category-card').first().focus();
-    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
-    const r = await page.evaluate(() => {
-      const a = document.activeElement as HTMLElement;
-      const bande = a.closest('[data-testid="bande-categories"]');
-      if (!bande) return null;
-      const p = a.getBoundingClientRect(), b = bande.getBoundingClientRect();
-      const s = getComputedStyle(a);
-      return { dedans: p.left >= b.left - 1 && p.right <= b.right + 1, gauche: p.left - b.left, droite: b.right - p.right, anneau: `${s.outlineStyle} ${s.outlineWidth}` };
+    const avant = await page.evaluate(() => {
+      const bande = document.querySelector<HTMLElement>('[data-testid="bande-categories"]')!;
+      const xenos = [...bande.querySelectorAll<HTMLElement>('.category-card')].find((p) => p.textContent!.includes('Xénos'))!;
+      bande.scrollLeft = xenos.offsetLeft - bande.offsetLeft - 3;
+      return { s: bande.scrollLeft, x: Math.round(xenos.getBoundingClientRect().left) };
+    });
+    expect(avant.s).toBeGreaterThan(100);
+    await page.locator('.artist-row', { hasText: 'Games Workshop' }).click();
+    await page.waitForTimeout(400);
+    const apres = await page.evaluate(() => {
+      const bande = document.querySelector<HTMLElement>('[data-testid="bande-categories"]')!;
+      const puces = [...bande.querySelectorAll<HTMLElement>('.category-card')];
+      const xenos = puces.find((p) => p.textContent!.includes('Xénos'));
+      return { puces: puces.length, s: bande.scrollLeft, x: xenos ? Math.round(xenos.getBoundingClientRect().left) : null };
     });
     await page.close();
-    expect(r, 'le focus a quitté la bande').not.toBeNull();
-    expect(r!.dedans, JSON.stringify(r)).toBe(true);
-    // la puce sort du fondu (48 px aux bords qui ont une suite)
-    expect(Math.min(r!.gauche, r!.droite), JSON.stringify(r)).toBeGreaterThanOrEqual(40);
-    expect(r!.anneau).toBe('solid 2px');
+    expect(apres.puces, 'le filtre retire des puces (sinon le cas ne prouve rien)').toBeLessThan(16);
+    expect(apres.x, JSON.stringify(apres)).not.toBeNull();
+    expect(Math.abs(apres.x! - avant.x), JSON.stringify({ avant, apres })).toBeLessThanOrEqual(1);
   });
 
   for (const width of [1440, 390]) {

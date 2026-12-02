@@ -36,6 +36,6 @@
     "src/app/features/videos/videos-barre-l140.e2e.spec.ts": 11,
     "src/app/features/videos/videos-lisibilite-l141.e2e.spec.ts": 6,
     "src/app/layout/main-layout/pastille-survol-l270.e2e.spec.ts": 110,
-    "src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts": 15
+    "src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts": 30
   }
 }

@@ -1519,6 +1519,36 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "padding": "28px 0 64px",
     "width": "min(1440px, 100% - 64px)",
   },
+  ".gallery-page .bande-fleche": {
+    "align-items": "center",
+    "background": "var(--panel)",
+    "border": "1px solid rgba(201, 162, 74, 0.6)",
+    "color": "var(--gold-bright)",
+    "cursor": "pointer",
+    "display": "none",
+    "flex": "none",
+    "font-family": "var(--serif)",
+    "font-size": "24px",
+    "height": "44px",
+    "justify-content": "center",
+    "line-height": "1",
+    "padding": "0",
+    "transition": "border-color 0.2s ease, background-color 0.2s ease",
+    "width": "44px",
+  },
+  ".gallery-page .bande-fleche:focus-visible": {
+    "outline": "2px solid var(--gold-bright)",
+    "outline-offset": "1px",
+  },
+  ".gallery-page .bande-fleche:hover:not([aria-disabled=true])": {
+    "background": "#17120c",
+    "border-color": "var(--gold-bright)",
+  },
+  ".gallery-page .bande-fleche[aria-disabled=true]": {
+    "border-color": "rgba(201, 162, 74, 0.22)",
+    "color": "#6f6553",
+    "cursor": "default",
+  },
   ".gallery-page .btn-filtres .caret": {
     "font-size": "10px",
     "opacity": "0.8",
@@ -1590,14 +1620,17 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   ".gallery-page .category-grid": {
     "--fondu-d": "#000",
     "--fondu-g": "#000",
-    "-webkit-mask-image": "linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d))",
+    "--fondu-l": "48px",
+    "-webkit-mask-image": "linear-gradient(to right, var(--fondu-g), #000 var(--fondu-l), #000 calc(100% - var(--fondu-l)), var(--fondu-d))",
     "display": "flex",
     "gap": "8px",
+    "grid-column": "2",
     "margin": "-3px",
-    "mask-image": "linear-gradient(to right, var(--fondu-g), #000 48px, #000 calc(100% - 48px), var(--fondu-d))",
+    "mask-image": "linear-gradient(to right, var(--fondu-g), #000 var(--fondu-l), #000 calc(100% - var(--fondu-l)), var(--fondu-d))",
+    "min-width": "0",
     "overflow-x": "auto",
     "padding": "3px",
-    "scroll-padding-inline": "48px",
+    "scroll-padding-inline": "var(--fondu-l)",
     "scrollbar-color": "var(--gold) transparent",
     "scrollbar-width": "thin",
   },
@@ -1723,8 +1756,16 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   },
   ".gallery-page .section-title.titre-categories": {
     "font-size": "14px",
+    "grid-column": "1/-1",
     "letter-spacing": "0.14em",
     "margin-bottom": "8px",
+  },
+  ".gallery-page .section.categories": {
+    "align-items": "center",
+    "column-gap": "8px",
+    "container": "bande-categories/inline-size",
+    "display": "grid",
+    "grid-template-columns": "auto minmax(0, 1fr) auto",
   },
   ".gallery-page .skel": {
     "aspect-ratio": "3/4",
@@ -2253,6 +2294,12 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   },
   ":host": {
     "display": "block",
+  },
+  "@container bande-categories (max-width: 599.98px) .gallery-page .category-grid": {
+    "--fondu-l": "24px",
+  },
+  "@container bande-categories (min-width: 600px) .gallery-page .section.categories.deborde .bande-fleche": {
+    "display": "inline-flex",
   },
   "@media (max-width: 1024px) .gallery-page .layout": {
     "grid-template-areas": ""filtres" "main" "aside"",

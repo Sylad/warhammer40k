@@ -9,8 +9,14 @@
  *
  * L148 : `axe: 'x'` pour une bande qui défile en largeur (catégories de la galerie) : `data-suite` tant qu'il en
  * reste à droite, `data-precede` dès qu'elle n'est plus à son début (fondu à gauche).
+ * L148 r1 : `apres(e)` est appelé après chaque mise à jour d'un élément (état des boutons ‹ › de la bande).
  */
-export function suivreIndiceDeSuite(racine: HTMLElement, selecteur: string, axe: 'x' | 'y' = 'y'): () => void {
+export function suivreIndiceDeSuite(
+  racine: HTMLElement,
+  selecteur: string,
+  axe: 'x' | 'y' = 'y',
+  apres?: (e: HTMLElement) => void,
+): () => void {
   const observes = new Set<Element>();
   const maj = () => {
     racine.querySelectorAll<HTMLElement>(selecteur).forEach((e) => {
@@ -22,6 +28,7 @@ export function suivreIndiceDeSuite(racine: HTMLElement, selecteur: string, axe:
       const suite = plein - vu > 1 && pos + vu < plein - 1;
       if (suite !== e.hasAttribute('data-suite')) e.toggleAttribute('data-suite', suite);
       if (axe === 'x' && (pos > 1) !== e.hasAttribute('data-precede')) e.toggleAttribute('data-precede', pos > 1);
+      apres?.(e);
     });
   };
   const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(maj);

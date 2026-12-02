@@ -99,6 +99,30 @@ describe('L239 — après un filtre, le titre et le compte des résultats sont e
     expect(html.style.minHeight).toBe('');
   });
 
+  // L148 (note de la revue de code) : avantFiltre(null, { premier }) — l'en-tête ne suffit plus, la première œuvre doit
+  // être entière ; une œuvre plus haute que la place sous l'en-tête n'y tiendrait jamais : déjà à sa place, rien ne bouge.
+  function avecPremier(haut: number, oeuvre: { top: number; h: number }): HTMLElement {
+    const section = resultats(haut);
+    const carte = document.createElement('article');
+    carte.className = 'art-card';
+    section.querySelector('div')!.appendChild(carte);
+    carte.getBoundingClientRect = () => ({ top: oeuvre.top, bottom: oeuvre.top + oeuvre.h, left: 0, right: 0, width: 0, height: oeuvre.h, x: 0, y: oeuvre.top, toJSON: () => ({}) }) as DOMRect;
+    return section;
+  }
+
+  it.each([
+    ['en-tête et première œuvre entiers → rien ne bouge', 0, { top: 70, h: 300 }, false],
+    ['première œuvre coupée par le bas de la fenêtre → défilement', 300, { top: 600, h: 300 }, true],
+    ['première œuvre plus haute que la place sous l’en-tête, déjà à sa place → rien ne bouge', 0, { top: 70, h: 900 }, false],
+    ['première œuvre plus haute que la place, mais plus bas que sa place → défilement', 200, { top: 270, h: 900 }, true],
+  ] as const)('premier : %s', (_, haut, oeuvre, defile) => {
+    const section = avecPremier(haut, oeuvre);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const fin = avantFiltre(null, { premier: '.art-card' });
+    expect(fin(section)).toBe(defile);
+    expect(scroll).toHaveBeenCalledTimes(defile ? 1 : 0);
+  });
+
   // L240, revue UX r1 (M1) : la colonne entière se pose à son `top` collé (96 px), pas à la marge de la barre (78 px)
   it('limiteCollee : colonne entière posée à son top collé, contrôle seul à la marge ; conteneur gardé jusqu’au rendu', () => {
     document.body.innerHTML = `<div class="grille"><aside style="position: sticky; top: 96px"><button>Durée courte</button></aside></div>`;
