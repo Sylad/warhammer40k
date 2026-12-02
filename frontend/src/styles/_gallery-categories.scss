@@ -111,8 +111,12 @@
   }
   /* r2 : nom puis effectif sur une ligne ; quand ils n'y tiennent pas, l'effectif passe dessous (jamais coupé), puis
      le nom se coupe à ses espaces, et un mot plus long que la puce à une syllabe avec un trait (lang="fr") */
+  /* L278 : interligne resserré (sans unité, suit le texte agrandi) — avec les vraies polices, « Adeptus Mechanicus »
+     sur deux lignes plus l'effectif faisait une puce de 61 px à 320 px (bande de 67 > 64, C2 de L148) ; 54 px ainsi.
+     Une puce d'une ligne garde ses 44 px (min-height). */
   .cat-texte {
     min-width: 0;
+    line-height: 1.15;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;

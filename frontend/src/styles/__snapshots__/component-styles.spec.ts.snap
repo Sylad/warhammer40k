@@ -1584,6 +1584,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "column-gap": "8px",
     "display": "flex",
     "flex-wrap": "wrap",
+    "line-height": "1.15",
     "min-width": "0",
   },
   ".gallery-page .category-card": {
