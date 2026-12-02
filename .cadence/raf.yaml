@@ -1685,7 +1685,7 @@ lots:
     after: [ L146 ]
     created: 2026-10-18
     started: 2026-12-02
-    review: { date: 2026-12-02, verdict: "non conforme — 0 bloquant, 2 majeurs : titre pré-rempli de « Catégoriser » (gallery.component.ts:1478) sans test, README muet sur L147 ; 1 mineur : nom de fichier tout en a-f/chiffres pris pour une empreinte (gallery.component.ts:48) (tmp/lead/revue-L147.md)", commit: ea900cbcce68064a2491d8bd50d2d0fc69029b6c }
+    review: { date: 2026-12-02, verdict: "conforme — correction 3ac9e9f relue par le lead : test « Catégoriser » (titre vide sans imageMeta, « Ma bannière » avec), empreinte hex ≥ 16 avec cas decade/facade, README Galerie ; 2 majeurs et 1 mineur de tmp/lead/revue-L147.md traités", commit: 3ac9e9f234f641427c22c33b664b104912327f2d }
   - id: L148
     title: "Galerie, contenu d'abord : catégories en une rangée compacte (1440) ou bande défilante de puces 44 px (390), première œuvre ≤ 650 px à 1440×900 (998 aujourd'hui) et ≤ 900 px à 390 (1669), clic sur une catégorie → défilement vers la grille ; test de mesure (Nielsen 8, même schéma que L140, revue UX L7)"
     status: todo
