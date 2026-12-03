@@ -2612,6 +2612,8 @@ lots:
     visible: true
     created: 2026-10-31
     started: 2026-12-03
+    notes:
+      - { date: 2026-12-03, text: "Revue symétrique 03-12 de 4cd1f1b : porte verte, Claude conforme, Codex non conforme. Retenus : test search-hint absent de test:e2e (depuis L46), logo coupé à 200 % avec « 9+ » vers 1024 px, débordement 496–513 px polices bloquées, assertions lâches. 2e passe, pièce tmp/lead/essai-codex/wh-L219/corrections-L219-r2.md." }
   - id: L220
     title: "Galerie : « Réessayer » des images personnelles sans retour visible (ni état de chargement ni nouvelle annonce après un nouvel échec, Nielsen 1) ; deux « Réessayer » de même nom accessible quand catalogue et images perso échouent ensemble (WCAG 2.4.6), encadrés collés et surdimensionnés (suite revue UX de L48)"
     status: done
