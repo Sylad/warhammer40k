@@ -3160,11 +3160,19 @@ lots:
     created: 2026-12-02
   - id: L281
     title: "Suite de L219 (relecture Codex du 03-12) : avec les polices web bloquées dans Firefox (police de secours plus large), texte à 200 % et pastille « 9+ », le logo passe sur deux lignes (94 px dans une barre de 70) de 992 à 1050 px puis de 1088 à 1115 px (sortie de barre-serree) — le garder sur une ligne quelle que soit la police de secours, et faire jouer R4 de texte-200-l250 avec une police de secours large (ou Firefox). Avec : CLAUDE.md:87 et :346 (search-hint désormais joué par test:e2e), commentaire de la matrice de frontend-checks.yml (trois jobs), durée e2e de la porte dans cadence.yaml (~12 min)."
-    status: doing
+    status: done
     estimate: 0.25
     visible: true
     created: 2026-12-03
     started: 2026-12-03
+    ux: { date: 2026-12-03, verdict: "conforme (lead) — capture 1024 px, texte 200 %, 9+, police de secours : logo sur une ligne dans la barre ; Codex : 12 largeurs 992-1120 vertes en Firefox, R4 rouge sans la correction ; cas min-font 40 px reporté" }
+    review: { date: 2026-12-03, verdict: "conforme — Claude conforme (3 mineurs) ; Codex non conforme sur un cas hors scénario (taille minimale 40 px), arbitré ; suite au plan", commit: b23d11b0608f85574cff3e52a01907c34072413c }
+    finished: 2026-12-03
+  - id: L282
+    title: "Suite L281 (revues du 03-12) : l'ajustement du logo ne réduit plus quand la réduction ne suffit pas à tenir sur une ligne (560 px, Firefox, 9+ : 22,4 → 16,8 px pour rien) ; cas extrême taille minimale de police 40 px + polices bloquées + 200 % + 9+ (84 px dans 70 de 992 à 1120 px) : repli sans débordement de la barre ; scripts/e2e-durees.json mis à jour pour le 3e cas R4 après mesure."
+    status: todo
+    estimate: 1
+    created: 2026-12-03
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }

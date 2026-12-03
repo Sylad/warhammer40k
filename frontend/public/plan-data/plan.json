@@ -907,8 +907,9 @@
     {
       "id": "L281",
       "title": "Logo sur une ligne en grande police, quel que soit le navigateur",
-      "status": "doing",
-      "started": "2026-12-03"
+      "status": "done",
+      "started": "2026-12-03",
+      "finished": "2026-12-03"
     }
   ]
 }
