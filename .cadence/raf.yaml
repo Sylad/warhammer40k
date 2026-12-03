@@ -2616,6 +2616,7 @@ lots:
     started: 2026-12-03
     notes:
       - { date: 2026-12-03, text: "Revue symétrique 03-12 de 4cd1f1b : porte verte, Claude conforme, Codex non conforme. Retenus : test search-hint absent de test:e2e (depuis L46), logo coupé à 200 % avec « 9+ » vers 1024 px, débordement 496–513 px polices bloquées, assertions lâches. 2e passe, pièce tmp/lead/essai-codex/wh-L219/corrections-L219-r2.md." }
+      - { date: 2026-12-03, text: "QA en prod du 03-12 : conforme (5 pages à 1440/1024/390, barre 70 px, logo sur une ligne, loupe 20×20, 0 erreur console ; rapport tmp/lead/qa-L219.md)" }
     ux: { date: 2026-12-03, verdict: "conforme (lead) : capture l219-barre-1024-texte-200.png, logo sur une ligne à 200 % avec « 9+ » à 1024 px, loupe et Ctrl K lisibles ; Codex : rogné avec la police de secours de Firefox (polices bloquées), reporté en lot de suite" }
     review: { date: 2026-12-03, verdict: "conforme après 2 passes : porte verte b07c43b ; Claude conforme (5 points réglés, mutations rouges) ; Codex non conforme sur le seul cas Firefox + polices bloquées + 200 % + 9+ (métrique de police de secours), arbitré par le lead en lot de suite avec les mineurs de doc", commit: b07c43b761e7ae7100a782b294bc6e9a3b3f4397 }
     finished: 2026-12-03
