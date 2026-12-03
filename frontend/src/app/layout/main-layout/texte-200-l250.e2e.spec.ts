@@ -31,9 +31,9 @@ try {
 
 const ROUTES = ['/', '/gallery', '/units/sm-tactique'];
 const LARGEURS = [320, 390, 1024, 1440];
-const CLASSES_L250 = ['barre-compacte', 'barre-tiroir', 'barre-etroite', 'barre-sans-mot', 'barre-sans-aigle', 'texte-agrandi'];
+const CLASSES_L250 = ['barre-compacte', 'barre-tiroir', 'barre-serree', 'barre-etroite', 'barre-sans-mot', 'barre-sans-aigle', 'texte-agrandi'];
 
-async function ouvrir(browser: Browser, route: string, width: number, fontSize = 16): Promise<{ context: BrowserContext; page: Page }> {
+async function ouvrir(browser: Browser, route: string, width: number, fontSize = 16, policesWeb = false): Promise<{ context: BrowserContext; page: Page }> {
   // Mouvement réduit : le tiroir s'ouvre sans glissé (sinon ses liens sont mesurés en route).
   const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -43,7 +43,7 @@ async function ouvrir(browser: Browser, route: string, width: number, fontSize =
   }
   // Pastille « 9+ » (bouton Menu le plus large) : aucune nouveauté vue.
   await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-01-01', slugs: [] })));
-  await bloquerPolicesWeb(page);
+  if (!policesWeb) await bloquerPolicesWeb(page);
   await page.goto(`${(globalThis as { __base?: string }).__base}${route}`);
   await page.locator('.topbar').waitFor();
   await page.locator('main h1').first().waitFor({ timeout: 10_000 }).catch(() => undefined);
@@ -180,7 +180,7 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
     it(`R3 — texte à 100 %, police par défaut ${fontSize} px : la barre est la même avec et sans les classes en rem`, async () => {
       const ecarts: string[] = [];
       const { context, page } = await ouvrir(browser, '/', 320, fontSize);
-      for (const width of [320, 340, 390, 480, 500, 1024, 1343, 1344, 1345, 1440, 1699, 1700, 1701, 1800, 2100]) {
+      for (const width of [320, 340, 343, 344, 345, 390, 429, 430, 431, 480, 500, 530, 543, 544, 545, 600, 679, 680, 681, 1024, 1343, 1344, 1345, 1440, 1699, 1700, 1701, 1800, 2100]) {
         await page.setViewportSize({ width, height: 800 });
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         const res = await page.evaluate((classes) => {
@@ -201,5 +201,42 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
       await context.close();
       expect(ecarts).toEqual([]);
     }, 120_000);
+  }
+  // L219 r2 (relecture) — 200 %, pastille « 9+ » : la loupe dessinée (1,25rem = 40 px) faisait passer le logo sur
+  // deux lignes de 47 px de 992 à 1037 px (Cinzel ; 992–1000 polices bloquées) : 94 px dans une barre de 70, haut de
+  // « WARHAMMER » coupé, « 40,000 » sous le filet. Hauteur MESURÉE, px par px : le logo tient sur une ligne et dans
+  // la barre, la barre dans ses marges, la page sans défilement horizontal.
+  for (const policesWeb of [true, false]) {
+    it(`R4 — 200 %, « 9+ », ${policesWeb ? 'Cinzel' : 'polices web bloquées'}, 960 à 1120 px : logo sur une ligne, dans la barre`, async () => {
+      const { context, page } = await ouvrir(browser, '/about', 960, 16, policesWeb);
+      await page.evaluate(() => document.fonts.ready);
+      await texte(page, '200%');
+      expect(await page.locator('.menu-toggle .news-badge').textContent()).toBe('9+');
+      const bad: string[] = [];
+      for (let width = 960; width <= 1120; width++) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const m = await page.evaluate(() => {
+          const barre = document.querySelector<HTMLElement>('.topbar')!;
+          const b = barre.getBoundingClientRect();
+          const strong = document.querySelector<HTMLElement>('.brand strong')!;
+          const l = strong.getBoundingClientRect();
+          const cs = getComputedStyle(barre);
+          const actions = document.querySelector('.topbar-actions')!.getBoundingClientRect();
+          const d = document.documentElement;
+          return {
+            lignes: Math.round(l.height / parseFloat(getComputedStyle(strong).lineHeight)),
+            dansLaBarre: l.top >= b.top - 0.5 && l.bottom <= b.bottom + 0.5,
+            marges: actions.right <= b.right - parseFloat(cs.paddingRight) + 0.5,
+            defile: d.scrollWidth - d.clientWidth,
+          };
+        });
+        // Sous 31rem (992 px), barre étroite : le logo resserré peut passer sur deux lignes, pourvu qu'il tienne.
+        const uneLigne = width >= 992 ? m.lignes === 1 : true;
+        if (!uneLigne || !m.dansLaBarre || !m.marges || m.defile > 0) bad.push(`${width} px ${JSON.stringify(m)}`);
+      }
+      await context.close();
+      expect(bad).toEqual([]);
+    }, 180_000);
   }
 });

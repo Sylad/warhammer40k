@@ -26,6 +26,7 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
   host: {
     '[class.barre-compacte]': 'barre()["barre-compacte"]',
     '[class.barre-tiroir]': 'barre()["barre-tiroir"]',
+    '[class.barre-serree]': 'barre()["barre-serree"]',
     '[class.barre-etroite]': 'barre()["barre-etroite"]',
     '[class.barre-sans-mot]': 'barre()["barre-sans-mot"]',
     '[class.barre-sans-aigle]': 'barre()["barre-sans-aigle"]',
@@ -453,13 +454,19 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     @media (max-width: 680px) {
       .wrap { padding: 22px 16px 40px; }
     }
+    /* L219 r2 : 31em–34em, polices bloquées et « 9+ », « Menu » mangeait la marge droite (496–513 px, page qui défilait
+       chez le relecteur) : 36 px rendus. Garde : search-hint.e2e (barre dans ses marges). */
+    @media (width < 34em) {
+      .topbar { padding: 0 12px; gap: 8px; } .topbar-actions { gap: 6px; }
+      .nav-search-btn { padding: 0 8px; } .menu-toggle { padding: 0 10px; }
+    }
     /* L33 (relecture) : 30em, plus 26,25em ; L46 : 31em (polices web bloquées + pastille : 480–483 px débordaient) — entre 421 et 465 px (16 px), « Ctrl K » et
        « ☰ Menu 9+ » faisaient déborder la barre. Balayé px par px par search-hint.e2e.spec.ts. */
     @media (width < 31em) {
       .topbar { padding: 0 12px; gap: 8px; }
       .topbar-actions { gap: 6px; }
-      /* L219 : marges de 8 px (12 avant) — la loupe dessinée (1,25rem) élargit le bouton ; à 328 px (16 px),
-         quand le mot « Menu » revient, 44 px de large faisaient défiler la page de 3 px. */
+      /* L219 : marges de 8 px (12 avant, la page défilait à 331–332 px, relecture r2) — la loupe dessinée élargit
+         le bouton ; même à 8 px, la barre était pleine de 328 à 336 px : « Menu » revient à 21,5em (ci-dessous). */
       .nav-search-btn { padding: 0 8px; }
       .brand { gap: 8px; }
       .brand strong { font-size: 1.05rem; }
@@ -474,12 +481,12 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     }
     /* L46 : police par défaut de 18 ou 20 px, 320–371 px — « ⚜ WARHAMMER 40,000 » + « ☰ Menu » ne
        tiennent plus côte à côte : le mot s'efface aussi sans pastille (« ☰ » seul, nom accessible
-       « Menu »), et l'aigle du logo sous 19em. 20.5em = 328 px à 16 px, 369 px à 18 px,
-       410 px à 20 px ; 19em = 304 px à 16 px, 342 px à 18 px, 380 px à 20 px. 20.5em et non 20em :
+       « Menu »), et l'aigle du logo sous 19em. L219 r2 : 21.5em (344/387/430 px à 16/18/20 px ; avant, 20.5em
+       = 328 px à 16 px). 19em = 304 px à 16 px, 342 px à 18 px, 380 px à 20 px. 20.5em et non 20em :
        la media query compte la barre de défilement (6 px) dans la largeur, et à 20em (320 px à
        16 px, le cas WCAG 1.4.10 d'une fenêtre de 1280 px zoomée à 400 %) la page défilait de 1 à
        3 px entre 320 et 322 px. */
-    @media (width < 20.5em) {
+    @media (width < 21.5em) {
       .menu-toggle .menu-word { display: none; }
     }
     @media (width < 19em) {
@@ -503,6 +510,8 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     :host(.barre-tiroir) .brand { white-space: normal; flex-shrink: 1; }
     :host(.barre-tiroir) .drawer { display: flex; }
     :host(.barre-tiroir) .drawer-backdrop { display: block; }
+    :host(.barre-serree) .topbar { padding: 0 12px; gap: 8px; } :host(.barre-serree) .topbar-actions { gap: 6px; }
+    :host(.barre-serree) .nav-search-btn { padding: 0 8px; } :host(.barre-serree) .menu-toggle { padding: 0 10px; }
     :host(.barre-etroite) .topbar { padding: 0 12px; gap: 8px; }
     :host(.barre-etroite) .topbar-actions { gap: 6px; }
     :host(.barre-etroite) .nav-search-btn { padding: 0 8px; }
@@ -525,6 +534,10 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
        sur deux lignes de 37 px : 74 px, il dépassait la barre de 70 px. Interligne resserré (deux lignes de 29 px) ;
        sur une ligne, le texte reste centré au même endroit. */
     :host(.texte-agrandi) .brand strong, :host(.texte-plus-grand) .brand strong { line-height: 1.05; }
+    /* L219 r2 : 200 % et « 9+ », logo sur deux lignes (94 px) de 992 à 1037 px. Barre serrée + interlettrage 0,06em : une
+       ligne dès 992 px ; la règle étroite (0,04em, après) l'emporte sous 31em. Garde : texte-200-l250 R4. */
+    :host(.texte-plus-grand.barre-serree:not(.barre-etroite)) .brand strong { letter-spacing: 0.06em; }
+    @media (width < 34em) { :host(.texte-plus-grand) .brand strong { letter-spacing: 0.06em; } }
     /* Au téléphone, « NOUVEAUTÉS » et sa pastille ne tiennent plus sur une ligne : la pastille passe dessous. */
     :host(.texte-agrandi) .drawer a, :host(.texte-plus-grand) .drawer a { flex-wrap: wrap; row-gap: 4px; padding-block: 6px; }
     /* 320 px à 200 %, polices web bloquées : « NOUVEAUTÉS » (≈ 240 px) dépassait les 224 px du lien. */

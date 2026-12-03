@@ -21,6 +21,9 @@ const E2E_FICHIERS = [
   ...acceptationBrowser(root).filter((f) => !pending.has(f)).map((f) => path.resolve(root, f)),
   // L61 : la garde de l'espacement de texte (WCAG 1.4.12) ne tournait nulle part en CI (`vitest run` passe avant le build, dist absent).
   path.resolve(__dirname, 'src/app/layout/main-layout/espacement-texte.e2e.spec.ts'),
+  // L46/L219 : bouton de recherche (raccourci, loupe dessinée et cible mesurées) et barre balayée px par px de 320 à
+  // 1800 px (polices 16/18/20, polices bloquées, Mac, avec et sans « 9+ ») ; ne tournait nulle part depuis L46.
+  path.resolve(__dirname, 'src/app/layout/main-layout/search-hint.e2e.spec.ts'),
   // L250 : texte de la page à 200 % — ni défilement horizontal ni lien de l'en-tête inatteignable (/, /gallery, fiche unité).
   path.resolve(__dirname, 'src/app/layout/main-layout/texte-200-l250.e2e.spec.ts'),
   // L253 : contenu à 200 % — texte courant, titres et libellés doublent, aucune page ne défile en largeur (320 à 1440 px).

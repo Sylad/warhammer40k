@@ -152,3 +152,18 @@
   `vitest.e2e.config.ts` et `vitest.acceptation.config.ts` (les processus de test et Chromium en héritent), comme en CI.
   Garde `scripts/navigateur-sans-ecran.test.mjs`. Un script qui lance Chromium hors de ces configs (liens:crawl, densite)
   n'est pas couvert.
+
+## Barre du haut — loupe dessinée et seuils (L219, 2e passe 03-12)
+
+- Loupe du bouton de recherche : SVG de 1,25rem (cercle + manche), plus le glyphe ⌕. `search-hint.e2e.spec.ts` mesure le
+  TRACÉ (boîtes des `circle`/`path`, ≥ 70 % de 1,25rem) et la cible (≥ 24 × 24, 44 de haut sous 84em). Ce fichier est
+  désormais dans `E2E_FICHIERS` (~424 s) : la CI passe à trois parties e2e (`E2E_PARTIE=k/3`, matrice [1, 2, 3]).
+- Nouveau seuil `barre-serree` (34em / 34rem, `seuils-barre.ts` + media query + `:host(.barre-serree)`) : marges et écarts
+  de la barre resserrés de 31 à 34em (polices bloquées + « 9+ », le bouton Menu mangeait la marge droite de 496 à 513 px).
+  En texte plus grand, interlettrage du logo à 0,06em sous 34rem (sauf étroite) : à 200 % et « 9+ », le logo tient sur une
+  ligne dès 992 px (deux lignes de 94 px dans 70 avant, 992–1037). Garde : `texte-200-l250` R4 (960–1120 px, Cinzel et
+  polices bloquées, hauteur mesurée).
+- `barre-sans-mot` passe de 20,5 à 21,5em : sans pastille, de 328 à 336 px, « ☰ Menu » mangeait la marge droite.
+- Le balayage de search-hint vérifie à chaque largeur que la barre reste dans ses marges (bord droit des actions ≤ bord
+  de la boîte de contenu) : une police de secours plus large (machine du relecteur, simulée avec `FONTCONFIG_FILE` qui
+  préfère DejaVu) fait sinon défiler la page sans que le balayage local ne le voie.

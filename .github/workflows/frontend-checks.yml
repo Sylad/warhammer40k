@@ -70,14 +70,16 @@ jobs:
   # mesurées (scripts/e2e-durees.json, moyenne de deux mesures, plus long d'abord, scripts/e2e-parties.mjs) → 489 s et
   # 487 s (~8 min), et non `vitest --shard`, qui découpe par empreinte du chemin (574 s contre 350 s sur la même mesure).
   # CI attendue ~11 min de bout en bout (npm ci, build, Chromium, puis ~8 min d'e2e), en parallèle du job de contrôles.
+  # L219 r2 : search-hint.e2e.spec.ts (~424 s : dix balayages de 320 à 1800 px) rejoint la liste, texte-200-l250 passe à
+  # ~87 s (R4) : deux parties auraient fait ~800 s chacune (×1,12 de 15 min) ; trois parties, la plus longue ~530 s (×1,7).
   e2e:
-    name: Acceptation de bout en bout, partie ${{ matrix.partie }}/2
+    name: Acceptation de bout en bout, partie ${{ matrix.partie }}/3
     runs-on: ubuntu-latest
     strategy:
       # les deux parties vont au bout : un rouge dans l'une n'annule pas l'autre (chaque artefact e2e-junit reste).
       fail-fast: false
       matrix:
-        partie: [1, 2]
+        partie: [1, 2, 3]
     # Somme des timeouts d'étape d'un même passage : build 5 + Chromium 5 (l'une ou l'autre installation) + e2e 15 = 25.
     timeout-minutes: 30
     defaults:
@@ -149,7 +151,7 @@ jobs:
         timeout-minutes: 15
         shell: bash
         env:
-          E2E_PARTIE: ${{ matrix.partie }}/2
+          E2E_PARTIE: ${{ matrix.partie }}/3
         run: |
           nproc; uptime
           # charge échantillonnée toutes les 2 s pendant les e2e : l'uptime d'avant le lancement ne mesure que le build

@@ -16,10 +16,13 @@ export const SEUILS_BARRE = {
   'barre-compacte': 106.25,
   /** Sous 84rem : navigation dans le tiroir, bouton « Menu ». */
   'barre-tiroir': 84,
+  /** Sous 34rem : marges et écarts de la barre resserrés (L219 r2 : « Ctrl K » et « Menu 9+ » ne mangent plus la
+   *  marge droite de 496 à 513 px, polices web bloquées) ; en texte plus grand, interlettrage du logo resserré. */
+  'barre-serree': 34,
   /** Sous 31rem : marges réduites, raccourci « Ctrl K » masqué. */
   'barre-etroite': 31,
-  /** Sous 20,5rem : le mot « Menu » s'efface. */
-  'barre-sans-mot': 20.5,
+  /** Sous 21,5rem : le mot « Menu » s'efface (20,5 jusqu'à L219 r2 : barre pleine de 328 à 336 px, loupe dessinée). */
+  'barre-sans-mot': 21.5,
   /** Sous 19rem : l'aigle du logo s'efface. */
   'barre-sans-aigle': 19,
 } as const;

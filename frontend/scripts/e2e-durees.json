@@ -21,7 +21,7 @@
     "src/app/core/utils/morceau-absent.e2e.spec.ts": 10,
     "src/app/features/videos/videos-play-l107.e2e.spec.ts": 10,
     "src/app/features/primarch-detail/primarch-chronologie-l224.e2e.spec.ts": 10,
-    "src/app/layout/main-layout/texte-200-l250.e2e.spec.ts": 9,
+    "src/app/layout/main-layout/texte-200-l250.e2e.spec.ts": 87,
     "src/app/features/videos/videos-effacer-l242.e2e.spec.ts": 7,
     "src/app/features/gallery/gallery-pagination-l71.e2e.spec.ts": 5,
     "src/app/features/faction-detail/faction-rangees-l237.e2e.spec.ts": 4,
@@ -36,6 +36,7 @@
     "src/app/features/videos/videos-barre-l140.e2e.spec.ts": 11,
     "src/app/features/videos/videos-lisibilite-l141.e2e.spec.ts": 6,
     "src/app/layout/main-layout/pastille-survol-l270.e2e.spec.ts": 110,
+    "src/app/layout/main-layout/search-hint.e2e.spec.ts": 424,
     "src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts": 30
   }
 }

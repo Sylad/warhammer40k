@@ -78,10 +78,12 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
   });
 
   // L219 : la loupe était le glyphe ⌕, un dessin de 7 × 7 px dans un bouton de 36 × 44 ; elle est dessinée en
-  // 1,25rem (20 px à 16 px, 25 px en police 20), au téléphone comme au bureau.
+  // 1,25rem (20 px à 16 px, 25 px en police 20), au téléphone comme au bureau. r2 (relecture) : mesurer le TRACÉ
+  // (cercle + manche, boîtes des éléments dessinés), pas seulement la boîte du SVG — un tracé de 6 × 6 dans un SVG de
+  // 20 × 20 passait —, et la cible en largeur ET en hauteur (≥ 24 × 24, WCAG 2.5.8 ; 44 de haut avec le tiroir).
   for (const fontSize of [16, 20]) {
-    for (const width of [320, 390, 620, 1280]) {
-      it(`police ${fontSize} px, ${width} px : loupe de 1,25rem dans un bouton de 44 px de haut`, async () => {
+    for (const width of [320, 390, 620, 1280, 1440]) {
+      it(`police ${fontSize} px, ${width} px : loupe dessinée sur ≥ 70 % de 1,25rem, cible ≥ 24 × 24 (44 de haut sous 84em)`, async () => {
         const context = await browser.newContext({ viewport: { width, height: 400 } });
         const page = await context.newPage();
         if (fontSize !== 16) {
@@ -92,13 +94,27 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
         await page.waitForSelector('.nav-search-btn .loupe');
         const m = await page.evaluate(() => {
           const btn = document.querySelector('.nav-search-btn')!.getBoundingClientRect();
-          const l = document.querySelector('.nav-search-btn .loupe')!.getBoundingClientRect();
-          return { w: l.width, h: l.height, btnH: btn.height, dedans: l.left >= btn.left && l.right <= btn.right };
+          const svg = document.querySelector('.nav-search-btn .loupe')!.getBoundingClientRect();
+          // Boîte réunie des éléments dessinés (géométrie, sans le trait) : ce que l'œil voit de la loupe.
+          const traces = [...document.querySelectorAll('.nav-search-btn .loupe :is(path, circle, line, rect, ellipse, polyline)')]
+            .map((e) => e.getBoundingClientRect());
+          const g = Math.min(...traces.map((r) => r.left)), d = Math.max(...traces.map((r) => r.right));
+          const h = Math.min(...traces.map((r) => r.top)), b = Math.max(...traces.map((r) => r.bottom));
+          return {
+            w: svg.width, h: svg.height, traceW: d - g, traceH: b - h, traces: traces.length,
+            btnW: btn.width, btnH: btn.height,
+            dedans: svg.left >= btn.left && svg.right <= btn.right && g >= btn.left && d <= btn.right && h >= btn.top && b <= btn.bottom,
+          };
         });
         await context.close();
-        expect(m.w).toBeCloseTo(1.25 * fontSize, 0);
-        expect(m.h).toBeCloseTo(1.25 * fontSize, 0);
-        expect(m.btnH).toBeGreaterThanOrEqual(44);
+        const loupe = 1.25 * fontSize;
+        expect(m.w).toBeCloseTo(loupe, 0);
+        expect(m.h).toBeCloseTo(loupe, 0);
+        expect(m.traces).toBeGreaterThan(0);
+        expect(m.traceW).toBeGreaterThanOrEqual(0.7 * loupe);
+        expect(m.traceH).toBeGreaterThanOrEqual(0.7 * loupe);
+        expect(m.btnW).toBeGreaterThanOrEqual(Math.max(24, loupe));
+        expect(m.btnH).toBeGreaterThanOrEqual(width < 84 * fontSize ? 44 : 24);
         expect(m.dedans).toBe(true);
       });
     }
@@ -124,7 +140,7 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
   });
   for (const cfg of CONFIGS) {
     for (const badge of [true, false]) {
-      it(`${cfg.name}, ${badge ? 'pastille « 9+ »' : 'sans pastille'} — de ${cfg.from} à 1800 px, chaque largeur : aucun défilement horizontal, recherche entière à l’écran`, async () => {
+      it(`${cfg.name}, ${badge ? 'pastille « 9+ »' : 'sans pastille'} — de ${cfg.from} à 1800 px, chaque largeur : aucun défilement horizontal, barre dans ses marges, logo dans sa hauteur, recherche entière à l’écran`, async () => {
         const context = await browser.newContext({ viewport: { width: cfg.from, height: 600 }, ...(cfg.mac ? { userAgent: MAC_UA } : {}) });
         const page = await context.newPage();
         if (cfg.fontSize !== 16) {
@@ -147,13 +163,21 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
             // L219 : le logo reste dans la hauteur de la barre (police 20 px à 620 px : deux lignes de 74 px pour 70).
             const barre = document.querySelector('.topbar')!.getBoundingClientRect();
             const logo = document.querySelector('.brand strong')!.getBoundingClientRect();
+            // L219 r2 : la barre ne déborde pas de sa boîte de contenu (marge droite comprise). Polices web bloquées,
+            // police de secours plus large d'une machine à l'autre : de 496 à 513 px, le bouton « Menu » mangeait les
+            // 18 px de marge, puis la page défilait (9 px à 505 px chez le relecteur) ; ici, la marge seule le montre.
+            const cs = getComputedStyle(document.querySelector('.topbar')!);
+            const dernier = document.querySelector('.topbar-actions')!.getBoundingClientRect();
+            const premier = document.querySelector('.brand')!.getBoundingClientRect();
             return {
+              pleine: dernier.right > barre.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) + 0.5
+                || premier.left < barre.left + parseFloat(cs.paddingLeft) - 0.5,
               scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
               on: s.left >= 0 && s.right <= innerWidth,
               logo: logo.top >= barre.top - 0.5 && logo.bottom <= barre.bottom + 0.5,
             };
           });
-          if (m.scroll > 0 || !m.on || !m.logo) bad.push(width);
+          if (m.scroll > 0 || !m.on || !m.logo || m.pleine) bad.push(width);
         }
         await context.close();
         // Plages (« 320–324 px »), pas une liste de 50 largeurs : lisible quand elle échoue.
