@@ -66,17 +66,18 @@ jobs:
   # L256 : les e2e ont dépassé les 12 min de leur étape sur 05480b1 (run 45415489011, aucun test rouge ; 11 min avant L253,
   # runs 45352842388 et 45350768906). Mesure du 24-11 (npm run test:e2e entier, junit, Big-Blue chargé) : 924 s, dont 223 s
   # pour les deux fichiers de L253 ; le runner donnait des durées voisines (11 min pour 701 s mesurées ici sans L253).
-  # Partagés en deux jobs parallèles, chacun sur son runner (un fichier à la fois sur chacun, L166) : partage par durées
-  # mesurées (scripts/e2e-durees.json, moyenne de deux mesures, plus long d'abord, scripts/e2e-parties.mjs) → 489 s et
-  # 487 s (~8 min), et non `vitest --shard`, qui découpe par empreinte du chemin (574 s contre 350 s sur la même mesure).
-  # CI attendue ~11 min de bout en bout (npm ci, build, Chromium, puis ~8 min d'e2e), en parallèle du job de contrôles.
-  # L219 r2 : search-hint.e2e.spec.ts (~424 s : dix balayages de 320 à 1800 px) rejoint la liste, texte-200-l250 passe à
-  # ~87 s (R4) : deux parties auraient fait ~800 s chacune (×1,12 de 15 min) ; trois parties, la plus longue ~530 s (×1,7).
+  # Partagés en jobs parallèles, chacun sur son runner (un fichier à la fois sur chacun, L166) : partage par durées
+  # mesurées (scripts/e2e-durees.json, moyenne de deux mesures, plus long d'abord, scripts/e2e-parties.mjs), et non
+  # `vitest --shard`, qui découpe par empreinte du chemin (574 s contre 350 s sur la même mesure). D'abord deux jobs
+  # (489 et 487 s) ; L219 r2 : search-hint.e2e.spec.ts (~424 s : dix balayages de 320 à 1800 px) rejoint la liste,
+  # texte-200-l250 passe à ~87 s (R4) : deux parties auraient fait ~800 s chacune (×1,12 de 15 min). Désormais TROIS
+  # jobs (matrice [1, 2, 3], E2E_PARTIE k/3) : 532, 532 et 530 s d'après la table (×1,7 de 15 min). CI attendue
+  # ~12 min de bout en bout (npm ci, build, Chromium, puis ~9 min d'e2e), en parallèle du job de contrôles.
   e2e:
     name: Acceptation de bout en bout, partie ${{ matrix.partie }}/3
     runs-on: ubuntu-latest
     strategy:
-      # les deux parties vont au bout : un rouge dans l'une n'annule pas l'autre (chaque artefact e2e-junit reste).
+      # les trois parties vont au bout : un rouge dans l'une n'annule pas les autres (chaque artefact e2e-junit reste).
       fail-fast: false
       matrix:
         partie: [1, 2, 3]
@@ -142,10 +143,9 @@ jobs:
       # L166 : durée de chaque cas (junit), charge du runner et journal horodaté de chaque appel Playwright
       # (DEBUG=pw:api : clic, onglet ouvert, waitForEvent) conservés, échec compris, pour qu'un rouge
       # aléatoire qui revient laisse de quoi distinguer clic manqué, onglet absent et onglet en retard.
-      # L256 : partie la plus longue estimée à 489 s (~8,2 min) d'après scripts/e2e-durees.json ; 15 min = ×1,84. La
-      # même partie a pris 666 s de cas sur Big-Blue à une charge de 78 sur 32 cœurs : 15 min en gardent encore ×1,35.
-      # ci-frontend-checks.test.mjs recalcule ce rapport depuis la table : un nouvel e2e qui le fait passer sous ×1,5 rend
-      # le test rouge → relever ce délai ou passer à trois parties (matrice et E2E_PARTIE ensemble). Durées réelles de
+      # L256 / L219 r2 : partie la plus longue estimée à 532 s (~8,9 min) d'après scripts/e2e-durees.json, trois parties ;
+      # 15 min = ×1,7. ci-frontend-checks.test.mjs recalcule ce rapport depuis la table : un nouvel e2e qui le fait passer
+      # sous ×1,5 rend le test rouge → relever ce délai ou ajouter une partie (matrice et E2E_PARTIE ensemble). Durées réelles de
       # chaque partie : artefacts e2e-junit-<partie>, à reporter dans la table.
       - name: Acceptation de bout en bout (application construite, Chromium)
         timeout-minutes: 15

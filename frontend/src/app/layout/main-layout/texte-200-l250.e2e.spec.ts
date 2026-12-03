@@ -15,12 +15,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, BrowserContext, Page } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
-import { bloquerPolicesWeb } from '../../../testing/polices-locales';
+import { bloquerPolicesWeb, policeDeSecoursChargee, policeDeSecoursLarge } from '../../../testing/polices-locales';
 
 const { built, stale } = distState([
   'src/styles.scss',
   'src/app/layout/main-layout/main-layout.component.ts',
   'src/app/layout/main-layout/seuils-barre.ts',
+  'src/app/layout/main-layout/logo-une-ligne.ts',
 ]);
 let chromium: typeof import('playwright-core').chromium | null = null;
 try {
@@ -33,7 +34,11 @@ const ROUTES = ['/', '/gallery', '/units/sm-tactique'];
 const LARGEURS = [320, 390, 1024, 1440];
 const CLASSES_L250 = ['barre-compacte', 'barre-tiroir', 'barre-serree', 'barre-etroite', 'barre-sans-mot', 'barre-sans-aigle', 'texte-agrandi'];
 
-async function ouvrir(browser: Browser, route: string, width: number, fontSize = 16, policesWeb = false): Promise<{ context: BrowserContext; page: Page }> {
+/** Polices du logo : les vraies (Cinzel), coupées (police de secours du poste) ou coupées avec une police de secours
+ *  large forcée (L281, `policeDeSecoursLarge`). */
+type Polices = 'cinzel' | 'bloquees' | 'secours-large';
+
+async function ouvrir(browser: Browser, route: string, width: number, fontSize = 16, polices: Polices = 'bloquees'): Promise<{ context: BrowserContext; page: Page }> {
   // Mouvement réduit : le tiroir s'ouvre sans glissé (sinon ses liens sont mesurés en route).
   const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -43,7 +48,8 @@ async function ouvrir(browser: Browser, route: string, width: number, fontSize =
   }
   // Pastille « 9+ » (bouton Menu le plus large) : aucune nouveauté vue.
   await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-01-01', slugs: [] })));
-  if (!policesWeb) await bloquerPolicesWeb(page);
+  if (polices === 'bloquees') await bloquerPolicesWeb(page);
+  if (polices === 'secours-large') await policeDeSecoursLarge(page);
   await page.goto(`${(globalThis as { __base?: string }).__base}${route}`);
   await page.locator('.topbar').waitFor();
   await page.locator('main h1').first().waitFor({ timeout: 10_000 }).catch(() => undefined);
@@ -206,9 +212,18 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
   // deux lignes de 47 px de 992 à 1037 px (Cinzel ; 992–1000 polices bloquées) : 94 px dans une barre de 70, haut de
   // « WARHAMMER » coupé, « 40,000 » sous le filet. Hauteur MESURÉE, px par px : le logo tient sur une ligne et dans
   // la barre, la barre dans ses marges, la page sans défilement horizontal.
-  for (const policesWeb of [true, false]) {
-    it(`R4 — 200 %, « 9+ », ${policesWeb ? 'Cinzel' : 'polices web bloquées'}, 960 à 1120 px : logo sur une ligne, dans la barre`, async () => {
-      const { context, page } = await ouvrir(browser, '/about', 960, 16, policesWeb);
+  // L281 (relecture Codex du 03-12, Firefox, /about) : avec une police de secours plus large que celle de Chromium ici,
+  // deux lignes encore de 992 à 1050 px et de 1088 à 1115 px. Troisième cas : police de secours LARGE forcée (Inter
+  // ×1,25, plus large que DejaVu Serif Bold ; polices-locales.ts) — rouge avant l'ajustement mesuré du logo
+  // (logo-une-ligne.ts) : deux lignes à chaque largeur de 992 à 1120 px (129 sur 129). DejaVu Serif Bold forcée
+  // (cas de Codex) : 992–1039 et 1088–1103 px ; vertes toutes deux après, de 992 à 2700 px. Sous charge, 1088 px
+  // rougissait encore : `transition: all` du bouton de recherche animait ses marges APRÈS l'ajustement (couleurs
+  // seules depuis) ; le logo est aussi remesuré à chaque changement des classes de l'hôte.
+  for (const polices of ['cinzel', 'bloquees', 'secours-large'] as const) {
+    const nom = { cinzel: 'Cinzel', bloquees: 'polices web bloquées', 'secours-large': 'police de secours large' }[polices];
+    it(`R4 — 200 %, « 9+ », ${nom}, 960 à 1120 px : logo sur une ligne, dans la barre`, async () => {
+      const { context, page } = await ouvrir(browser, '/about', 960, 16, polices);
+      if (polices === 'secours-large') expect(await policeDeSecoursChargee(page)).toBe(true);
       await page.evaluate(() => document.fonts.ready);
       await texte(page, '200%');
       expect(await page.locator('.menu-toggle .news-badge').textContent()).toBe('9+');
@@ -229,6 +244,9 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
             dansLaBarre: l.top >= b.top - 0.5 && l.bottom <= b.bottom + 0.5,
             marges: actions.right <= b.right - parseFloat(cs.paddingRight) + 0.5,
             defile: d.scrollWidth - d.clientWidth,
+            // Diagnostic (L281) : échelle posée sur le logo et classes de seuil de l'hôte au moment de la mesure.
+            echelle: strong.style.getPropertyValue('--logo-echelle') || '1',
+            classes: [...document.querySelector('app-main-layout')!.classList].filter((c) => c.startsWith('barre-')).join(' '),
           };
         });
         // Sous 31rem (992 px), barre étroite : le logo resserré peut passer sur deux lignes, pourvu qu'il tienne.

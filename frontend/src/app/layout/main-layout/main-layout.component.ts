@@ -17,6 +17,7 @@ import { CreditsPageComponent } from '../credits-page/credits-page.component';
 import { searchShortcut, type PlatformHints } from './search-shortcut';
 import { classesBarre, classesContenu, type ClasseBarre, type ClasseContenu } from './seuils-barre';
 import { suivreTitres } from '../../core/utils/suivi-titres';
+import { ajusterLogo } from './logo-une-ligne';
 
 @Component({
   selector: 'app-main-layout',
@@ -52,7 +53,7 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     <header class="topbar">
       <a class="brand" routerLink="/" [attr.inert]="pageInert()">
         <span class="aigle" aria-hidden="true">⚜</span>
-        <strong>Warhammer 40,000</strong>
+        <strong #logo>Warhammer 40,000</strong>
         <span class="brand-sub">Codex numérique</span>
       </a>
       <nav class="nav" aria-label="Menu principal" [attr.inert]="pageInert()">
@@ -213,7 +214,8 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     .brand strong {
       color: var(--gold);
       font-family: var(--serif);
-      font-size: 1.4rem;
+      /* L281 : --logo-echelle posée par logo-une-ligne.ts (logo sur une ligne quelle que soit la police de secours). */
+      font-size: calc(1.4rem * var(--logo-echelle, 1));
       font-weight: 700;
       text-shadow: 0 0 18px rgba(201, 162, 74, 0.25);
       letter-spacing: 0.1em;
@@ -258,7 +260,10 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
       background: transparent; border: 1px solid var(--border);
       color: var(--gold); padding: 6px 10px; cursor: pointer;
       font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.1em;
-      transition: all 0.18s; margin-left: 8px;
+      /* L281 : couleurs du survol seulement. « all » animait aussi les marges et la taille du texte à chaque seuil de la
+         barre : les boutons de droite s'élargissaient 0,18 s APRÈS l'ajustement du logo (logo-une-ligne.ts), qui
+         repassait sur deux lignes à 1088 px sous charge (R4 de texte-200-l250, police de secours large). */
+      transition: border-color 0.18s, color 0.18s, background-color 0.18s; margin-left: 8px;
     }
     .nav-search-btn:hover {
       border-color: var(--gold); color: var(--gold-bright);
@@ -581,6 +586,7 @@ export class MainLayoutComponent implements OnInit {
   readonly barre = signal<Record<ClasseBarre | ClasseContenu, boolean>>(this.classesInitiales());
   @ViewChild('sondeRem', { static: true }) private sondeRem?: ElementRef<HTMLElement>;
   @ViewChild('sondeDefaut', { static: true }) private sondeDefaut?: ElementRef<HTMLElement>;
+  @ViewChild('logo', { static: true }) private logo?: ElementRef<HTMLElement>;
   /** Tiroir ouvert : le reste de la page (hors bouton Menu et tiroir) est inerte. */
   readonly pageInert = computed(() => (this.menuOpen() ? '' : null));
   /**
@@ -685,6 +691,44 @@ export class MainLayoutComponent implements OnInit {
       observer.observe(sonde);
       if (this.sondeDefaut) observer.observe(this.sondeDefaut.nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
+    }
+    this.suivreLogo();
+  }
+
+  /**
+   * L281 : logo sur une ligne quelle que soit la police de secours (logo-une-ligne.ts). Réajusté quand la barre change
+   * de largeur ou de police (barre observée, sonde de 1rem), quand les boutons de droite changent (pastille « 9+ »),
+   * quand une police arrive, et à chaque changement des classes de l'hôte (MutationObserver). La barre, ses boutons et
+   * les classes ne dépendent pas de la taille du logo : pas de boucle d'observation.
+   */
+  private suivreLogo(): void {
+    const host = this.host.nativeElement;
+    const ajuster = () => {
+      const logo = this.logo?.nativeElement;
+      if (!logo) return;
+      const tiroir = host.classList.contains('barre-tiroir') || !!window.matchMedia?.('(width < 84em)')?.matches;
+      const etroite = host.classList.contains('barre-etroite') || !!window.matchMedia?.('(width < 31em)')?.matches;
+      ajusterLogo(logo, tiroir && !etroite);
+    };
+    ajuster();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(ajuster);
+      for (const el of [host.querySelector('.topbar'), host.querySelector('.topbar-actions'), this.sondeRem?.nativeElement]) {
+        if (el) observer.observe(el);
+      }
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    }
+    // Classes de la barre posées ou retirées (rendu qui suit majBarre, quel qu'en soit le moment) : sans cela, sous
+    // charge, 1088 px (sortie de barre-serree) restait mesuré avec les marges serrées et le logo sur deux lignes.
+    if (typeof MutationObserver === 'function') {
+      const classes = new MutationObserver(ajuster);
+      classes.observe(host, { attributes: true, attributeFilter: ['class'] });
+      this.destroyRef.onDestroy(() => classes.disconnect());
+    }
+    const fonts = document.fonts;
+    if (fonts?.addEventListener) {
+      fonts.addEventListener('loadingdone', ajuster);
+      this.destroyRef.onDestroy(() => fonts.removeEventListener('loadingdone', ajuster));
     }
   }
 

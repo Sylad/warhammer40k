@@ -46,6 +46,8 @@ porte:
   # (15 fichiers, 230 cas, verts le 22-11) ; un fichier à la fois (fileParallelism: false), Chromium de playwright-core requis.
   # L245 (22-11) : + ancres.e2e.spec.ts et section-anchor-href-l160.e2e.spec.ts (le cas #subfactions était rouge hors
   # porte depuis L94) → 18 fichiers, 300 cas, ~8 min 40 s sur Big-Blue.
+  # L219 r2 / L281 (03-12) : + search-hint.e2e.spec.ts (~7 min) et R4 de texte-200-l250 → 37 fichiers, ~12 min sur
+  # Big-Blue en un seul passage (la CI les partage en trois jobs ; somme de scripts/e2e-durees.json, mesurée chargée : 1594 s).
   build: (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
   # Étape spec d'un lot à écran (screen:) : fiche + maquette sous docs/specs/<écran>/, revue de maquette,
   # puis tests d'acceptation rouges lancés par la commande dédiée ci-dessous (lanceur dans frontend/).

@@ -35,3 +35,42 @@ export function cinzelChargee(page: Page): Promise<boolean> {
     return [...document.fonts].some((f) => f.family.replace(/['"]/g, '') === 'Cinzel' && f.status === 'loaded');
   });
 }
+
+/**
+ * L281 — police de secours LARGE : polices web coupées, et la police de secours de `--serif` (Georgia) remplacée par
+ * Inter du dépôt agrandie de 25 % (`size-adjust`), servie sous une adresse que `bloquerPolicesWeb` ne coupe pas. Le
+ * logo « WARHAMMER 40,000 » y fait ~11 % de plus qu'en DejaVu Serif Bold (police de secours relevée dans Firefox par
+ * la relecture de L219, la plus large des polices du poste) : un cas plus dur que les postes connus, identique en CI
+ * comme en local (aucune police du système). Vérifier `policeDeSecoursChargee(page)` avant de mesurer.
+ */
+export const POLICE_SECOURS_LARGE = { famille: 'Georgia', fichier: 'inter-latin.woff2', agrandissement: 125 } as const;
+
+export async function policeDeSecoursLarge(page: Page): Promise<void> {
+  const { readFile } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { DIST } = await import('./dist-server');
+  const body = await readFile(join(DIST, 'polices', POLICE_SECOURS_LARGE.fichier));
+  await bloquerPolicesWeb(page);
+  await page.route('**/l281-secours-large.woff2', (r) => r.fulfill({ body, contentType: 'font/woff2' }));
+  const css = `@font-face { font-family: ${POLICE_SECOURS_LARGE.famille}; src: url(/l281-secours-large.woff2) format('woff2');`
+    + ` font-weight: 100 900; size-adjust: ${POLICE_SECOURS_LARGE.agrandissement}%; }`;
+  await page.addInitScript((regle) => {
+    const poser = () => {
+      const s = document.createElement('style');
+      s.id = 'l281-secours-large';
+      s.textContent = regle;
+      document.head.append(s);
+    };
+    if (document.head) poser();
+    else document.addEventListener('DOMContentLoaded', poser);
+  }, css);
+}
+
+/** La police de secours large est réellement chargée (sinon le test mesurerait la police du système). */
+export function policeDeSecoursChargee(page: Page): Promise<boolean> {
+  return page.evaluate(async (famille) => {
+    await document.fonts.load(`700 1em ${famille}`);
+    await document.fonts.ready;
+    return [...document.fonts].some((f) => f.family.replace(/['"]/g, '') === famille && f.status === 'loaded');
+  }, POLICE_SECOURS_LARGE.famille);
+}
