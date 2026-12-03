@@ -82,7 +82,11 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
       <div class="topbar-actions">
         <!-- L33 : raccourci de la plateforme (« Ctrl K » / « ⌘K »), repris dans le nom accessible. -->
         <button class="nav-search-btn" type="button" [attr.inert]="pageInert()" (click)="palette.open()" [attr.title]="shortcut.label" [attr.aria-label]="shortcut.label">
-          <span class="nav-ico" aria-hidden="true">⌕</span>
+          <!-- L219 : loupe dessinée (1,25rem) ; le glyphe ⌕ ne traçait qu'un dessin de 7 × 7 px dans le bouton. -->
+          <svg class="nav-ico loupe" aria-hidden="true" focusable="false" viewBox="0 0 20 20">
+            <circle cx="8.25" cy="8.25" r="5.75" />
+            <path d="M12.5 12.5 18 18" />
+          </svg>
           <span class="nav-search-kbd" aria-hidden="true">{{ shortcut.hint }}</span>
         </button>
         <!-- L23 : sous 84em (1344 px), la navigation passe dans un tiroir (inerte quand il est fermé). -->
@@ -266,6 +270,11 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     }
 
     .nav-ico { font-size: 1rem; line-height: 1; }
+    /* L219 : la loupe suit le texte (1,25rem = 20 px à 16 px, 25 px en police 20). */
+    .loupe {
+      width: 1.25rem; height: 1.25rem; flex-shrink: 0;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+    }
     .nav-ico[data-ico]::before { content: attr(data-ico); }
 
     .quota-banner {
@@ -449,7 +458,9 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     @media (width < 31em) {
       .topbar { padding: 0 12px; gap: 8px; }
       .topbar-actions { gap: 6px; }
-      .nav-search-btn { padding: 0 12px; }
+      /* L219 : marges de 8 px (12 avant) — la loupe dessinée (1,25rem) élargit le bouton ; à 328 px (16 px),
+         quand le mot « Menu » revient, 44 px de large faisaient défiler la page de 3 px. */
+      .nav-search-btn { padding: 0 8px; }
       .brand { gap: 8px; }
       .brand strong { font-size: 1.05rem; }
       .nav-search-kbd { display: none; }
@@ -494,7 +505,7 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
     :host(.barre-tiroir) .drawer-backdrop { display: block; }
     :host(.barre-etroite) .topbar { padding: 0 12px; gap: 8px; }
     :host(.barre-etroite) .topbar-actions { gap: 6px; }
-    :host(.barre-etroite) .nav-search-btn { padding: 0 12px; }
+    :host(.barre-etroite) .nav-search-btn { padding: 0 8px; }
     :host(.barre-etroite) .brand { gap: 8px; }
     :host(.barre-etroite) .brand strong { font-size: 1.05rem; }
     :host(.barre-etroite) .nav-search-kbd { display: none; }
@@ -510,6 +521,10 @@ import { suivreTitres } from '../../core/utils/suivi-titres';
        texte-agrandi est relatif à elle et n'est pas posé. */
     /* Le tiroir suit le texte (20rem = 320 px à 100 %) : « PLAN DE TRAVAIL » tient sur sa ligne. */
     :host(.texte-agrandi) .drawer, :host(.texte-plus-grand) .drawer { width: min(20rem, 86vw); }
+    /* L219 : police par défaut de 20 px, de 620 à ~655 px (au-dessus de la bascule étroite de 31em), le logo passe
+       sur deux lignes de 37 px : 74 px, il dépassait la barre de 70 px. Interligne resserré (deux lignes de 29 px) ;
+       sur une ligne, le texte reste centré au même endroit. */
+    :host(.texte-agrandi) .brand strong, :host(.texte-plus-grand) .brand strong { line-height: 1.05; }
     /* Au téléphone, « NOUVEAUTÉS » et sa pastille ne tiennent plus sur une ligne : la pastille passe dessous. */
     :host(.texte-agrandi) .drawer a, :host(.texte-plus-grand) .drawer a { flex-wrap: wrap; row-gap: 4px; padding-block: 6px; }
     /* 320 px à 200 %, polices web bloquées : « NOUVEAUTÉS » (≈ 240 px) dépassait les 224 px du lien. */

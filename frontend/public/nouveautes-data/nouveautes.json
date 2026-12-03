@@ -1,7 +1,24 @@
 {
   "project": "warhammer40k",
-  "generated": "2026-12-02 09:08",
+  "generated": "2026-12-03 12:39",
   "entries": [
+    {
+      "slug": "2026-12-03-barre-du-haut-loupe-plus-visible-logo-dans-la-barre-en-grande-police",
+      "title": "Barre du haut : loupe plus visible, logo dans la barre en grande police",
+      "date": "2026-12-03",
+      "lots": [
+        "L219"
+      ],
+      "captures": [
+        "captures/l219-barre-390.png",
+        "captures/l219-barre-620-police-20px.png"
+      ],
+      "alts": [
+        "Barre du haut à 390 px : le logo, le bouton de recherche avec sa loupe nettement dessinée, puis le bouton ☰ Menu",
+        "Barre du haut à 620 px avec une police de 20 px : le logo « WARHAMMER 40,000 » sur deux lignes, entièrement dans la barre, à côté de la loupe, de « Ctrl K » et du bouton Menu"
+      ],
+      "html": "<p>La loupe du bouton de recherche, en haut de chaque page, est plus grande et se repère d'un coup d'œil : elle suit la taille du texte, au téléphone comme sur ordinateur. Si votre navigateur affiche le texte en grand (police par défaut de 20 px), le logo « WARHAMMER 40,000 » ne déborde plus de la barre du haut sur les écrans d'environ 620 px de large : quand il passe sur deux lignes, elles sont resserrées et restent dans la barre.</p>"
+    },
     {
       "slug": "2026-12-02-galerie-chaque-oeuvre-montre-son-image-verifiee-et-son-auteur",
       "title": "Galerie : chaque œuvre montre son image vérifiée et son auteur",
@@ -565,7 +582,7 @@
       "alts": [
         "Barre du haut à 320 px avec une police de 20 px : le logo, la loupe et le bouton ☰ tiennent dans la largeur de l'écran"
       ],
-      "html": "<p>Si votre navigateur affiche le texte en grand (police par défaut de 18 ou 20 px), la barre du haut ne dépasse plus de l'écran sur un petit téléphone : plus de défilement horizontal, le logo, la loupe et le bouton de menu tiennent tous. Pour y arriver, le mot « Menu » s'efface de ce bouton (il reste « ☰ », annoncé « Menu » par les lecteurs d'écran), et sur les écrans les plus étroits l'aigle ⚜ du logo disparaît. Avec la taille de texte habituelle, rien ne change, sauf entre 480 et 495 px de large où l'indication « Ctrl K » est masquée un peu plus longtemps.</p>"
+      "html": "<p>Si votre navigateur affiche le texte en grand (police par défaut de 18 ou 20 px), la barre du haut ne dépasse plus de l'écran sur un petit téléphone : plus de défilement horizontal, le logo, la loupe et le bouton de menu tiennent tous. Pour y arriver, le mot « Menu » s'efface de ce bouton (il reste « ☰ », annoncé « Menu » par les lecteurs d'écran), et sur les écrans les plus étroits l'aigle ⚜ du logo disparaît. Avec la taille de texte habituelle, rien ne change, sauf sur les écrans les plus étroits, de 320 à 327 px de large, où le mot « Menu » s'efface aussi (il reste « ☰ »), et entre 480 et 495 px, où l'indication « Ctrl K » est masquée un peu plus longtemps.</p>"
     },
     {
       "slug": "2026-10-30-videos-la-barre-laterale-reste-dans-la-page",

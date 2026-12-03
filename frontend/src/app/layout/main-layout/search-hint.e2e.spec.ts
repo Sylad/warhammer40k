@@ -77,6 +77,33 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
+  // L219 : la loupe était le glyphe ⌕, un dessin de 7 × 7 px dans un bouton de 36 × 44 ; elle est dessinée en
+  // 1,25rem (20 px à 16 px, 25 px en police 20), au téléphone comme au bureau.
+  for (const fontSize of [16, 20]) {
+    for (const width of [320, 390, 620, 1280]) {
+      it(`police ${fontSize} px, ${width} px : loupe de 1,25rem dans un bouton de 44 px de haut`, async () => {
+        const context = await browser.newContext({ viewport: { width, height: 400 } });
+        const page = await context.newPage();
+        if (fontSize !== 16) {
+          const cdp = await context.newCDPSession(page);
+          await cdp.send('Page.setFontSizes', { fontSizes: { standard: fontSize } });
+        }
+        await page.goto(`${base}/about`);
+        await page.waitForSelector('.nav-search-btn .loupe');
+        const m = await page.evaluate(() => {
+          const btn = document.querySelector('.nav-search-btn')!.getBoundingClientRect();
+          const l = document.querySelector('.nav-search-btn .loupe')!.getBoundingClientRect();
+          return { w: l.width, h: l.height, btnH: btn.height, dedans: l.left >= btn.left && l.right <= btn.right };
+        });
+        await context.close();
+        expect(m.w).toBeCloseTo(1.25 * fontSize, 0);
+        expect(m.h).toBeCloseTo(1.25 * fontSize, 0);
+        expect(m.btnH).toBeGreaterThanOrEqual(44);
+        expect(m.dedans).toBe(true);
+      });
+    }
+  }
+
   // Relecture : « Ctrl K » (plus large que « ⌘K ») faisait défiler la page de 421 à 435 px (barre
   // à 437 px de contenu pour 421 px de large) : l'indication ne se masquait qu'à 26,25em (420 px).
   // Avec la pastille (« ☰ Menu 9+ » au-delà de 26,25em), le défilement allait jusqu'à 465 px, et
@@ -117,9 +144,16 @@ describe.skipIf(!built || !chromium)('bouton de recherche : raccourci de la plat
           await page.setViewportSize({ width, height: 600 });
           const m = await page.evaluate(() => {
             const s = document.querySelector('.nav-search-btn')!.getBoundingClientRect();
-            return { scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, on: s.left >= 0 && s.right <= innerWidth };
+            // L219 : le logo reste dans la hauteur de la barre (police 20 px à 620 px : deux lignes de 74 px pour 70).
+            const barre = document.querySelector('.topbar')!.getBoundingClientRect();
+            const logo = document.querySelector('.brand strong')!.getBoundingClientRect();
+            return {
+              scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              on: s.left >= 0 && s.right <= innerWidth,
+              logo: logo.top >= barre.top - 0.5 && logo.bottom <= barre.bottom + 0.5,
+            };
           });
-          if (m.scroll > 0 || !m.on) bad.push(width);
+          if (m.scroll > 0 || !m.on || !m.logo) bad.push(width);
         }
         await context.close();
         // Plages (« 320–324 px »), pas une liste de 50 largeurs : lisible quand elle échoue.
