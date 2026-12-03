@@ -3163,6 +3163,7 @@ lots:
     status: done
     estimate: 0.25
     visible: true
+    delivered: { date: 2026-12-03, sha: acbecf299bad5f27bd037d499326856473425bc3 }
     created: 2026-12-03
     started: 2026-12-03
     ux: { date: 2026-12-03, verdict: "conforme (lead) — capture 1024 px, texte 200 %, 9+, police de secours : logo sur une ligne dans la barre ; Codex : 12 largeurs 992-1120 vertes en Firefox, R4 rouge sans la correction ; cas min-font 40 px reporté" }
