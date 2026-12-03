@@ -17,7 +17,7 @@ import { CreditsPageComponent } from '../credits-page/credits-page.component';
 import { searchShortcut, type PlatformHints } from './search-shortcut';
 import { classesBarre, classesContenu, type ClasseBarre, type ClasseContenu } from './seuils-barre';
 import { suivreTitres } from '../../core/utils/suivi-titres';
-import { ajusterLogo } from './logo-une-ligne';
+import { suivreLogo } from './logo-une-ligne';
 
 @Component({
   selector: 'app-main-layout',
@@ -53,7 +53,7 @@ import { ajusterLogo } from './logo-une-ligne';
     <header class="topbar">
       <a class="brand" routerLink="/" [attr.inert]="pageInert()">
         <span class="aigle" aria-hidden="true">⚜</span>
-        <strong #logo>Warhammer 40,000</strong>
+        <strong>Warhammer<span class="logo-nombre"> 40,000</span></strong>
         <span class="brand-sub">Codex numérique</span>
       </a>
       <nav class="nav" aria-label="Menu principal" [attr.inert]="pageInert()">
@@ -214,8 +214,7 @@ import { ajusterLogo } from './logo-une-ligne';
     .brand strong {
       color: var(--gold);
       font-family: var(--serif);
-      /* L281 : --logo-echelle posée par logo-une-ligne.ts (logo sur une ligne quelle que soit la police de secours). */
-      font-size: calc(1.4rem * var(--logo-echelle, 1));
+      font-size: calc(1.4rem * var(--logo-echelle, 1)); /* L281 : --logo-echelle posée par logo-une-ligne.ts */
       font-weight: 700;
       text-shadow: 0 0 18px rgba(201, 162, 74, 0.25);
       letter-spacing: 0.1em;
@@ -260,9 +259,7 @@ import { ajusterLogo } from './logo-une-ligne';
       background: transparent; border: 1px solid var(--border);
       color: var(--gold); padding: 6px 10px; cursor: pointer;
       font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.1em;
-      /* L281 : couleurs du survol seulement. « all » animait aussi les marges et la taille du texte à chaque seuil de la
-         barre : les boutons de droite s'élargissaient 0,18 s APRÈS l'ajustement du logo (logo-une-ligne.ts), qui
-         repassait sur deux lignes à 1088 px sous charge (R4 de texte-200-l250, police de secours large). */
+      /* L281 : couleurs seules — « all » animait les marges APRÈS l'ajustement du logo (1088 px, R4 de texte-200-l250). */
       transition: border-color 0.18s, color 0.18s, background-color 0.18s; margin-left: 8px;
     }
     .nav-search-btn:hover {
@@ -382,8 +379,8 @@ import { ajusterLogo } from './logo-une-ligne';
     }
     .skip-link:focus { transform: none; }
 
-    /* L23 : pastille des nouveautés non vues, menu du téléphone (tiroir). */
-    .sr-only {
+    /* L23 : pastille des nouveautés non vues, menu du téléphone (tiroir). L282 : « 40,000 » du logo replié (logo-une-ligne.ts). */
+    .sr-only, .brand strong[data-court] .logo-nombre {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
     }
@@ -528,16 +525,14 @@ import { ajusterLogo } from './logo-une-ligne';
     :host(.barre-etroite) .menu-toggle.has-badge { padding: 0 6px; gap: 4px; }
     :host(.barre-sans-mot) .menu-toggle .menu-word { display: none; }
     :host(.barre-sans-aigle) .brand .aigle { display: none; }
-    /* Texte agrandi au téléphone : « WARHAMMER » seul ne tenait pas à côté de la loupe et du menu
-       (320 px à 200 % : 74 px de trop). Le logo passe sur deux lignes resserrées, borné par la largeur
-       de la fenêtre, et tient dans les 70 px de la barre (les rubans collants s'alignent dessous). */
+    /* Texte agrandi au téléphone : « WARHAMMER » seul ne tenait pas à côté de la loupe et du menu (320 px à 200 % : 74 px
+       de trop). Logo sur deux lignes resserrées, borné par la fenêtre, dans les 70 px de la barre (rubans collants dessous). */
     /* L253 : mêmes règles quand c'est la police par défaut du NAVIGATEUR qui grossit (texte-plus-grand, 1rem > 16 px) ;
        texte-agrandi est relatif à elle et n'est pas posé. */
     /* Le tiroir suit le texte (20rem = 320 px à 100 %) : « PLAN DE TRAVAIL » tient sur sa ligne. */
     :host(.texte-agrandi) .drawer, :host(.texte-plus-grand) .drawer { width: min(20rem, 86vw); }
-    /* L219 : police par défaut de 20 px, de 620 à ~655 px (au-dessus de la bascule étroite de 31em), le logo passe
-       sur deux lignes de 37 px : 74 px, il dépassait la barre de 70 px. Interligne resserré (deux lignes de 29 px) ;
-       sur une ligne, le texte reste centré au même endroit. */
+    /* L219 : police par défaut de 20 px, de 620 à ~655 px (hors barre étroite), deux lignes de 37 px dépassaient la barre de
+       70 px. Interligne resserré (deux lignes de 29 px) ; sur une ligne, le texte reste centré au même endroit. */
     :host(.texte-agrandi) .brand strong, :host(.texte-plus-grand) .brand strong { line-height: 1.05; }
     /* L219 r2 : 200 % et « 9+ », logo sur deux lignes (94 px) de 992 à 1037 px. Barre serrée + interlettrage 0,06em : une
        ligne dès 992 px ; la règle étroite (0,04em, après) l'emporte sous 31em. Garde : texte-200-l250 R4. */
@@ -586,7 +581,6 @@ export class MainLayoutComponent implements OnInit {
   readonly barre = signal<Record<ClasseBarre | ClasseContenu, boolean>>(this.classesInitiales());
   @ViewChild('sondeRem', { static: true }) private sondeRem?: ElementRef<HTMLElement>;
   @ViewChild('sondeDefaut', { static: true }) private sondeDefaut?: ElementRef<HTMLElement>;
-  @ViewChild('logo', { static: true }) private logo?: ElementRef<HTMLElement>;
   /** Tiroir ouvert : le reste de la page (hors bouton Menu et tiroir) est inerte. */
   readonly pageInert = computed(() => (this.menuOpen() ? '' : null));
   /**
@@ -692,44 +686,8 @@ export class MainLayoutComponent implements OnInit {
       if (this.sondeDefaut) observer.observe(this.sondeDefaut.nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
     }
-    this.suivreLogo();
-  }
-
-  /**
-   * L281 : logo sur une ligne quelle que soit la police de secours (logo-une-ligne.ts). Réajusté quand la barre change
-   * de largeur ou de police (barre observée, sonde de 1rem), quand les boutons de droite changent (pastille « 9+ »),
-   * quand une police arrive, et à chaque changement des classes de l'hôte (MutationObserver). La barre, ses boutons et
-   * les classes ne dépendent pas de la taille du logo : pas de boucle d'observation.
-   */
-  private suivreLogo(): void {
-    const host = this.host.nativeElement;
-    const ajuster = () => {
-      const logo = this.logo?.nativeElement;
-      if (!logo) return;
-      const tiroir = host.classList.contains('barre-tiroir') || !!window.matchMedia?.('(width < 84em)')?.matches;
-      const etroite = host.classList.contains('barre-etroite') || !!window.matchMedia?.('(width < 31em)')?.matches;
-      ajusterLogo(logo, tiroir && !etroite);
-    };
-    ajuster();
-    if (typeof ResizeObserver === 'function') {
-      const observer = new ResizeObserver(ajuster);
-      for (const el of [host.querySelector('.topbar'), host.querySelector('.topbar-actions'), this.sondeRem?.nativeElement]) {
-        if (el) observer.observe(el);
-      }
-      this.destroyRef.onDestroy(() => observer.disconnect());
-    }
-    // Classes de la barre posées ou retirées (rendu qui suit majBarre, quel qu'en soit le moment) : sans cela, sous
-    // charge, 1088 px (sortie de barre-serree) restait mesuré avec les marges serrées et le logo sur deux lignes.
-    if (typeof MutationObserver === 'function') {
-      const classes = new MutationObserver(ajuster);
-      classes.observe(host, { attributes: true, attributeFilter: ['class'] });
-      this.destroyRef.onDestroy(() => classes.disconnect());
-    }
-    const fonts = document.fonts;
-    if (fonts?.addEventListener) {
-      fonts.addEventListener('loadingdone', ajuster);
-      this.destroyRef.onDestroy(() => fonts.removeEventListener('loadingdone', ajuster));
-    }
+    // L281 / L282 : logo sur une ligne, ou repli dans la barre (logo-une-ligne.ts).
+    this.destroyRef.onDestroy(suivreLogo(this.host.nativeElement, this.sondeRem?.nativeElement));
   }
 
   private classesInitiales(): Record<ClasseBarre | ClasseContenu, boolean> {

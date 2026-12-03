@@ -10,6 +10,9 @@
 //        chacun entier dans la fenêtre et sans texte coupé, Échap rend le focus à « Menu » ;
 //   R3 — à 100 %, les classes de seuil en rem ne changent rien : chaque boîte de la barre est la même
 //        avec et sans elles (320 à 1800 px, police par défaut 16 et 20 px).
+//   R4 — à 200 % avec « 9+ », logo sur une ligne dès 992 px et dans la barre (L219 r2, L281) ;
+//   R5 — L282 : le logo n'est jamais réduit sans tenir sur une ligne, et ne sort jamais de la barre, même avec
+//        une taille minimale de police (simulée) qui rend la réduction impuissante.
 // Chromium via playwright-core (sauté s'il manque).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
@@ -59,6 +62,80 @@ async function ouvrir(browser: Browser, route: string, width: number, fontSize =
 /** Texte de la page à `taille` (comme la QA de L248 : après chargement), puis deux images pour la mise à jour. */
 async function texte(page: Page, taille: string): Promise<void> {
   await page.evaluate((t) => { document.documentElement.style.fontSize = t; }, taille);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+/** Mesure du logo dans la barre (R4, R5). */
+async function mesurerLogo(page: Page) {
+  return page.evaluate(() => {
+    const barre = document.querySelector<HTMLElement>('.topbar')!;
+    const b = barre.getBoundingClientRect();
+    const strong = document.querySelector<HTMLElement>('.brand strong')!;
+    const l = strong.getBoundingClientRect();
+    const cs = getComputedStyle(barre);
+    const actions = document.querySelector('.topbar-actions')!.getBoundingClientRect();
+    const d = document.documentElement;
+    // Lignes du texte VISIBLE (sommets distincts des rectangles de ligne ; interligne « normal » à 100 %) : « 40,000 »
+    // masqué par le repli de L282 n'est pas compté.
+    const sommets = new Set<number>();
+    const parcours = document.createTreeWalker(strong, NodeFilter.SHOW_TEXT);
+    for (let n = parcours.nextNode(); n; n = parcours.nextNode()) {
+      if (strong.hasAttribute('data-court') && n.parentElement?.closest('.logo-nombre')) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      for (const q of r.getClientRects()) if (q.width > 0 && q.height > 0) sommets.add(Math.round(q.top));
+    }
+    const echelle = strong.style.getPropertyValue('--logo-echelle') || '1';
+    // L282 : une réduction qui ne met pas le logo entier sur une ligne doit être NÉCESSAIRE — l'échelle juste au-dessus
+    // (5 % de plus) sortirait de la barre ou pousserait les boutons hors des marges. Essayée ici, puis remise.
+    let reductionInutile = false;
+    if (echelle !== '1' && (sommets.size > 1 || strong.hasAttribute('data-court'))) {
+      const dessus = Math.round((parseFloat(echelle) + 0.05) * 100) / 100;
+      strong.style.setProperty('--logo-echelle', String(dessus));
+      const l2 = strong.getBoundingClientRect();
+      const a2 = document.querySelector('.topbar-actions')!.getBoundingClientRect();
+      reductionInutile = l2.top >= b.top - 0.5 && l2.bottom <= b.bottom + 0.5 && a2.right <= b.right - parseFloat(cs.paddingRight) + 0.5;
+      strong.style.setProperty('--logo-echelle', echelle);
+    }
+    return {
+      lignes: sommets.size,
+      reductionInutile,
+      dansLaBarre: l.top >= b.top - 0.5 && l.bottom <= b.bottom + 0.5,
+      marges: actions.right <= b.right - parseFloat(cs.paddingRight) + 0.5,
+      defile: d.scrollWidth - d.clientWidth,
+      // Diagnostic (L281) : échelle posée sur le logo et classes de seuil de l'hôte au moment de la mesure.
+      echelle,
+      // L282 : repli (« 40,000 » masqué à l'écran) et taille rendue.
+      court: strong.hasAttribute('data-court'),
+      taille: getComputedStyle(strong).fontSize,
+      classes: [...document.querySelector('app-main-layout')!.classList].filter((c) => c.startsWith('barre-')).join(' '),
+    };
+  });
+}
+
+/** Une largeur de fenêtre, puis deux images pour la mise à jour. */
+async function largeur(page: Page, width: number): Promise<void> {
+  await page.setViewportSize({ width, height: 800 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+/**
+ * L282 — taille minimale de police du navigateur, SIMULÉE (Chromium n'a pas l'équivalent de `font.minimum-size` de
+ * Firefox : son réglage `minimumFontSize` agrandit aussi le rem, donc les seuils de la barre, et le cas ne se produit
+ * plus). Comme Firefox : la taille RENDUE ne descend pas sous `min` px, le rem et les seuils ne changent pas. Boutons
+ * de droite figés à max(min, leur taille) ; le logo garde ses règles (échelle de L281, barre étroite) bornées à `min`.
+ */
+async function tailleMinimaleSimulee(page: Page, min: number): Promise<void> {
+  await page.evaluate((m) => {
+    for (const el of document.querySelectorAll<HTMLElement>('.topbar-actions, .topbar-actions *')) {
+      el.style.setProperty('font-size', `max(${m}px, ${getComputedStyle(el).fontSize})`, 'important');
+    }
+    const s = document.createElement('style');
+    s.id = 'l282-taille-minimale';
+    s.textContent = `app-main-layout:not(.barre-etroite) .brand strong { font-size: max(${m}px, calc(1.4rem * var(--logo-echelle, 1))) !important; }`
+      + ` app-main-layout.barre-etroite .brand strong { font-size: max(${m}px, min(1.05rem, 7.5vw)) !important; }`;
+    document.head.append(s);
+  }, min);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
@@ -229,30 +306,52 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
       expect(await page.locator('.menu-toggle .news-badge').textContent()).toBe('9+');
       const bad: string[] = [];
       for (let width = 960; width <= 1120; width++) {
-        await page.setViewportSize({ width, height: 800 });
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-        const m = await page.evaluate(() => {
-          const barre = document.querySelector<HTMLElement>('.topbar')!;
-          const b = barre.getBoundingClientRect();
-          const strong = document.querySelector<HTMLElement>('.brand strong')!;
-          const l = strong.getBoundingClientRect();
-          const cs = getComputedStyle(barre);
-          const actions = document.querySelector('.topbar-actions')!.getBoundingClientRect();
-          const d = document.documentElement;
-          return {
-            lignes: Math.round(l.height / parseFloat(getComputedStyle(strong).lineHeight)),
-            dansLaBarre: l.top >= b.top - 0.5 && l.bottom <= b.bottom + 0.5,
-            marges: actions.right <= b.right - parseFloat(cs.paddingRight) + 0.5,
-            defile: d.scrollWidth - d.clientWidth,
-            // Diagnostic (L281) : échelle posée sur le logo et classes de seuil de l'hôte au moment de la mesure.
-            echelle: strong.style.getPropertyValue('--logo-echelle') || '1',
-            classes: [...document.querySelector('app-main-layout')!.classList].filter((c) => c.startsWith('barre-')).join(' '),
-          };
-        });
+        await largeur(page, width);
+        const m = await mesurerLogo(page);
         // Sous 31rem (992 px), barre étroite : le logo resserré peut passer sur deux lignes, pourvu qu'il tienne.
         const uneLigne = width >= 992 ? m.lignes === 1 : true;
-        if (!uneLigne || !m.dansLaBarre || !m.marges || m.defile > 0) bad.push(`${width} px ${JSON.stringify(m)}`);
+        if (!uneLigne || m.court || !m.dansLaBarre || !m.marges || m.defile > 0) bad.push(`${width} px ${JSON.stringify(m)}`);
       }
+      await context.close();
+      expect(bad).toEqual([]);
+    }, 180_000);
+  }
+  // L282 (revues de L281, Codex, Firefox) :
+  //  (a) 560 px, texte à 100 %, « 9+ », police de secours large : le logo passait de 22,4 à 16,8 px (échelle 0,75) et
+  //      restait sur deux lignes (de 496 à 580 px ici, rouge avant L282). Taille entière sur deux lignes dès qu'elle
+  //      tient dans la barre (dès 504 px) ; en dessous, « WARHAMMER » entier pousserait les boutons hors des marges :
+  //      la réduction y est nécessaire.
+  //  (b) taille minimale de police de 40 px, 200 %, « 9+ », police de secours large : la réduction ne descend plus
+  //      sous 40 px, deux lignes de 42 px = 84 px dans une barre de 70 de 992 à 1120 px (rouge avant L282 à chaque
+  //      largeur). Repli : « 40,000 » masqué à l'écran, « WARHAMMER » dans la barre.
+  // Dans les deux : une réduction sans une ligne entière au bout n'est gardée que si l'échelle au-dessus déborde ; logo
+  // dans la barre ; barre dans ses marges ; page sans défilement horizontal.
+  const R5 = [
+    { nom: '100 %, police de secours large, 480 à 760 px', taille: '100%', min: 0, de: 480, a: 760, pas: 2 },
+    { nom: '200 %, police de secours large, taille minimale 40 px simulée, 960 à 1120 px', taille: '200%', min: 40, de: 960, a: 1120, pas: 2 },
+  ];
+  for (const cas of R5) {
+    it(`R5 — « 9+ », ${cas.nom} : jamais réduit pour rien, jamais hors de la barre`, async () => {
+      const { context, page } = await ouvrir(browser, '/about', cas.de, 16, 'secours-large');
+      expect(await policeDeSecoursChargee(page)).toBe(true);
+      await page.evaluate(() => document.fonts.ready);
+      await texte(page, cas.taille);
+      if (cas.min) await tailleMinimaleSimulee(page, cas.min);
+      expect(await page.locator('.menu-toggle .news-badge').textContent()).toBe('9+');
+      const bad: string[] = [];
+      let replis = 0;
+      for (let width = cas.de; width <= cas.a; width += cas.pas) {
+        await largeur(page, width);
+        const m = await mesurerLogo(page);
+        if (m.court) replis++;
+        if (width === 560 && m.echelle !== '1') bad.push(`560 px (cas Codex) : réduit ${JSON.stringify(m)}`);
+        if (m.reductionInutile || !m.dansLaBarre || !m.marges || m.defile > 0) bad.push(`${width} px ${JSON.stringify(m)}`);
+      }
+      // Témoins : (a) à 100 %, deux lignes entières suffisent, aucun repli ; (b) le repli est bien ce qui joue.
+      if (cas.min) expect(replis).toBeGreaterThan(0);
+      else expect(replis).toBe(0);
+      // Nom du lien inchangé par le repli (« 40,000 » masqué à l'écran seulement).
+      expect(await page.locator('.brand strong').textContent()).toBe('Warhammer 40,000');
       await context.close();
       expect(bad).toEqual([]);
     }, 180_000);

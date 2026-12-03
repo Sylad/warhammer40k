@@ -9,9 +9,36 @@
  * (variable `--logo-echelle`, lue par `.brand strong`), au plus jusqu'à 75 % (1,4rem → 1,05rem, la taille du logo de
  * la barre étroite). Hors zone (bureau, ou barre étroite sous 31em/31rem, où deux lignes resserrées sont prévues),
  * la variable est retirée : le rendu normal ne change pas, et quand le logo tient, rien n'est posé.
+ *
+ * L282 (revues de L281, Codex) — on ne réduit que si la réduction sert :
+ *  1. la plus grande échelle (1 → 0,75) où le logo tient sur UNE ligne et dans la barre ;
+ *  2. sinon, deux lignes : la plus grande échelle où le logo tient dans la barre — en hauteur et en largeur (son mot
+ *     le plus long ne pousse pas les boutons hors des marges). Taille entière quand elle tient : à 560 px (Firefox,
+ *     « 9+ ») L281 passait de 22,4 à 16,8 px et restait sur deux lignes, lisibilité perdue pour rien. Plus étroit
+ *     (496–502 px, police de secours large), « WARHAMMER » entier est trop large : la réduction y reste ;
+ *  3. sinon (taille minimale de police du navigateur : la réduction ne descend plus, deux lignes de 42 px = 84 px dans
+ *     une barre de 70 de 992 à 1120 px, 200 %, « 9+ »), repli : « 40,000 » masqué à l'écran (`data-court`, toujours lu
+ *     par les lecteurs d'écran : nom du lien inchangé), plus grande échelle où « WARHAMMER » tient dans la barre ;
+ *  4. rien ne tient : repli à 75 %, le moins débordant.
+ * Barre étroite : pas d'échelle (deux lignes resserrées prévues), seulement le repli 3 si le logo sort de la barre.
  */
 export const LOGO_ECHELLE_MIN = 0.75;
 export const LOGO_PAS = 0.05;
+
+/** Où est la barre : bureau (`hors`, logo sur une ligne par `nowrap`), tiroir, ou barre étroite (deux lignes prévues). */
+export type ZoneLogo = 'hors' | 'tiroir' | 'etroite';
+
+export interface MesuresLogo {
+  lignes: (el: HTMLElement) => number;
+  deborde: (el: HTMLElement) => boolean;
+}
+
+export interface AjustementLogo {
+  /** Échelle posée (1 = aucune). */
+  echelle: number;
+  /** Repli : « 40,000 » masqué à l'écran. */
+  court: boolean;
+}
 
 /** Nombre de lignes du texte de `el` (rectangles de ligne de son contenu, une ligne par sommet distinct). */
 export function lignesDuTexte(el: HTMLElement): number {
@@ -26,17 +53,93 @@ export function lignesDuTexte(el: HTMLElement): number {
 }
 
 /**
- * Ajuste le logo `strong` : `actif` = zone où il peut passer à la ligne sans que ce soit voulu (tiroir, hors barre
- * étroite). Renvoie l'échelle posée (1 = aucune).
+ * Le logo sort-il de la barre (`.topbar`) ? En hauteur, ou en largeur : un enfant de la barre (logo, boutons) hors de
+ * ses marges intérieures — le mot le plus long du logo, trop large, pousse les boutons dehors. ½ px de tolérance,
+ * comme les gardes e2e.
  */
-export function ajusterLogo(strong: HTMLElement, actif: boolean, lignes: (el: HTMLElement) => number = lignesDuTexte): number {
-  strong.style.removeProperty('--logo-echelle');
-  if (!actif || lignes(strong) <= 1) return 1;
-  let echelle = 1;
-  while (echelle - LOGO_PAS >= LOGO_ECHELLE_MIN - 1e-9) {
-    echelle = Math.round((echelle - LOGO_PAS) * 100) / 100;
-    strong.style.setProperty('--logo-echelle', String(echelle));
-    if (lignes(strong) <= 1) break;
+export function debordeDeLaBarre(el: HTMLElement): boolean {
+  const barre = el.closest('.topbar');
+  if (!barre) return false;
+  const l = el.getBoundingClientRect();
+  const b = barre.getBoundingClientRect();
+  // Sans mise en page (jsdom) : boîtes vides, rien ne déborde.
+  if (l.height === 0 || b.height === 0) return false;
+  if (l.top < b.top - 0.5 || l.bottom > b.bottom + 0.5) return true;
+  const cs = getComputedStyle(barre);
+  const gauche = b.left + (parseFloat(cs.paddingLeft) || 0) - 0.5;
+  const droite = b.right - (parseFloat(cs.paddingRight) || 0) + 0.5;
+  for (const enfant of Array.from(barre.children)) {
+    const r = enfant.getBoundingClientRect();
+    if (r.width > 0 && (r.left < gauche || r.right > droite)) return true;
   }
-  return echelle;
+  return false;
+}
+
+const MESURES: MesuresLogo = { lignes: lignesDuTexte, deborde: debordeDeLaBarre };
+
+const ECHELLES: readonly number[] = (() => {
+  const e = [1];
+  while (e[e.length - 1] - LOGO_PAS >= LOGO_ECHELLE_MIN - 1e-9) e.push(Math.round((e[e.length - 1] - LOGO_PAS) * 100) / 100);
+  return e;
+})();
+
+function poser(strong: HTMLElement, echelle: number, court: boolean): void {
+  if (echelle === 1) strong.style.removeProperty('--logo-echelle');
+  else strong.style.setProperty('--logo-echelle', String(echelle));
+  if (court) strong.setAttribute('data-court', '');
+  else strong.removeAttribute('data-court');
+}
+
+/** Ajuste le logo `strong` selon la zone de la barre ; tout est remis à zéro puis remesuré à chaque appel. */
+export function ajusterLogo(strong: HTMLElement, zone: ZoneLogo, mesures: MesuresLogo = MESURES): AjustementLogo {
+  poser(strong, 1, false);
+  if (zone === 'hors') return { echelle: 1, court: false };
+  const echelles = zone === 'tiroir' ? ECHELLES : [1];
+  const essayer = (court: boolean, uneLigne: boolean): AjustementLogo | null => {
+    for (const echelle of echelles) {
+      poser(strong, echelle, court);
+      if ((!uneLigne || mesures.lignes(strong) <= 1) && !mesures.deborde(strong)) return { echelle, court };
+    }
+    return null;
+  };
+  const choix = (zone === 'tiroir' ? essayer(false, true) : null) ?? essayer(false, false) ?? essayer(true, false);
+  if (choix) return choix;
+  // Rien ne tient (4) : le repli à la plus petite échelle, le moins débordant, reste posé.
+  return { echelle: echelles[echelles.length - 1], court: true };
+}
+
+/**
+ * Suit le logo de la barre (`.brand strong` de `host` = `app-main-layout`, qui porte les classes de seuil ; `sondeRem` =
+ * sonde de 1rem).
+ * Réajusté quand la barre change de largeur ou de police (barre observée, sonde de 1rem), quand les boutons de droite
+ * changent (pastille « 9+ »), quand une police arrive, et à chaque changement des classes de l'hôte (MutationObserver :
+ * sans lui, sous charge, 1088 px — sortie de barre-serree — restait mesuré avec les marges serrées). La barre, ses
+ * boutons et les classes ne dépendent pas de la taille du logo : pas de boucle d'observation. Renvoie l'arrêt du suivi.
+ */
+export function suivreLogo(host: HTMLElement, sondeRem?: HTMLElement): () => void {
+  const logo = host.querySelector<HTMLElement>('.brand strong');
+  if (!logo) return () => {};
+  const ajuster = () => {
+    const tiroir = host.classList.contains('barre-tiroir') || !!window.matchMedia?.('(width < 84em)')?.matches;
+    const etroite = host.classList.contains('barre-etroite') || !!window.matchMedia?.('(width < 31em)')?.matches;
+    ajusterLogo(logo, !tiroir ? 'hors' : etroite ? 'etroite' : 'tiroir');
+  };
+  const arrets: (() => void)[] = [];
+  ajuster();
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(ajuster);
+    for (const el of [host.querySelector('.topbar'), host.querySelector('.topbar-actions'), sondeRem]) if (el) observer.observe(el);
+    arrets.push(() => observer.disconnect());
+  }
+  if (typeof MutationObserver === 'function') {
+    const classes = new MutationObserver(ajuster);
+    classes.observe(host, { attributes: true, attributeFilter: ['class'] });
+    arrets.push(() => classes.disconnect());
+  }
+  const fonts = document.fonts;
+  if (fonts?.addEventListener) {
+    fonts.addEventListener('loadingdone', ajuster);
+    arrets.push(() => fonts.removeEventListener('loadingdone', ajuster));
+  }
+  return () => arrets.forEach((arret) => arret());
 }

@@ -48,6 +48,7 @@ porte:
   # porte depuis L94) → 18 fichiers, 300 cas, ~8 min 40 s sur Big-Blue.
   # L219 r2 / L281 (03-12) : + search-hint.e2e.spec.ts (~7 min) et R4 de texte-200-l250 → 37 fichiers, ~12 min sur
   # Big-Blue en un seul passage (la CI les partage en trois jobs ; somme de scripts/e2e-durees.json, mesurée chargée : 1594 s).
+  # L282 (03-12) : + R5 de texte-200-l250 (~152 s dans la table, somme 1659 s) ; porte mesurée 778 s (~13 min).
   build: (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
   # Étape spec d'un lot à écran (screen:) : fiche + maquette sous docs/specs/<écran>/, revue de maquette,
   # puis tests d'acceptation rouges lancés par la commande dédiée ci-dessous (lanceur dans frontend/).
