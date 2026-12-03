@@ -2607,10 +2607,11 @@ lots:
     finished: 2026-10-30
   - id: L219
     title: "Barre du haut, suite de L46 : corriger le texte de la Nouveauté L46 (le mot « Menu » s'efface aussi de 320 à 327 px en police 16, puis npm run news et npm run plan), agrandir la loupe ⌕ (dessin de 7×7 px dans un bouton de 36×44, ~1.25rem), logo « WARHAMMER 40,000 » qui dépasse la barre à 620 px en police 20"
-    status: todo
+    status: doing
     estimate: 0.25
     visible: true
     created: 2026-10-31
+    started: 2026-12-03
   - id: L220
     title: "Galerie : « Réessayer » des images personnelles sans retour visible (ni état de chargement ni nouvelle annonce après un nouvel échec, Nielsen 1) ; deux « Réessayer » de même nom accessible quand catalogue et images perso échouent ensemble (WCAG 2.4.6), encadrés collés et surdimensionnés (suite revue UX de L48)"
     status: done
