@@ -3,12 +3,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ESSAIS_MAX, RESEAU_CHANGE, gotoSansCoupureReseau, type PageNavigable } from './reseau-change';
+import { ESSAIS_MAX, PAGE_ERREUR, RESEAU_CHANGE, gotoSansCoupureReseau, type PageNavigable } from './reseau-change';
 
 type Echec = { url: string; erreur: string };
 
 /** Fausse page : chaque appel de goto émet les échecs prévus pour cet essai, puis répond ou lève. */
-function fausse(essais: { echecs?: Echec[]; leve?: string }[]) {
+function fausse(essais: { echecs?: Echec[]; leve?: string; echecsApres?: Echec[] }[]) {
   const ecouteurs = new Set<(r: { url(): string; failure(): { errorText: string } }) => void>();
   let n = 0;
   const page: PageNavigable & { appels: number } = {
@@ -19,7 +19,12 @@ function fausse(essais: { echecs?: Echec[]; leve?: string }[]) {
   const original = async function (this: PageNavigable, url: string) {
     const essai = essais[Math.min(n++, essais.length - 1)];
     page.appels++;
-    for (const e of essai.echecs ?? []) for (const f of ecouteurs) f({ url: () => e.url, failure: () => ({ errorText: e.erreur }) });
+    const emettre = (echecs: Echec[]) => {
+      for (const e of echecs) for (const f of ecouteurs) f({ url: () => e.url, failure: () => ({ errorText: e.erreur }) });
+    };
+    emettre(essai.echecs ?? []);
+    // Échec du document émis APRÈS le rejet de goto (ordre relevé à la porte de L281).
+    if (essai.echecsApres) setTimeout(() => emettre(essai.echecsApres!), 120);
     if (essai.leve) throw new Error(essai.leve);
     return `réponse ${url}`;
   };
@@ -51,6 +56,35 @@ describe('goto sans coupure réseau — L276', () => {
     const f = fausse([{ leve: `page.goto: ${RESEAU_CHANGE} at /x` }, {}]);
     expect(await f.goto('/x')).toBe('réponse /x');
     expect(f.page.appels).toBe(2);
+  });
+
+  const DETOURNE = `page.goto: Navigation to "http://127.0.0.1:4321/gallery" is interrupted by another navigation to "${PAGE_ERREUR}"`;
+  const DOC = 'http://127.0.0.1:4321/gallery';
+
+  it('1er essai coupé, 2e interrompu par la page d’erreur du 1er (porte de L281) : rechargé encore, puis rendu', async () => {
+    const f = fausse([{ echecs: [{ url: DOC, erreur: RESEAU_CHANGE }] }, { leve: DETOURNE }, {}]);
+    expect(await f.goto('/gallery')).toBe('réponse /gallery');
+    expect(f.page.appels).toBe(3);
+    expect(f.journal[1]).toContain('page d’erreur de l’essai précédent');
+    expect(f.ecouteurs.size).toBe(0);
+  });
+
+  it('détourné vers la page d’erreur, document coupé par ERR_NETWORK_CHANGED APRÈS le rejet de goto : rechargé', async () => {
+    const f = fausse([{ leve: DETOURNE, echecsApres: [{ url: DOC, erreur: RESEAU_CHANGE }] }, {}]);
+    expect(await f.goto('/gallery')).toBe('réponse /gallery');
+    expect(f.page.appels).toBe(2);
+  });
+
+  it('détourné vers la page d’erreur au 1er essai pour une autre cause (serveur arrêté) : rien n’est rejoué', async () => {
+    const f = fausse([{ leve: DETOURNE, echecsApres: [{ url: DOC, erreur: 'net::ERR_CONNECTION_REFUSED' }] }]);
+    await expect(f.goto('/gallery')).rejects.toThrow(PAGE_ERREUR);
+    expect(f.page.appels).toBe(1);
+  });
+
+  it(`détourné à chaque essai : au plus ${ESSAIS_MAX} essais, l'erreur est rendue`, async () => {
+    const f = fausse([{ echecs: [{ url: DOC, erreur: RESEAU_CHANGE }] }, { leve: DETOURNE }]);
+    await expect(f.goto('/gallery')).rejects.toThrow(PAGE_ERREUR);
+    expect(f.page.appels).toBe(ESSAIS_MAX);
   });
 
   it(`au plus ${ESSAIS_MAX} essais : la dernière issue est rendue telle quelle`, async () => {
