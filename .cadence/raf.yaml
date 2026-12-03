@@ -2610,6 +2610,7 @@ lots:
     status: done
     estimate: 0.25
     visible: true
+    delivered: { date: 2026-12-03, sha: 4bf05acfa8b29b7e1779825b0bc9fa3b0c30ef8f }
     created: 2026-10-31
     started: 2026-12-03
     notes:
