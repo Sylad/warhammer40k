@@ -223,9 +223,15 @@ export class CommandPaletteComponent implements OnDestroy {
     return matches;
   });
 
-  private score(r: SearchResult, q: string): number {
-    const label = r.label.toLowerCase();
-    const sub = (r.sublabel ?? '').toLowerCase();
+  /** L234 : accents et casse ignorés — « celestine » trouve « Célestine », et l'inverse. */
+  private static plier(t: string): string {
+    return t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  }
+
+  private score(r: SearchResult, requete: string): number {
+    const q = CommandPaletteComponent.plier(requete);
+    const label = CommandPaletteComponent.plier(r.label);
+    const sub = CommandPaletteComponent.plier(r.sublabel ?? '');
     if (label === q) return 100 + r.weight;
     if (label.startsWith(q)) return 50 + r.weight;
     if (label.includes(q)) return 25 + r.weight;
