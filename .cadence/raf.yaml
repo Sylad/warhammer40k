@@ -3172,15 +3172,22 @@ lots:
     finished: 2026-12-03
   - id: L282
     title: "Suite L281 (revues du 03-12) : l'ajustement du logo ne réduit plus quand la réduction ne suffit pas à tenir sur une ligne (560 px, Firefox, 9+ : 22,4 → 16,8 px pour rien) ; cas extrême taille minimale de police 40 px + polices bloquées + 200 % + 9+ (84 px dans 70 de 992 à 1120 px) : repli sans débordement de la barre ; scripts/e2e-durees.json mis à jour pour le 3e cas R4 après mesure."
-    status: doing
+    status: done
     estimate: 1
     created: 2026-12-03
     started: 2026-12-03
+    review: { date: 2026-12-04, verdict: "conforme — Claude (Opus) et Codex convergent conformes, 0 majeur ; mineurs en lot de suite", commit: 9e5e09f0e100cd085f3b8aafc9d7ce5e698c7225 }
+    finished: 2026-12-04
   - id: L283
     title: "Barre du haut : centrer verticalement le logo (fleur de lys) sur le titre « WARHAMMER 40,000 » et « CODEX NUMÉRIQUE » (D-2) ; mesure : centres verticaux du logo et du titre à ±1 px, à 390 et 1280 px et texte agrandi à 200 %"
     status: todo
     estimate: 30
     created: 2026-12-03
+  - id: L284
+    title: "Suite L282 (revues 04-12, mineurs) : R5 vérifie le nom accessible du lien par getByRole (pas textContent du strong) ; chargement tardif de Cinzel couvert (logo qui revient à 100 % à loadingdone, logo-une-ligne.ts:141) ; test unitaire du contrôle de largeur de debordeDeLaBarre (logo-une-ligne.ts:67-74)"
+    status: todo
+    estimate: 60
+    created: 2026-12-04
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
