@@ -3183,11 +3183,14 @@ lots:
       - { date: 2026-12-04, text: "QA 04-12 09 h 10 (Sonnet) conforme : logo sur une ligne à 390/560/1024/1280/1440, barre 70 px partout, pas de débordement, nom accessible complet, 0 erreur console sur 5 pages. « Codex numérique » masqué sous 1700 px : voulu (L30, barre complète dès 106,25em). Écart logo/titre avant L283 : 4,5 px à 390, 2 à 560, 0,5 de 1024 à 1440." }
   - id: L283
     title: "Barre du haut : centrer verticalement le logo (fleur de lys) sur le titre « WARHAMMER 40,000 » et « CODEX NUMÉRIQUE » (D-2) ; mesure : centres verticaux du logo et du titre à ±1 px, à 390 et 1280 px et texte agrandi à 200 %"
-    status: doing
+    status: done
     estimate: 30
+    delivered: { date: 2026-12-04, sha: 1e05d1ad96e6cccf93e397fa22bd585d12c97bee }
     created: 2026-12-03
     started: 2026-12-04
-    review: { date: 2026-12-04, verdict: "non conforme r2 (04-12) : A2 rouge sur Big-Blue — bouton Menu dépasse de 6 px à 320 px (tolérance 2) ; corrections 1-5 de r1 faites ; mineur Codex (repli 768 px, police minimale 40 px forcée) écarté, cas construit — ../tmp/lead/essai-codex/war-L283/r2/corrections-L283-r2.md", commit: 1cb8a11d916dfd32c4f91e027c3eaf803853d78d }
+    review: { date: 2026-12-04, verdict: "r3 f95afe7 conforme (Claude Opus, 3e passe) : A2 vert sans tolérance, Menu jamais coupé (20 cas), alignement 0 à 0,5 px, L282 intact ; tests rouges sans le code", commit: eaaac77d3997c31159ac8bbc09e54f22826bcb25 }
+    ux: { date: 2026-12-04, verdict: "conforme (lead, d'après la relecture r3 : mesures de 320 à 1440 px, 100 et 200 %, Cinzel tardive)" }
+    finished: 2026-12-04
   - id: L284
     title: "Suite L282 (revues 04-12, mineurs) : R5 vérifie le nom accessible du lien par getByRole (pas textContent du strong) ; chargement tardif de Cinzel couvert (logo qui revient à 100 % à loadingdone, logo-une-ligne.ts:141) ; test unitaire du contrôle de largeur de debordeDeLaBarre (logo-une-ligne.ts:67-74)"
     status: todo
