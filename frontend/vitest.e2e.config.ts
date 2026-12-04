@@ -26,6 +26,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/layout/main-layout/search-hint.e2e.spec.ts'),
   // L250 : texte de la page à 200 % — ni défilement horizontal ni lien de l'en-tête inatteignable (/, /gallery, fiche unité).
   path.resolve(__dirname, 'src/app/layout/main-layout/texte-200-l250.e2e.spec.ts'),
+  // L283 : la fleur de lys de la barre centrée sur les capitales du titre (≤ 1 px), logo réduit et repli compris.
+  path.resolve(__dirname, 'src/app/layout/main-layout/logo-alignement-l283.e2e.spec.ts'),
   // L253 : contenu à 200 % — texte courant, titres et libellés doublent, aucune page ne défile en largeur (320 à 1440 px).
   path.resolve(__dirname, 'src/app/features/texte-200-contenu-l253.e2e.spec.ts'),
   // L253 passe 2 : à 200 %, ni mot coupé sans trait, ni colonne d'une à deux lettres, ni texte rogné (320 à 1440 px).

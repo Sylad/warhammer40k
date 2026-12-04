@@ -1,6 +1,6 @@
 // L281 / L282 — ajustement du logo à une ligne (la mesure réelle est jouée par texte-200-l250 R4 et R5).
 import { describe, expect, it } from 'vitest';
-import { LOGO_ECHELLE_MIN, ajusterLogo, debordeDeLaBarre, lignesDuTexte, suivreLogo, type MesuresLogo } from './logo-une-ligne';
+import { LOGO_ECHELLE_MIN, ajusterLogo, centreDesCapitales, centrerAigle, debordeDeLaBarre, lignesDuTexte, suivreLogo, type MesuresLogo } from './logo-une-ligne';
 
 const echelleDe = (el: HTMLElement) => parseFloat(el.style.getPropertyValue('--logo-echelle') || '1');
 
@@ -154,5 +154,20 @@ describe('suivreLogo (L281 / L282)', () => {
     await new Promise((r) => setTimeout(r));
     expect(logo.style.getPropertyValue('--logo-echelle')).toBe('0.8');
     host.remove();
+  });
+});
+
+describe('centrerAigle (L283)', () => {
+  it('sans mise en page (jsdom) : décalage d’avant retiré, rien de posé', () => {
+    const strong = document.createElement('strong');
+    strong.textContent = 'Warhammer';
+    const aigle = document.createElement('span');
+    aigle.style.setProperty('--aigle-dy', '-3px');
+    document.body.append(strong, aigle);
+    centrerAigle(strong, aigle);
+    expect(aigle.style.getPropertyValue('--aigle-dy')).toBe('');
+    expect(centreDesCapitales(strong)).toBeNull();
+    strong.remove();
+    aigle.remove();
   });
 });

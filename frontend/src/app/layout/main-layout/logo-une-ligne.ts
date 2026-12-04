@@ -109,6 +109,58 @@ export function ajusterLogo(strong: HTMLElement, zone: ZoneLogo, mesures: Mesure
 }
 
 /**
+ * L283 (D-2 de Sylvain : « un alignement vertical de type middle ») — centre OPTIQUE des capitales du titre `strong` :
+ * milieu entre le haut des capitales de sa première ligne et la ligne de base de sa dernière ligne VISIBLE (« 40,000 »
+ * masqué par le repli de L282 exclu). Ligne de base lue dans les rectangles de ligne du texte (ascendante et
+ * descendante de la police rendue, au prorata : les rectangles sont arrondis), hauteur de capitale au canevas
+ * (`H`). `null` sans mise en page (jsdom).
+ */
+export function centreDesCapitales(strong: HTMLElement): number | null {
+  const range = document.createRange();
+  if (typeof range.getClientRects !== 'function') return null;
+  const rects: DOMRect[] = [];
+  const court = strong.hasAttribute('data-court');
+  const parcours = document.createTreeWalker(strong, NodeFilter.SHOW_TEXT);
+  for (let n = parcours.nextNode(); n; n = parcours.nextNode()) {
+    if (court && n.parentElement?.closest('.logo-nombre')) continue;
+    range.selectNodeContents(n);
+    for (const r of Array.from(range.getClientRects())) if (r.width > 0 && r.height > 0) rects.push(r);
+  }
+  range.detach?.();
+  if (!rects.length) return null;
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return null;
+  const cs = getComputedStyle(strong);
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const m = ctx.measureText('H');
+  const asc = m.fontBoundingBoxAscent;
+  const desc = m.fontBoundingBoxDescent;
+  if (!(asc + desc > 0)) return null;
+  const base = (r: DOMRect) => r.top + (r.height * asc) / (asc + desc);
+  const haut = Math.min(...rects.map((r) => r.top));
+  const bas = Math.max(...rects.map((r) => r.top));
+  const premiere = rects.find((r) => Math.abs(r.top - haut) < 1)!;
+  const derniere = rects.find((r) => Math.abs(r.top - bas) < 1)!;
+  return (base(premiere) - m.actualBoundingBoxAscent + base(derniere)) / 2;
+}
+
+/**
+ * L283 — la fleur de lys (`.brand .aigle`) centrée sur les capitales du titre : décalage vertical MESURÉ (variable
+ * `--aigle-dy`, lue par `translate`, sans effet sur la mise en page : pas de boucle d'observation). La boîte de la
+ * ligne ne convient pas : l'interligne et la descendante de Cinzel (ou d'une police de secours) la décentrent — 1,5 px
+ * à 100 %, 10 à 15 px à 200 % avant L283. Icône masquée : rien n'est posé.
+ */
+export function centrerAigle(strong: HTMLElement, aigle: HTMLElement): void {
+  aigle.style.removeProperty('--aigle-dy');
+  const r = aigle.getBoundingClientRect();
+  if (r.height === 0) return;
+  const centre = centreDesCapitales(strong);
+  if (centre === null) return;
+  const dy = Math.round((centre - (r.top + r.bottom) / 2) * 100) / 100;
+  if (dy !== 0) aigle.style.setProperty('--aigle-dy', `${dy}px`);
+}
+
+/**
  * Suit le logo de la barre (`.brand strong` de `host` = `app-main-layout`, qui porte les classes de seuil ; `sondeRem` =
  * sonde de 1rem).
  * Réajusté quand la barre change de largeur ou de police (barre observée, sonde de 1rem), quand les boutons de droite
@@ -119,10 +171,13 @@ export function ajusterLogo(strong: HTMLElement, zone: ZoneLogo, mesures: Mesure
 export function suivreLogo(host: HTMLElement, sondeRem?: HTMLElement): () => void {
   const logo = host.querySelector<HTMLElement>('.brand strong');
   if (!logo) return () => {};
+  const aigle = host.querySelector<HTMLElement>('.brand .aigle');
   const ajuster = () => {
     const tiroir = host.classList.contains('barre-tiroir') || !!window.matchMedia?.('(width < 84em)')?.matches;
     const etroite = host.classList.contains('barre-etroite') || !!window.matchMedia?.('(width < 31em)')?.matches;
     ajusterLogo(logo, !tiroir ? 'hors' : etroite ? 'etroite' : 'tiroir');
+    // L283 : APRÈS l'ajustement (taille, lignes et repli du titre arrêtés).
+    if (aigle) centrerAigle(logo, aigle);
   };
   const arrets: (() => void)[] = [];
   ajuster();

@@ -208,7 +208,7 @@ import { suivreLogo } from './logo-une-ligne';
     .brand .aigle {
       font-size: 1.6rem;
       color: var(--gold);
-      align-self: center;
+      align-self: center; translate: 0 var(--aigle-dy, 0px); /* L283 : centrée sur les capitales du titre (logo-une-ligne.ts) */
       text-shadow: 0 0 18px rgba(201, 162, 74, 0.4);
     }
     .brand strong {
