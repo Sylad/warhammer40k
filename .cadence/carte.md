@@ -190,3 +190,14 @@
   jamais sur les boutons, cibles ≥ 44 px, ellipse seulement avec le repli. À 200 % de texte et police à 200 %, les lignes
   du logo se chevauchent (artefact de `size-adjust`, police qui n'existe sur aucun poste) : non corrigé.
 - À 20 px × 200 %, la BOÎTE du titre dépasse la barre (repli de L282 à toute largeur), pas son encre.
+
+## Piège — Chromium des e2e purgé par un autre projet (04-12)
+
+- Porte de L283 rouge sur 34 fichiers e2e : `browserType.launch: Executable doesn't exist …/chromium_headless_shell-1255`.
+  Sans rapport avec le code : un `playwright install` lancé à 11 h 08 par une autre session de la machine (autre projet,
+  autre version de Playwright) a purgé de `~/.cache/ms-playwright` les navigateurs qu'aucune installation inscrite dans
+  `.links/` ne réclamait — ce dépôt n'y était pas inscrit.
+- Remède : `cd frontend && node node_modules/playwright-core/cli.js install chromium-headless-shell` (retélécharge la
+  révision attendue et inscrit ce `node_modules` dans `.links/`), puis rejouer la porte. L'inscription vaut pour le
+  dossier d'où la commande est lancée : un worktree supprimé ne protège plus le navigateur, le dépôt principal doit
+  être inscrit de la même façon.
