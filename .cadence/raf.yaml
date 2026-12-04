@@ -3187,7 +3187,7 @@ lots:
     estimate: 30
     created: 2026-12-03
     started: 2026-12-04
-    review: { date: 2026-12-04, verdict: "non conforme r1 : Codex — icône tronquée à 200 % sous Firefox (translation non bornée), écart encre non asserté (1,5 px au repli L282) ; Claude conforme avec 2 mineurs convergents ; 2e passe : corrections tmp/lead/essai-codex/war-L283/corrections-L283-r1.md", commit: 98fae014e82b5bd8e6b17c9e39c4d2567ae3ff6b }
+    review: { date: 2026-12-04, verdict: "non conforme r2 (04-12) : A2 rouge sur Big-Blue — bouton Menu dépasse de 6 px à 320 px (tolérance 2) ; corrections 1-5 de r1 faites ; mineur Codex (repli 768 px, police minimale 40 px forcée) écarté, cas construit — ../tmp/lead/essai-codex/war-L283/r2/corrections-L283-r2.md", commit: 1cb8a11d916dfd32c4f91e027c3eaf803853d78d }
   - id: L284
     title: "Suite L282 (revues 04-12, mineurs) : R5 vérifie le nom accessible du lien par getByRole (pas textContent du strong) ; chargement tardif de Cinzel couvert (logo qui revient à 100 % à loadingdone, logo-une-ligne.ts:141) ; test unitaire du contrôle de largeur de debordeDeLaBarre (logo-une-ligne.ts:67-74)"
     status: todo
