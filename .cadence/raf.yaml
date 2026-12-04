@@ -2758,6 +2758,8 @@ lots:
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme (relecture Claude) : score() plie requête, libellé et sous-libellé (NFD, \\p{M} retirées, minuscules) ; seul appelant results() passe q, aucun autre filtre ; test rouge avant, e2e 547 verts", commit: 2144ed914bee7fb7ee517509b3fd9338dbc37113 }
     finished: 2026-12-04
+    notes:
+      - { date: 2026-12-04, text: "04-12 14 h 38 : QA en prod conforme (adb3afd) — celestine/Célestine/CELESTINE → « Sainte Célestine » à 1280 et 390 px, ecclesiarchie et eve idem, recherches sans accent intactes, 24/24 pages sans défaut (tmp/lead/qa-L234/)" }
   - id: L235
     title: "QA attentes : ajouter à docs/qa/expectations.md /lore/emperor, /lore, /nouveautes, /about, les filtres du lore et un id réel pour /lore/timeline/:id (suite QA L68 du 17-11)"
     status: done
@@ -3204,6 +3206,11 @@ lots:
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme : les 3 tests rougissent sous mutation ciblée (getByRole, loadingdone, 9 casses de debordeDeLaBarre) ; mineur : numéros de ligne du titre périmés — tmp/lead/war-L284-claude.md", commit: 683cd22454bcf7b295cc18be89fdb99daec9d5dd }
     finished: 2026-12-04
+  - id: L285
+    title: "docs/qa/expectations.md : ajouter les fiches /subfactions/:id, /lore/primarchs/:id, /lore/timeline/:id et les fiches ships, saints, titans, equipment (absentes, vu à la QA de L234 le 04-12)"
+    status: todo
+    estimate: 1
+    created: 2026-12-04
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
