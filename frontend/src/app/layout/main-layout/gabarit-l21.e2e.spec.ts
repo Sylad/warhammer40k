@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
+import { cheminDeCapture } from '../../../testing/dossier-sortie';
 
 const { built, stale } = distState(['src/app/layout/main-layout/main-layout.component.ts', 'src/app/layout/about-menu/about-menu.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -45,7 +46,7 @@ describe.skipIf(!built || !chromium)('gabarit commun (navigateur, dist) — L21'
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(w);
       expect(box.height).toBeGreaterThanOrEqual(44);
-      await page.screenshot({ path: `${process.env.TMPDIR}/l21-skip-${w}.png` });
+      await page.screenshot({ path: cheminDeCapture(`l21-skip-${w}.png`) });
       await page.keyboard.press('Enter');
       expect(await page.evaluate(() => document.activeElement?.id)).toBe('contenu');
       await page.close();
@@ -110,7 +111,7 @@ describe.skipIf(!built || !chromium)('gabarit commun (navigateur, dist) — L21'
     await page.goto(`${base}/romans`);
     await page.locator('button.menu-toggle').click();
     expect(await page.locator('#menu-telephone [aria-current]').evaluateAll((l) => l.map((a) => a.textContent!.trim()))).toEqual(['Romans']);
-    await page.screenshot({ path: `${process.env.TMPDIR}/l21-tiroir-390.png` });
+    await page.screenshot({ path: cheminDeCapture('l21-tiroir-390.png') });
     await page.close();
   });
 });
