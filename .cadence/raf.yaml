@@ -3179,6 +3179,8 @@ lots:
     started: 2026-12-03
     review: { date: 2026-12-04, verdict: "conforme — Claude (Opus) et Codex convergent conformes, 0 majeur ; mineurs en lot de suite", commit: 9e5e09f0e100cd085f3b8aafc9d7ce5e698c7225 }
     finished: 2026-12-04
+    notes:
+      - { date: 2026-12-04, text: "QA 04-12 09 h 10 (Sonnet) conforme : logo sur une ligne à 390/560/1024/1280/1440, barre 70 px partout, pas de débordement, nom accessible complet, 0 erreur console sur 5 pages. « Codex numérique » masqué sous 1700 px : voulu (L30, barre complète dès 106,25em). Écart logo/titre avant L283 : 4,5 px à 390, 2 à 560, 0,5 de 1024 à 1440." }
   - id: L283
     title: "Barre du haut : centrer verticalement le logo (fleur de lys) sur le titre « WARHAMMER 40,000 » et « CODEX NUMÉRIQUE » (D-2) ; mesure : centres verticaux du logo et du titre à ±1 px, à 390 et 1280 px et texte agrandi à 200 %"
     status: doing
