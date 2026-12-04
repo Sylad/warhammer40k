@@ -7,26 +7,36 @@ import * as L from 'leaflet';
 import {
   buildPopupHtml as utilBuildPopupHtml,
   categoryLabel as utilCategoryLabel,
-  clipToRect as utilClipToRect,
   countByType as utilCountByType,
   findZoneById as utilFindZoneById,
   linkToPath as utilLinkToPath,
   popupCtaLabel as utilPopupCtaLabel,
   popupCtaUrl as utilPopupCtaUrl,
-  sampleArc as utilSampleArc,
   typeLabel as utilTypeLabel,
 } from './lore-galaxy.utils';
-import { HOT_ZONES, type HotZone } from './lore-galaxy.data';
+import { HOT_ZONES, SEGMENTA, type HotZone, type Segmentum } from './lore-galaxy.data';
 
-interface Segmentum {
-  id: string;
-  name: string;
-  color: string;
-  description: string;
-  /** Polygon points in pixel-image-space (cx, cy). Contour réel non-wedge. */
-  polygon: [number, number][];
+/** Dimensions réelles de l'image bundlée (galaxy-map.jpg). */
+const CARTE_W = 3740;
+const CARTE_H = 2300;
+/** Pixel de l'image (origine en haut à gauche) → latLng Leaflet (Y inversé). */
+const versLatLng = (cx: number, cy: number): L.LatLngTuple => [CARTE_H - cy, cx];
+/** latLng Leaflet → pixel de l'image, arrondi (journal de calibration). */
+const versPixels = (ll: L.LatLng): [number, number] => [Math.round(ll.lng), Math.round(CARTE_H - ll.lat)];
+
+/** Entre en plein écran sur `container`, ou en sort (préfixes WebKit compris). */
+function basculerPleinEcran(container: HTMLElement): void {
+  const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> };
+  const fs = document.fullscreenElement ?? doc.webkitFullscreenElement;
+  if (!fs) {
+    const el = container as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
+    const reqFull = el.requestFullscreen ?? el.webkitRequestFullscreen;
+    reqFull?.call(container);
+  } else {
+    const exitFull = document.exitFullscreen ?? doc.webkitExitFullscreen;
+    exitFull?.call(document);
+  }
 }
-
 
 @Component({
   selector: 'app-lore-galaxy',
@@ -171,111 +181,9 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
   private readonly markersById = new Map<string, L.Marker>();
   private readonly draggedCoords = new Map<string, [number, number]>();
 
-  // Polygones EXACTS extraits via OpenCV de la map canon coloriée par l'utilisateur
-  // (galaxy-map-segmenta.jpg, 3740×2300, color thresholding par segmentum).
-  // Les Segmenta sont des AGRÉGATIONS de sectors → contours irréguliers (pas de
-  // forme wedge canonique). Les wedges Terra-centrés s'appliqueront aux Sectors
-  // quand on les attaquera.
-  readonly segmenta: Segmentum[] = [
-    { id: 'solar', name: 'Solar', color: '#c9a24a',
-      description: 'Centre galactique. Terra, Mars, Trône d\'Or.',
-      polygon: [[755,1043],[701,989],[686,1007],[673,1025],[661,1043],[649,1061],[640,1079],[631,1097],[624,1116],[618,1134],[613,1153],[609,1171],[607,1190],[606,1208],[606,1227],[607,1246],[610,1265],[613,1284],[618,1303],[625,1322],[632,1341],[641,1360],[651,1379],[662,1398],[674,1418],[688,1437],[703,1457],[655,1517],[678,1535],[702,1551],[725,1566],[749,1579],[772,1591],[795,1601],[818,1610],[842,1617],[865,1623],[888,1628],[911,1631],[934,1632],[957,1632],[980,1631],[1002,1628],[1025,1623],[1048,1617],[1071,1610],[1093,1601],[1116,1590],[1138,1578],[1161,1565],[1183,1550],[1206,1534],[1228,1516],[1168,1456],[1185,1437],[1200,1417],[1214,1398],[1226,1379],[1237,1359],[1247,1340],[1255,1321],[1262,1301],[1267,1282],[1272,1263],[1274,1244],[1275,1224],[1275,1205],[1274,1186],[1271,1166],[1266,1147],[1261,1128],[1253,1109],[1245,1089],[1235,1070],[1224,1051],[1211,1032],[1197,1012],[1181,993],[1164,974],[1295,864],[1289,857],[1283,850],[1277,844],[1272,838],[1266,832],[1260,826],[1254,821],[1248,815],[1242,811],[1236,806],[1230,801],[1224,797],[1218,793],[1212,789],[1206,786],[1200,782],[1194,779],[1188,776],[1182,774],[1176,771],[1170,769],[1164,767],[1158,766],[1152,764],[1146,763],[1050,993],[1037,988],[1025,983],[1012,979],[999,975],[987,972],[974,969],[962,967],[950,966],[938,966],[926,966],[914,966],[902,968],[890,970],[878,972],[867,976],[855,980],[844,984],[832,989],[821,995],[810,1001],[799,1008],[788,1016],[777,1024],[766,1033]] },
-    { id: 'obscurus', name: 'Obscurus', color: '#7e3d8e',
-      description: 'Nord galactique. Œil de la Terreur, Cadia (✝).',
-      polygon: [[759,1041],[770,1032],[781,1023],[792,1015],[803,1007],[814,1000],[825,994],[836,988],[848,983],[859,979],[870,975],[882,972],[893,969],[905,967],[916,966],[928,965],[939,965],[951,965],[963,967],[975,968],[987,971],[999,974],[1011,977],[1023,982],[1035,986],[1047,992],[1150,764],[1155,765],[1161,766],[1166,768],[1172,769],[1177,771],[1183,773],[1188,776],[1194,779],[1200,781],[1205,785],[1211,788],[1217,792],[1223,795],[1228,800],[1234,804],[1240,809],[1246,813],[1252,819],[1258,824],[1264,829],[1270,835],[1276,841],[1283,848],[1289,854],[1295,861],[1814,340],[1796,324],[1777,308],[1759,293],[1740,277],[1721,263],[1702,248],[1682,234],[1663,220],[1643,207],[1623,194],[1603,181],[1583,168],[1562,156],[1541,144],[1520,133],[1499,122],[1478,111],[1456,100],[1435,90],[1413,80],[1390,71],[1368,62],[1346,53],[1323,44],[1300,36],[1079,29],[1074,109],[1051,107],[1028,106],[1006,106],[983,105],[960,105],[938,106],[915,106],[893,107],[870,109],[848,111],[825,113],[803,116],[781,119],[759,122],[736,126],[714,130],[692,135],[670,140],[648,145],[627,151],[605,157],[583,163],[561,170],[540,177],[518,185],[507,156],[489,162],[472,169],[454,176],[437,183],[420,191],[404,199],[387,207],[371,216],[355,225],[339,234],[323,244],[308,254],[293,264],[278,274],[263,285],[248,296],[234,308],[220,320],[206,332],[192,344],[179,357],[166,370],[152,383],[140,397],[127,411]] },
-    { id: 'pacificus', name: 'Pacificus', color: '#3c7d80',
-      description: 'Ouest galactique. Halo Stars, Calixis Sector.',
-      polygon: [[703,983],[364,641],[326,685],[292,730],[260,775],[232,820],[207,865],[185,910],[166,955],[150,1000],[138,1046],[128,1091],[122,1137],[119,1183],[119,1229],[122,1275],[129,1321],[138,1367],[151,1414],[167,1460],[186,1507],[208,1554],[233,1601],[262,1648],[293,1695],[328,1743],[366,1790],[701,1455],[686,1435],[671,1415],[659,1395],[647,1375],[637,1356],[628,1336],[620,1317],[614,1297],[609,1278],[605,1259],[602,1240],[601,1221],[601,1202],[603,1183],[605,1164],[609,1146],[615,1127],[621,1109],[629,1091],[638,1072],[648,1054],[660,1036],[673,1018],[687,1001]] },
-    { id: 'tempestus', name: 'Tempestus', color: '#a3322c',
-      description: 'Sud galactique. Bakka, Veiled Region.',
-      polygon: [[647,1509],[281,1873],[295,1886],[309,1899],[324,1912],[339,1925],[354,1937],[369,1948],[384,1960],[400,1971],[415,1982],[431,1992],[447,2002],[463,2012],[480,2021],[496,2030],[513,2039],[530,2047],[548,2055],[565,2063],[582,2071],[600,2078],[618,2084],[636,2091],[655,2097],[673,2103],[692,2108],[663,2222],[688,2228],[714,2234],[739,2239],[765,2243],[790,2247],[816,2250],[841,2252],[867,2254],[892,2256],[917,2257],[943,2257],[968,2257],[994,2256],[1019,2254],[1044,2252],[1070,2249],[1095,2246],[1121,2242],[1146,2238],[1171,2233],[1197,2227],[1222,2221],[1247,2214],[1273,2207],[1298,2199],[1318,2257],[1530,2253],[1541,2247],[1552,2241],[1563,2235],[1574,2229],[1585,2222],[1596,2216],[1607,2209],[1618,2202],[1628,2195],[1639,2188],[1649,2180],[1660,2173],[1670,2165],[1680,2157],[1690,2149],[1700,2141],[1710,2133],[1720,2124],[1730,2116],[1740,2107],[1749,2098],[1759,2089],[1768,2080],[1778,2070],[1787,2061],[1231,1511],[1207,1530],[1183,1547],[1159,1563],[1135,1578],[1112,1590],[1088,1601],[1064,1611],[1041,1619],[1017,1625],[993,1630],[970,1633],[947,1634],[923,1634],[900,1633],[877,1629],[853,1624],[830,1618],[807,1610],[784,1600],[761,1589],[738,1576],[715,1562],[693,1546],[670,1528]] },
-    { id: 'ultima', name: 'Ultima', color: '#3559a0',
-      description: 'Est galactique. Macragge, Ultramar, Maelstrom.',
-      polygon: [[1173,1453],[1977,2253],[2695,2257],[2697,2255],[2699,2253],[2701,2251],[2702,2249],[2704,2247],[2706,2244],[2708,2242],[2710,2240],[2711,2237],[2713,2235],[2715,2232],[2717,2230],[2718,2227],[2720,2224],[2721,2222],[2723,2219],[2725,2216],[2726,2213],[2728,2210],[2729,2207],[2731,2204],[2733,2201],[2734,2198],[2736,2194],[2737,2191],[2652,2146],[2666,2120],[2679,2095],[2692,2070],[2704,2045],[2716,2020],[2727,1995],[2738,1971],[2749,1946],[2759,1922],[2769,1898],[2778,1874],[2787,1850],[2796,1827],[2804,1803],[2811,1780],[2818,1757],[2825,1734],[2831,1711],[2837,1688],[2843,1666],[2848,1644],[2852,1621],[2856,1600],[2860,1578],[2863,1556],[2950,1576],[2956,1540],[2961,1503],[2966,1467],[2970,1430],[2973,1394],[2976,1358],[2978,1321],[2980,1284],[2980,1248],[2981,1211],[2980,1175],[2979,1138],[2977,1101],[2975,1065],[2972,1028],[2968,991],[2964,954],[2959,918],[2954,881],[2947,844],[2941,807],[2933,770],[2925,733],[2916,696],[2907,659],[2731,704],[2726,684],[2721,664],[2715,645],[2710,625],[2704,606],[2698,587],[2691,568],[2685,549],[2678,530],[2671,511],[2664,493],[2656,474],[2649,456],[2641,438],[2633,420],[2625,402],[2616,384],[2607,367],[2598,349],[2589,332],[2580,315],[2570,298],[2560,281],[2550,265],[2540,248],[2614,206],[2610,199],[2606,191],[2602,184],[2598,177],[2594,170],[2590,162],[2586,155],[2582,148],[2577,141],[2573,134],[2569,127],[2564,120],[2560,113],[2555,106],[2550,99],[2546,92],[2541,85],[2536,78],[2531,71],[2526,65],[2521,58],[2516,51],[2511,44],[2505,38],[2500,31],[2125,29],[1170,979],[1186,998],[1200,1018],[1213,1037],[1225,1056],[1235,1076],[1245,1095],[1253,1114],[1259,1133],[1264,1152],[1268,1171],[1271,1190],[1273,1209],[1273,1228],[1272,1247],[1269,1266],[1265,1285],[1260,1304],[1254,1322],[1246,1341],[1237,1360],[1227,1379],[1215,1397],[1203,1416],[1188,1434]] },
-  ];
+  readonly segmenta: Segmentum[] = SEGMENTA;
 
   readonly hotZones: HotZone[] = HOT_ZONES;
-
-  // Centre de Terra sur la map canon (3740×2300) — origine de toutes les radiales
-  // et arcs concentriques qui délimitent les Segmenta (et plus tard les Sectors).
-  private readonly TERRA_X = 967;
-  private readonly TERRA_Y = 1255;
-  /** Rayon du disque Solar — frontière commune aux 4 outers. À calibrer visuellement. */
-  private readonly R_SOLAR = 320;
-  /** Rayon externe générique pour les wedges outers — large, le crop fait le reste. */
-  private readonly R_OUTER = 3100;
-
-  /**
-   * Sample N+1 points along an arc centered on Terra. Handles wrap-around when
-   * theta2 < theta1 (e.g. Ultima 336° → 21°) by adding 360 to theta2 internally.
-   */
-  private sampleArc(theta1Deg: number, theta2Deg: number, r: number, samples: number): [number, number][] {
-    return utilSampleArc(this.TERRA_X, this.TERRA_Y, theta1Deg, theta2Deg, r, samples);
-  }
-
-  /** Build a wedge polygon between rMin and rMax (inner arc + outer arc reversed). */
-  private buildWedge(theta1Deg: number, theta2Deg: number, rMin: number, rMax: number, samples = 64): [number, number][] {
-    const inner = this.sampleArc(theta1Deg, theta2Deg, rMin, samples);
-    const outer = this.sampleArc(theta1Deg, theta2Deg, rMax, samples);
-    return [...inner, ...outer.reverse()];
-  }
-
-  /**
-   * Sutherland–Hodgman polygon clipping against an axis-aligned rectangle [0,W]×[0,H].
-   * Output stays a closed convex polygon (or empty if fully outside).
-   */
-  private clipToRect(poly: [number, number][], W: number, H: number): [number, number][] {
-    return utilClipToRect(poly, W, H);
-  }
-
-  /**
-   * Clip a polyline (open path, no wrap-around) against the rect [0,W]×[0,H].
-   * Returns a list of clipped sub-segments (a polyline can split into chunks).
-   */
-  private clipPolylineToRect(line: [number, number][], W: number, H: number): [number, number][][] {
-    const inside = (p: [number, number]) => p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H;
-    const intersect = (a: [number, number], b: [number, number]): [number, number] => {
-      const [ax, ay] = a, [bx, by] = b;
-      const ts: number[] = [];
-      if (bx !== ax) {
-        ts.push((0 - ax) / (bx - ax), (W - ax) / (bx - ax));
-      }
-      if (by !== ay) {
-        ts.push((0 - ay) / (by - ay), (H - ay) / (by - ay));
-      }
-      // Find the smallest t in (0,1] that lands on a boundary
-      const inSeg = ts.filter(t => t > 1e-6 && t <= 1).sort((a, b) => a - b);
-      for (const t of inSeg) {
-        const x = ax + t * (bx - ax);
-        const y = ay + t * (by - ay);
-        if (x >= -0.5 && x <= W + 0.5 && y >= -0.5 && y <= H + 0.5) return [Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))];
-      }
-      return inside(b) ? b : a;
-    };
-    const out: [number, number][][] = [];
-    let cur: [number, number][] = [];
-    for (let i = 0; i < line.length; i++) {
-      const p = line[i];
-      const pIn = inside(p);
-      if (i === 0) {
-        if (pIn) cur.push(p);
-        continue;
-      }
-      const prev = line[i - 1];
-      const prIn = inside(prev);
-      if (pIn && prIn) {
-        cur.push(p);
-      } else if (pIn && !prIn) {
-        cur = [intersect(p, prev), p];
-      } else if (!pIn && prIn) {
-        cur.push(intersect(prev, p));
-        if (cur.length >= 2) out.push(cur);
-        cur = [];
-      }
-    }
-    if (cur.length >= 2) out.push(cur);
-    return out;
-  }
 
   constructor() {
     // Carte canon GW (3740×2300) — bundlée localement pour éviter expirations
@@ -330,8 +238,6 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    // Dims réelles de l'image bundlée (galaxy-map.jpg)
-    const W = 3740, H = 2300;
     const el = this.leafletMapRef?.nativeElement;
     if (!el) return;
 
@@ -349,13 +255,45 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
     // Debug helper : clic sur la map → log coords pixel-image-space dans la console.
     // Pratique pour recalibrer les markers visuellement (ouvrir DevTools console).
     map.on('click', (e) => {
-      const cx = Math.round(e.latlng.lng);
-      const cy = Math.round(H - e.latlng.lat);
-      // eslint-disable-next-line no-console
+      const [cx, cy] = versPixels(e.latlng);
       console.log(`[map click] cx: ${cx}, cy: ${cy}`);
     });
 
-    // Custom Fullscreen control (HTML5 Fullscreen API, no plugin)
+    this.ajouterPleinEcran(map);
+
+    // Bounds standard Leaflet : SW=[0,0] NE=[H,W]. Image overlay place l'image
+    // de lat=0 (bas) à lat=H (haut). Pour utiliser des coords pixel-image-space
+    // où (0,0) = top-left, on flip Y des markers : lat = H - cy_pixel.
+    const bounds = L.latLngBounds([0, 0], [CARTE_H, CARTE_W]);
+    L.imageOverlay(this.mapBgUrl(), bounds).addTo(map);
+    map.fitBounds(bounds);
+    map.setMaxBounds(bounds.pad(0.4));
+    map.setMinZoom(map.getBoundsZoom(bounds) - 0.5);
+
+    // Layer groups for filtering
+    this.worldsLayer = L.layerGroup();
+    this.riftsLayer = L.layerGroup();
+    this.cicatrixLayer = L.layerGroup();
+    this.segmentaLayer = L.layerGroup();
+
+    this.dessinerSegmenta(this.segmentaLayer);
+    for (const hz of this.hotZones) {
+      this.ajouterZone(hz, map).addTo(hz.type === 'rift' ? this.riftsLayer : this.worldsLayer);
+    }
+
+    // Cicatrix Maledictum déjà visible en rouge sur la nouvelle carte canon.
+    // On garde la layerGroup vide pour ne pas casser le filtre, mais elle est masquée par défaut.
+
+    // Apply initial layer state
+    this.applyLayerState();
+
+    // Force size recompute after view settled (fixes initial sizing bugs)
+    setTimeout(() => map.invalidateSize(), 100);
+    setTimeout(() => { map.invalidateSize(); map.fitBounds(bounds); }, 600);
+  }
+
+  /** Bouton plein écran (API Fullscreen HTML5, sans plugin) et recalcul de la taille à chaque bascule. */
+  private ajouterPleinEcran(map: L.Map): void {
     const FullscreenControl = L.Control.extend({
       options: { position: 'topleft' as L.ControlPosition },
       onAdd: () => {
@@ -370,18 +308,7 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
         L.DomEvent.on(btn, 'click', (e: Event) => {
           L.DomEvent.preventDefault(e);
           L.DomEvent.stop(e);
-          const container = map.getContainer();
-          const doc = document as Document & { webkitFullscreenElement?: Element };
-          const fs = document.fullscreenElement ?? doc.webkitFullscreenElement;
-          if (!fs) {
-            const reqFull = (container as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> }).requestFullscreen
-              ?? (container as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> }).webkitRequestFullscreen;
-            reqFull?.call(container);
-          } else {
-            const exitFull = document.exitFullscreen
-              ?? (doc as Document & { webkitExitFullscreen?: () => Promise<void> }).webkitExitFullscreen;
-            exitFull?.call(document);
-          }
+          basculerPleinEcran(map.getContainer());
         });
         return wrap;
       },
@@ -404,31 +331,16 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
       document.removeEventListener('fullscreenchange', onFsChange);
       document.removeEventListener('webkitfullscreenchange', onFsChange);
     };
+  }
 
-    // Bounds standard Leaflet : SW=[0,0] NE=[H,W]. Image overlay place l'image
-    // de lat=0 (bas) à lat=H (haut). Pour utiliser des coords pixel-image-space
-    // où (0,0) = top-left, on flip Y des markers : lat = H - cy_pixel.
-    const bounds = L.latLngBounds([0, 0], [H, W]);
-    L.imageOverlay(this.mapBgUrl(), bounds).addTo(map);
-    map.fitBounds(bounds);
-    map.setMaxBounds(bounds.pad(0.4));
-    map.setMinZoom(map.getBoundsZoom(bounds) - 0.5);
-    // Helper for pixel→latLng (Y-flip)
-    const px = (cx: number, cy: number): L.LatLngTuple => [H - cy, cx];
-
-    // Layer groups for filtering
-    this.worldsLayer = L.layerGroup();
-    this.riftsLayer = L.layerGroup();
-    this.cicatrixLayer = L.layerGroup();
-    this.segmentaLayer = L.layerGroup();
-
-    // === Segmenta — polygons OpenCV (contours canon irréguliers) ===
+  /** === Segmenta — polygons OpenCV (contours canon irréguliers) === */
+  private dessinerSegmenta(couche: L.LayerGroup): void {
     // 4 outer wedges first, Solar last so it's drawn on top.
     const renderOrder = ['obscurus', 'pacificus', 'tempestus', 'ultima', 'solar'];
     for (const id of renderOrder) {
       const seg = this.segmenta.find(s => s.id === id);
       if (!seg?.polygon?.length) continue;
-      const pts: L.LatLngTuple[] = seg.polygon.map(([cx, cy]) => px(cx, cy));
+      const pts: L.LatLngTuple[] = seg.polygon.map(([cx, cy]) => versLatLng(cx, cy));
       L.polygon(pts, {
         color: seg.color,
         weight: 1.5,
@@ -436,92 +348,81 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
         fillColor: seg.color,
         fillOpacity: id === 'solar' ? 0.45 : 0.32,
         interactive: false,
-      }).addTo(this.segmentaLayer);
+      }).addTo(couche);
     }
+  }
 
-    // Hot zone markers
-    for (const hz of this.hotZones) {
-      const isRift = hz.type === 'rift';
-      // Bigger markers for visibility (was r*2+8, now r*3+16)
-      const size = (hz.r * 3) + 16;
-      const html = `
-        <div class="lf-zone ${isRift ? 'lf-rift' : ''}" style="--c:${hz.color}; --size:${size}px">
+  /** Marker d'une zone : pastille, glisser en calibration, popup (image du wiki, bouton vers la fiche). */
+  private ajouterZone(hz: HotZone, map: L.Map): L.Marker {
+    // Bigger markers for visibility (was r*2+8, now r*3+16)
+    const size = (hz.r * 3) + 16;
+    const html = `
+        <div class="lf-zone ${hz.type === 'rift' ? 'lf-rift' : ''}" style="--c:${hz.color}; --size:${size}px">
           <div class="lf-zone-glow"></div>
           <div class="lf-zone-core"></div>
           <div class="lf-zone-label">${hz.name.toUpperCase()}</div>
         </div>`;
-      const icon = L.divIcon({
-        className: 'lf-zone-icon',
-        html,
-        iconSize: [size, size],
-        iconAnchor: [size / 2, size / 2],
+    const icon = L.divIcon({
+      className: 'lf-zone-icon',
+      html,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+    });
+    const marker = L.marker(versLatLng(hz.cx, hz.cy), { icon, riseOnHover: true, draggable: false });
+    this.markersById.set(hz.id, marker);
+    marker.on('dragend', () => {
+      const [cx, cy] = versPixels(marker.getLatLng());
+      this.draggedCoords.set(hz.id, [cx, cy]);
+      console.log(`[drag ${hz.id}] cx: ${cx}, cy: ${cy}`);
+    });
+    marker.bindPopup(utilBuildPopupHtml(hz), { maxWidth: 340, className: 'lf-popup-wrapper' });
+    marker.on('popupopen', (e: L.PopupEvent) => {
+      const node = e.popup.getElement();
+      // Async fetch wiki image
+      const imgDiv = node?.querySelector<HTMLDivElement>('.lf-popup-img');
+      if (imgDiv) this.chargerImagePopup(hz, imgDiv);
+      // CTA click handler — route via Angular Router based on link type/id.
+      const a = node?.querySelector<HTMLAnchorElement>('a.lf-popup-cta');
+      a?.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        this.suivreCta(a);
+        map.closePopup();
       });
-      const marker = L.marker(px(hz.cx, hz.cy), { icon, riseOnHover: true, draggable: false });
-      this.markersById.set(hz.id, marker);
-      marker.on('dragend', () => {
-        const ll = marker.getLatLng();
-        const cx = Math.round(ll.lng);
-        const cy = Math.round(H - ll.lat);
-        this.draggedCoords.set(hz.id, [cx, cy]);
-        // eslint-disable-next-line no-console
-        console.log(`[drag ${hz.id}] cx: ${cx}, cy: ${cy}`);
-      });
-      const popupHtml = utilBuildPopupHtml(hz);
-      marker.bindPopup(popupHtml, { maxWidth: 340, className: 'lf-popup-wrapper' });
-      marker.on('popupopen', (e: L.PopupEvent) => {
-        const node = e.popup.getElement();
-        // Async fetch wiki image
-        const imgDiv = node?.querySelector<HTMLDivElement>('.lf-popup-img');
-        if (imgDiv) {
-          this.service.getWikiImage(hz.name).subscribe({
-            next: r => {
-              if (r.imageUrl) {
-                imgDiv.style.backgroundImage = `url('${r.imageUrl}')`;
-                imgDiv.classList.add('loaded');
-              } else {
-                imgDiv.classList.add('no-image');
-              }
-            },
-            error: () => imgDiv.classList.add('no-image'),
-          });
+    });
+    return marker;
+  }
+
+  private chargerImagePopup(hz: HotZone, imgDiv: HTMLDivElement): void {
+    this.service.getWikiImage(hz.name).subscribe({
+      next: r => {
+        if (r.imageUrl) {
+          imgDiv.style.backgroundImage = `url('${r.imageUrl}')`;
+          imgDiv.classList.add('loaded');
+        } else {
+          imgDiv.classList.add('no-image');
         }
-        // CTA click handler — route via Angular Router based on link type/id.
-        const a = node?.querySelector<HTMLAnchorElement>('a.lf-popup-cta');
-        if (a) {
-          a.addEventListener('click', (ev) => {
-            ev.preventDefault();
-            const t = a.getAttribute('data-link-type');
-            const id = a.getAttribute('data-link-id') ?? '';
-            if (t === 'primarch' && id) {
-              this.router.navigate([`/lore/primarchs/${id}`]);
-            } else if (t === 'timeline' && id) {
-              this.router.navigate([`/lore/timeline/${id}`]);
-            } else if (t === 'saint' && id) {
-              this.router.navigate([`/lore/saints/${id}`]);
-            } else if (t === 'ship' && id) {
-              this.router.navigate([`/lore/ships/${id}`]);
-            } else if (t === 'concept' && id) {
-              this.router.navigate(['/lore/concepts'], { fragment: id });
-            } else {
-              this.router.navigate(['/lore/concepts']);
-            }
-            map.closePopup();
-          });
-        }
-      });
-      if (isRift) marker.addTo(this.riftsLayer!);
-      else marker.addTo(this.worldsLayer!);
+      },
+      error: () => imgDiv.classList.add('no-image'),
+    });
+  }
+
+  /** Bouton d'une popup : la fiche visée par `data-link-type` / `data-link-id`, sinon les concepts. */
+  private suivreCta(a: HTMLAnchorElement): void {
+    const t = a.getAttribute('data-link-type');
+    const id = a.getAttribute('data-link-id') ?? '';
+    if (t === 'primarch' && id) {
+      this.router.navigate([`/lore/primarchs/${id}`]);
+    } else if (t === 'timeline' && id) {
+      this.router.navigate([`/lore/timeline/${id}`]);
+    } else if (t === 'saint' && id) {
+      this.router.navigate([`/lore/saints/${id}`]);
+    } else if (t === 'ship' && id) {
+      this.router.navigate([`/lore/ships/${id}`]);
+    } else if (t === 'concept' && id) {
+      this.router.navigate(['/lore/concepts'], { fragment: id });
+    } else {
+      this.router.navigate(['/lore/concepts']);
     }
-
-    // Cicatrix Maledictum déjà visible en rouge sur la nouvelle carte canon.
-    // On garde la layerGroup vide pour ne pas casser le filtre, mais elle est masquée par défaut.
-
-    // Apply initial layer state
-    this.applyLayerState();
-
-    // Force size recompute after view settled (fixes initial sizing bugs)
-    setTimeout(() => map.invalidateSize(), 100);
-    setTimeout(() => { map.invalidateSize(); map.fitBounds(bounds); }, 600);
   }
 
   private applyLayerState(): void {
@@ -561,9 +462,7 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
     const out: Record<string, { cx: number; cy: number }> = {};
     this.draggedCoords.forEach(([cx, cy], id) => { out[id] = { cx, cy }; });
     const json = JSON.stringify(out, null, 2);
-    // eslint-disable-next-line no-console
     console.log(`=== CALIBRATION EXPORT (${Object.keys(out).length} markers) ===`);
-    // eslint-disable-next-line no-console
     console.log(json);
     if (navigator.clipboard) {
       navigator.clipboard.writeText(json).then(

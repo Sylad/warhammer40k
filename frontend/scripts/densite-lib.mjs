@@ -74,127 +74,109 @@ export const PAGES = [
  */
 export function mesurer() {
   // Copie de SEUILS.repli (la fonction est envoyée seule au navigateur ; densite.test.mjs les compare).
+  // Ses aides sont donc déclarées ici, dans la fonction même (L286 : découpée sans changer la mesure).
   const REPLI_LIGNES = 6;
   const REPLI_BOUTON_PX = 48;
   const main = document.querySelector('main') || document.body;
-  const vis = (e) => {
-    if (!e.getClientRects().length) return false;
-    const s = getComputedStyle(e);
-    return s.visibility !== 'hidden' && s.display !== 'none';
-  };
+  const visibleSelon = (s) => s.visibility !== 'hidden' && s.display !== 'none';
+  const vis = (e) => e.getClientRects().length > 0 && visibleSelon(getComputedStyle(e));
   const texte = (e) => (e.textContent || '').replace(/\s+/g, ' ').trim();
   const h = document.documentElement.scrollHeight;
   const vh = window.innerHeight;
 
-  // Titres (hiérarchie).
-  const titres = [...main.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(vis).map((e) => Number(e.tagName[1]));
-  const sauts = [];
-  for (let i = 1; i < titres.length; i++) if (titres[i] > titres[i - 1] + 1) sauts.push(`h${titres[i - 1]}→h${titres[i]}`);
-
-  // Sommaire : <nav> de <main> dont au moins 3 liens mènent à une ancre de la page.
-  let ancres = 0;
-  for (const nav of main.querySelectorAll('nav')) {
-    const n = [...nav.querySelectorAll('a[href*="#"]')].filter((a) => {
-      try {
-        const u = new URL(a.href, location.href);
-        return u.pathname === location.pathname && u.hash.length > 1;
-      } catch {
-        return false;
-      }
-    }).length;
-    ancres = Math.max(ancres, n);
-  }
-
-  // Blocs de texte courant : éléments dont le texte propre dépasse 200 caractères.
-  const prose = [];
-  for (const e of main.querySelectorAll('p, blockquote, li, dd')) {
-    if (!vis(e)) continue;
+  // Sommaire : liens d'un <nav> qui mènent à une ancre de la page.
+  const versAncreDeLaPage = (a) => {
+    const u = URL.canParse(a.href, location.href) ? new URL(a.href, location.href) : null;
+    return u !== null && u.pathname === location.pathname && u.hash.length > 1;
+  };
+  // D2 : plus haut encart de la même rangée d'une grille ou d'une flexbox en ligne, non étiré (même
+  // calcul que l'application). Cellule de la rangée : le composant de repli s'il y en a un, sinon le bloc.
+  const enRangee = (sp) => /grid/.test(sp.display) || (/flex/.test(sp.display) && !sp.flexDirection.startsWith('column'));
+  const hauteurVoisine = (v, haut, sp) => {
+    const rv = v.getBoundingClientRect();
+    if (!rv.height || Math.abs(rv.top - haut) > 2) return 0;
+    const self = getComputedStyle(v).alignSelf;
+    const align = self === 'auto' || !self ? sp.alignItems : self;
+    return !align || align === 'normal' || align === 'stretch' ? 0 : rv.height;
+  };
+  const voisinDe = (cellule) => {
+    const parent = cellule.parentElement;
+    const sp = parent ? getComputedStyle(parent) : null;
+    if (!sp || !enRangee(sp)) return 0;
+    const haut = cellule.getBoundingClientRect().top;
+    return [...parent.children].filter((v) => v !== cellule).reduce((m, v) => Math.max(m, hauteurVoisine(v, haut, sp)), 0);
+  };
+  // Bloc de texte courant : élément dont le texte propre dépasse 200 caractères (un conteneur : on mesure les enfants).
+  const blocDeProse = (e) => {
     const t = texte(e);
-    if (t.length < 200) continue;
-    if (e.querySelector('p, li')) continue; // conteneur : on mesure les enfants
+    if (t.length < 200 || e.querySelector('p, li')) return null;
     const s = getComputedStyle(e);
     const lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
     const r = e.getBoundingClientRect();
-    const lignesAffichees = Math.round(r.height / lh);
-    const lignesTotales = Math.round(e.scrollHeight / lh);
-    // D2 : gain (en lignes) d'un repli de ce bloc, qu'il soit replié ou non. Cellule de la rangée :
-    // le composant de repli s'il y en a un, sinon le bloc ; voisin = plus haut encart de la même
-    // rangée d'une grille ou d'une flexbox en ligne, non étiré (même calcul que l'application).
-    const cellule = e.closest('app-texte-repliable') || e;
-    let voisin = 0;
-    const parent = cellule.parentElement;
-    if (parent) {
-      const sp = getComputedStyle(parent);
-      if (/grid/.test(sp.display) || (/flex/.test(sp.display) && !sp.flexDirection.startsWith('column'))) {
-        const haut = cellule.getBoundingClientRect().top;
-        for (const v of parent.children) {
-          if (v === cellule) continue;
-          const rv = v.getBoundingClientRect();
-          if (!rv.height || Math.abs(rv.top - haut) > 2) continue;
-          const self = getComputedStyle(v).alignSelf;
-          const align = self === 'auto' || !self ? sp.alignItems : self;
-          if (!align || align === 'normal' || align === 'stretch') continue;
-          voisin = Math.max(voisin, rv.height);
-        }
-      }
-    }
-    const replie = e.scrollHeight > r.height + 1;
+    const [lignesAffichees, lignesTotales] = [r.height, e.scrollHeight].map((px) => Math.round(px / lh));
+    // D2 : gain (en lignes) d'un repli de ce bloc, qu'il soit replié ou non.
+    const voisin = voisinDe(e.closest('app-texte-repliable') || e);
     const gainPx = Math.max(0, Math.max(e.scrollHeight, voisin) - Math.max(REPLI_LIGNES * lh + REPLI_BOUTON_PX, voisin));
     const gainLignes = Math.round((gainPx / lh) * 10) / 10;
     // Caractères par ligne : texte / lignes du texte entier (scrollHeight : replié ou non).
     const cpl = lignesTotales > 1 ? Math.round(t.length / lignesTotales) : null;
-    prose.push({ debut: t.slice(0, 40), caracteres: t.length, lignesAffichees, lignesTotales, cpl, replie, gainLignes });
-  }
-
-  // Listes : conteneurs de 4 éléments ou plus de même balise et même classe (cartes, entrées).
-  let listeMax = { n: 0, ou: '' };
-  // Hors sommaires, barres de filtres (boutons courts : lettres, catégories) et marqueurs de carte.
-  for (const c of main.querySelectorAll('*')) {
-    if (c.closest('nav, [role="toolbar"], [role="tablist"], .leaflet-container')) continue;
+    return { debut: t.slice(0, 40), caracteres: t.length, lignesAffichees, lignesTotales, cpl, replie: e.scrollHeight > r.height + 1, gainLignes };
+  };
+  // Listes : conteneurs de 4 éléments ou plus de même balise et même classe (cartes, entrées) ; hors
+  // sommaires, barres de filtres (boutons courts : lettres, catégories) et marqueurs de carte.
+  const cle = (k) => k.tagName + '.' + (k.classList[0] || '');
+  const enfantsDeListe = (c) => {
+    if (c.closest('nav, [role="toolbar"], [role="tablist"], .leaflet-container')) return null;
     const kids = [...c.children].filter(vis);
-    if (kids.length < 4) continue;
-    if (kids.reduce((n, k) => n + texte(k).length, 0) / kids.length < 20) continue;
-    if (kids.some((k) => k.querySelector('h2'))) continue; // les sections de la page ne sont pas une liste
-    const cle = (k) => k.tagName + '.' + (k.classList[0] || '');
-    const freq = new Map();
-    for (const k of kids) freq.set(cle(k), (freq.get(cle(k)) || 0) + 1);
-    for (const [k, n] of freq) if (n > listeMax.n) listeMax = { n, ou: (c.className || c.tagName).toString().split(' ')[0] + ' > ' + k };
-  }
+    if (kids.length < 4) return null;
+    if (kids.reduce((n, k) => n + texte(k).length, 0) / kids.length < 20) return null;
+    return kids.some((k) => k.querySelector('h2')) ? null : kids; // les sections de la page ne sont pas une liste
+  };
 
+  const plusGrandeListe = () => {
+    let listeMax = { n: 0, ou: '' };
+    for (const c of main.querySelectorAll('*')) {
+      const freq = new Map();
+      for (const k of enfantsDeListe(c) ?? []) freq.set(cle(k), (freq.get(cle(k)) || 0) + 1);
+      for (const [k, n] of freq) if (n > listeMax.n) listeMax = { n, ou: (c.className || c.tagName).toString().split(' ')[0] + ' > ' + k };
+    }
+    return listeMax;
+  };
   // Doublons : même texte (≥ 60 caractères) dans deux éléments feuilles visibles.
-  const vus = new Map();
-  for (const e of main.querySelectorAll('p, blockquote, h1, h2, h3, li')) {
-    if (!vis(e) || e.querySelector('p, li, blockquote')) continue;
-    const t = texte(e).replace(/^[«"\s]+|[»"\s]+$/g, '');
-    if (t.length < 60) continue;
-    vus.set(t, (vus.get(t) || 0) + 1);
-  }
-  const doublons = [...vus].filter(([, n]) => n > 1).map(([t]) => t.slice(0, 50));
+  const textesRepetes = () => {
+    const feuilles = [...main.querySelectorAll('p, blockquote, h1, h2, h3, li')].filter((e) => vis(e) && !e.querySelector('p, li, blockquote'));
+    const vus = new Map();
+    for (const t of feuilles.map((e) => texte(e).replace(/^[«"\s]+|[»"\s]+$/g, '')).filter((t) => t.length >= 60)) vus.set(t, (vus.get(t) || 0) + 1);
+    return [...vus].filter(([, n]) => n > 1).map(([t]) => t.slice(0, 50));
+  };
+
+  // Titres (hiérarchie).
+  const titres = [...main.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(vis).map((e) => Number(e.tagName[1]));
+  const sauts = titres.slice(1).flatMap((t, i) => (t > titres[i] + 1 ? [`h${titres[i]}→h${t}`] : []));
+  // Sommaire : <nav> de <main> dont au moins 3 liens mènent à une ancre de la page.
+  const ancres = [...main.querySelectorAll('nav')].reduce((m, nav) => Math.max(m, [...nav.querySelectorAll('a[href*="#"]')].filter(versAncreDeLaPage).length), 0);
+  const prose = [...main.querySelectorAll('p, blockquote, li, dd')].filter(vis).map(blocDeProse).filter(Boolean);
 
   const liens = [...main.querySelectorAll('a[href], button')].filter(vis).length;
   return {
-    hauteur: h,
-    ecrans: Math.round((h / vh) * 10) / 10,
-    titres: titres.length,
-    sections: titres.filter((t) => t === 2).length,
-    h1: titres.filter((t) => t === 1).length,
-    sauts,
-    ancres,
-    liens,
-    liensParEcran: Math.round((liens / (h / vh)) * 10) / 10,
+    hauteur: h, ecrans: Math.round((h / vh) * 10) / 10,
+    titres: titres.length, sections: titres.filter((t) => t === 2).length, h1: titres.filter((t) => t === 1).length, sauts, ancres,
+    liens, liensParEcran: Math.round((liens / (h / vh)) * 10) / 10,
     blocsTexte: prose.length,
     blocLePlusLong: prose.reduce((m, p) => Math.max(m, p.lignesAffichees), 0),
     cplMax: prose.reduce((m, p) => Math.max(m, p.cpl ?? 0), 0),
     // Plus petite largeur de lecture parmi les blocs d'au moins 4 lignes.
     cplMin: prose.filter((p) => p.cpl != null && p.lignesTotales >= 4).reduce((m, p) => Math.min(m, p.cpl), Infinity),
-    prose,
-    listeMax,
-    doublons,
+    prose, listeMax: plusGrandeListe(), doublons: textesRepetes(),
   };
 }
 
 /** Écarts aux règles D1 à D6 d'une mesure prise à une largeur (`nom` de LARGEURS). */
 export function ecarts(m, largeur, seuils = SEUILS) {
+  return [...ecartsD1D2(m, largeur, seuils), ...ecartsD3(m, largeur, seuils), ...ecartsD4aD6(m, largeur, seuils)];
+}
+
+function ecartsD1D2(m, largeur, seuils) {
   const out = [];
   // D1 vise les pages faites de sections (au moins 3 titres h2) : une liste se pagine (D4).
   if (largeur === 'téléphone' && m.ecrans > seuils.ecransSansSommaire && m.sections >= 3 && m.ancres < seuils.ancresMin) {
@@ -209,12 +191,22 @@ export function ecarts(m, largeur, seuils = SEUILS) {
   if (sansGain.length) {
     out.push({ regle: 'D2', detail: `${sansGain.length} bloc(s) replié(s) pour moins de ${gainMin} lignes gagnées (${sansGain.map((p) => `« ${p.debut}… » ${p.gainLignes}`).join(', ')})` });
   }
+  return out;
+}
+
+function ecartsD3(m, largeur, seuils) {
+  const out = [];
   if (m.cplMax > seuils.caracteresParLigneMax) {
     out.push({ regle: 'D3', detail: `${m.cplMax} caractères par ligne` });
   }
   if (largeur === 'bureau' && m.cplMin != null && m.cplMin < seuils.caracteresParLigneMin) {
     out.push({ regle: 'D3', detail: `colonne de ${m.cplMin} caractères par ligne` });
   }
+  return out;
+}
+
+function ecartsD4aD6(m, largeur, seuils) {
+  const out = [];
   const max = seuils.listeMax[largeur];
   if (max && m.listeMax.n > max + seuils.listeTolerance) out.push({ regle: 'D4', detail: `liste de ${m.listeMax.n} éléments (${m.listeMax.ou})` });
   if (m.doublons.length) out.push({ regle: 'D5', detail: `texte répété : ${m.doublons.map((d) => `« ${d}… »`).join(', ')}` });

@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lineOf, liensDuCode } from './liens-code.mjs';
 
 export const FRONTEND = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = resolve(FRONTEND, '..');
@@ -178,20 +179,14 @@ export const SELF_LINKS = {
 
 /** Valeurs d'un champ « a[].b » / « a[] » / « a » d'un enregistrement. */
 export function fieldValues(rec, field) {
+  const renseignee = (v) => v != null && v !== '';
   let cur = [rec];
   for (const part of field.split('.')) {
     const arr = part.endsWith('[]');
     const key = arr ? part.slice(0, -2) : part;
-    const next = [];
-    for (const c of cur) {
-      const v = c?.[key];
-      if (v == null || v === '') continue;
-      if (arr) next.push(...(Array.isArray(v) ? v : []));
-      else next.push(v);
-    }
-    cur = next;
+    cur = cur.map((c) => c?.[key]).filter(renseignee).flatMap((v) => (arr ? (Array.isArray(v) ? v : []) : [v]));
   }
-  return cur.filter((v) => v != null && v !== '');
+  return cur.filter(renseignee);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -212,157 +207,11 @@ export function sourceFiles(dir = APP) {
   return walk(dir).filter((f) => /\.(ts|html)$/.test(f) && !/\.spec\.ts$|\.test\./.test(f));
 }
 
-const lineOf = (src, index) => src.slice(0, index).split('\n').length;
 const rel = (f) => relative(ROOT, f);
 
-/** Balises ouvrantes d'un fichier : `{ tag, attrs, index }`. */
-function tags(src) {
-  const out = [];
-  const re = /<([a-z][\w-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
-  let m;
-  while ((m = re.exec(src))) out.push({ tag: m[1], attrs: m[2], index: m.index });
-  return out;
-}
-
-const attr = (attrs, name) => {
-  const esc = name.replace(/[[\]().]/g, (c) => '\\' + c);
-  const m = new RegExp(`(?:^|\\s)${esc}\\s*=\\s*"([^"]*)"`).exec(attrs);
-  return m ? m[1] : null;
-};
-
-/** Premier segment littéral d'un tableau de commandes de routeur : « ['/x', a.id] » → { base, params }. */
-function parseCommands(expr) {
-  const m = /^\s*\[\s*'([^']*)'\s*(?:,\s*([^\]]+))?\]\s*$/.exec(expr);
-  if (!m) return null;
-  const params = m[2] ? m[2].split(',').map((s) => s.trim()).filter(Boolean) : [];
-  return { base: m[1], params };
-}
-
-/**
- * Chemin d'un tableau de commandes : segments littéraux (« 'orks' ») substitués — vérifiés contre
- * les données comme un lien écrit en dur —, segments calculés remplacés par « :param ».
- */
-function commandsPath(c) {
-  const segs = c.params.map((p) => /^'([^']*)'$/.exec(p)?.[1] ?? ':param');
-  const dyn = c.params.filter((p) => !/^'[^']*'$/.test(p));
-  return { path: c.base + segs.map((x) => '/' + x).join(''), dynamic: dyn.length ? dyn.join(', ') : null };
-}
-
-/**
- * Liens trouvés dans le code de l'application. Chaque lien : { cls, target, source, ... }.
- * - route : `target` = chemin (gabarit « /x/:param » si construit depuis une donnée).
- * - anchor : `target` = « chemin#ancre » (« ~#ancre » = même page que le composant).
- * - asset / external : URL telle qu'écrite.
- */
+/** Liens trouvés dans le code de l'application (extraction : liens-code.mjs). */
 export function codeLinks(files = sourceFiles()) {
-  const out = [];
-  for (const file of files) {
-    const src = readFileSync(file, 'utf8');
-    const source = (i) => `${rel(file)}:${lineOf(src, i)}`;
-    const push = (l) => out.push({ file, ...l });
-
-    for (const t of tags(src)) {
-      const a = t.attrs;
-      const lit = attr(a, 'routerLink');
-      const bound = attr(a, '[routerLink]');
-      const frag = attr(a, 'fragment');
-      const fragB = attr(a, '[fragment]');
-      const href = attr(a, 'href');
-      const hrefB = attr(a, '[href]') ?? attr(a, '[attr.href]');
-      const click = attr(a, '(click)');
-      // L160 : directive sectionAnchor (shared/section-anchor.directive.ts) — son href réel est « page courante#id »,
-      // l'ancre est donc vérifiée sur la page même (id littéral : section posée ; expression : déclarée dans DATA_LINKS).
-      const sa = attr(a, 'sectionAnchor');
-      const saB = attr(a, '[sectionAnchor]');
-      if (t.tag === 'a' && (sa != null || saB != null)) {
-        const lit = sa ?? /^\s*'([^']*)'\s*$/.exec(saB)?.[1] ?? null;
-        if (lit != null) push({ cls: 'anchor', target: `~#${lit}`, source: source(t.index) });
-        else push({ cls: 'anchor', target: `~#{${saB.trim()}}`, source: source(t.index), dynamic: saB.trim() });
-        continue;
-      }
-      let path = null;
-      let dynamic = null;
-      if (lit != null) path = lit;
-      else if (bound != null) {
-        const quoted = /^\s*'([^']*)'\s*$/.exec(bound);
-        const cmds = parseCommands(bound);
-        if (quoted) path = quoted[1];
-        else if (cmds && cmds.base === '' && cmds.params.length === 0) path = '~';
-        else if (/^\s*\[\s*\]\s*$/.test(bound)) path = '~';
-        else if (cmds) ({ path, dynamic } = commandsPath(cmds));
-        else dynamic = bound.trim();
-      }
-      if (path != null || dynamic != null) {
-        const p = path ?? '?';
-        const routeExpr = path == null ? dynamic : null;
-        if (frag) push({ cls: 'anchor', target: `${p}#${frag}`, source: source(t.index), tag: t.tag, routeExpr });
-        else if (fragB) push({ cls: 'anchor', target: `${p}#{${fragB.trim()}}`, source: source(t.index), tag: t.tag, dynamic: fragB.trim(), routeExpr });
-        push({ cls: 'route', target: p, source: source(t.index), tag: t.tag, dynamic });
-        continue;
-      }
-      const h = href ?? (hrefB != null ? (/^\s*'([^']*)'\s*$/.exec(hrefB)?.[1] ?? `{${hrefB.trim()}}`) : null);
-      if (h == null || t.tag !== 'a') continue;
-      if (/^https?:\/\//.test(h)) push({ cls: 'external', target: h, source: source(t.index) });
-      else if (/^\{(?!'#')/.test(h) || h.startsWith('${')) {
-        // Adresse tirée d'une donnée (source d'un événement, URL d'une vidéo, galerie…) : relevée
-        // à part, depuis les données (seedExternals) ; ici on note seulement l'emplacement.
-        push({ cls: 'external', target: h, source: source(t.index), dynamic: h });
-      }
-      else if (/^#|^\{'#' \+/.test(h)) {
-        // Ancre « nue » : avec <base href="/">, le navigateur la résout en « /#x » (accueil), pour un clic
-        // du milieu, Ctrl+clic ou « copier l'adresse » même si un (click) l'intercepte au clic simple (L160) :
-        // toujours cassée. Utiliser sectionAnchor (ancre de la page courante) ou [routerLink]="[]" [fragment].
-        const calc = /^\{\s*'#'\s*\+\s*(.+?)\s*\}$/.exec(h)?.[1] ?? null;
-        push({ cls: 'anchor', target: `~${h.startsWith('#') ? h : '#' + h}`, source: source(t.index), bare: true, click: click ?? null, dynamic: calc });
-      } else if (h.startsWith('/')) push({ cls: /\.[a-z0-9]{2,5}$/i.test(h) ? 'asset' : 'route', target: h, source: source(t.index) });
-      else push({ cls: 'route', target: h, source: source(t.index), dynamic: h });
-    }
-
-    // Code TypeScript : objets de navigation, commandes du routeur, chaînes d'URL.
-    for (const m of src.matchAll(/\b(?:route|link):\s*'(\/[^']*)'/g)) push({ cls: 'route', target: m[1], source: source(m.index) });
-    // L97 : lien de retour littéral d'un <app-load-error> (rendu par le composant en routerLink).
-    for (const m of src.matchAll(/\sbackLink="(\/[^"]*)"/g)) push({ cls: 'route', target: m[1], source: source(m.index) });
-    for (const m of src.matchAll(/routerLink:\s*(\[[^\]]*\])/g)) {
-      const c = parseCommands(m[1]);
-      if (c) {
-        const { path, dynamic } = commandsPath(c);
-        push({ cls: 'route', target: path, source: source(m.index), dynamic });
-      }
-    }
-    // router.navigate([...]) : un élément (chaîne, gabarit `…${x}`, variable) ou plusieurs.
-    for (const m of src.matchAll(/\.navigate\(\s*(\[[^\]]*\])(?:\s*,\s*\{\s*fragment:\s*([^}]+?)\s*\})?/g)) {
-      const arr = m[1];
-      const tpl = /^\[\s*`([^`]*)`\s*\]$/.exec(arr)?.[1];
-      const c = parseCommands(arr);
-      let target;
-      let dynamic = null;
-      if (tpl != null) {
-        target = tpl.replace(/\$\{[^}]+\}/g, ':param');
-        dynamic = tpl.includes('${') ? tpl : null;
-      } else if (c) ({ path: target, dynamic } = commandsPath(c));
-      else {
-        target = '?';
-        dynamic = arr.replace(/^\[\s*|\s*\]$/g, '');
-      }
-      push({ cls: 'route', target, source: source(m.index), dynamic });
-      if (m[2]) push({ cls: 'anchor', target: `${target}#{${m[2]}}`, source: source(m.index), dynamic: m[2], routeExpr: target === '?' ? dynamic : null });
-    }
-    for (const m of src.matchAll(/\bfragment:\s*'([^']+)'/g)) push({ cls: 'anchor', target: `~#${m[1]}`, source: source(m.index) });
-    for (const m of src.matchAll(/'(https?:\/\/[^'\s$]+)'/g)) {
-      if (/localhost|127\.0\.0\.1/.test(m[1])) continue;
-      if (/href=|\[href\]/.test(src.slice(Math.max(0, m.index - 10), m.index))) continue; // déjà relevé dans le gabarit
-      push({ cls: 'external', target: m[1], source: source(m.index) });
-    }
-    for (const m of src.matchAll(/'(\/[\w./-]+\.(?:jpe?g|png|webp|svg|gif|json))'/g)) push({ cls: 'asset', target: m[1], source: source(m.index) });
-  }
-  // Doublons exacts (même cible, même ligne) : une balise relevée par deux motifs.
-  const seen = new Set();
-  return out.filter((l) => {
-    const k = `${l.cls}|${l.target}|${l.source}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
+  return liensDuCode(files, ROOT);
 }
 
 /** Liens construits depuis les données d'amorçage (DATA_LINKS) : une entrée par valeur. */
@@ -414,22 +263,21 @@ export function linkToPaths(utils = join(APP, 'features/lore-galaxy/lore-galaxy.
 export function newsLinks(news = readNews()) {
   const out = [];
   for (const e of news?.entries ?? []) {
-    for (const m of (e.html ?? '').matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
-      const h = m[1].replace(/&amp;/g, '&');
-      const source = `frontend/public/nouveautes-data/nouveautes.json#${e.slug}`;
-      if (/^https?:\/\//.test(h)) out.push({ cls: 'external', target: h, source });
-      else if (h.startsWith('#')) out.push({ cls: 'anchor', target: `/nouveautes${h}`, source, bare: true, click: null });
-      else if (h.startsWith('/')) {
-        const [p, frag] = h.split('#');
-        if (/\.[a-z0-9]{2,5}$/i.test(p)) out.push({ cls: 'asset', target: p, source });
-        else {
-          out.push({ cls: 'route', target: p.split('?')[0], source });
-          if (frag) out.push({ cls: 'anchor', target: `${p.split('?')[0]}#${frag}`, source });
-        }
-      } else out.push({ cls: 'route', target: h, source, dynamic: `adresse relative « ${h} »` });
-    }
+    const source = `frontend/public/nouveautes-data/nouveautes.json#${e.slug}`;
+    for (const m of (e.html ?? '').matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) out.push(...liensDeNouveaute(m[1].replace(/&amp;/g, '&'), source));
   }
   return out;
+}
+
+/** Lien(s) d'une adresse du HTML des Nouveautés : une route écrite avec son ancre donne les deux. */
+function liensDeNouveaute(h, source) {
+  if (/^https?:\/\//.test(h)) return [{ cls: 'external', target: h, source }];
+  if (h.startsWith('#')) return [{ cls: 'anchor', target: `/nouveautes${h}`, source, bare: true, click: null }];
+  if (!h.startsWith('/')) return [{ cls: 'route', target: h, source, dynamic: `adresse relative « ${h} »` }];
+  const [p, frag] = h.split('#');
+  if (/\.[a-z0-9]{2,5}$/i.test(p)) return [{ cls: 'asset', target: p, source }];
+  const route = p.split('?')[0];
+  return frag ? [{ cls: 'route', target: route, source }, { cls: 'anchor', target: `${route}#${frag}`, source }] : [{ cls: 'route', target: route, source }];
 }
 
 /** URL externes des données d'amorçage (toute chaîne http(s) d'un enregistrement). */
@@ -470,18 +318,23 @@ export function apiAssets(data) {
   for (const u of data.units ?? []) {
     out.push({ cls: 'api', kind: 'datasheet', target: `/api/images/datasheets/${u.id}`, file: `backend/public/datasheets/${u.id}.jpg`, portraitFile: `backend/public/portraits/${u.id}.jpg`, source: `backend/seed/units.json#${u.id}` });
   }
+  for (const [q, src] of requetesWiki(data)) out.push({ cls: 'api', kind: 'wiki-image', target: `/api/wiki-image?q=${encodeURIComponent(q)}`, query: q, source: src });
+  return out;
+}
+
+/** Requêtes d'image du wiki des données (champs d'image qui ne sont ni une URL ni un fichier) → première source. */
+function requetesWiki(data) {
   const queries = new Map();
+  const cleImage = /^(wikiQuery|primarchWikiQuery|loreImageQuery|image|thumbnail)$/;
   const visit = (v, key, src) => {
-    if (typeof v === 'string' && /^(wikiQuery|primarchWikiQuery|loreImageQuery|image|thumbnail)$/.test(key) && !/^https?:|\.(jpe?g|png|webp)$/i.test(v)) {
-      if (!queries.has(v)) queries.set(v, src);
-    } else if (Array.isArray(v)) v.forEach((x) => (typeof x === 'string' && /Queries$/.test(key) ? visit(x, 'wikiQuery', src) : visit(x, key, src)));
+    if (Array.isArray(v)) v.forEach((x) => visit(x, typeof x === 'string' && /Queries$/.test(key) ? 'wikiQuery' : key, src));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) visit(x, k, src);
+    else if (typeof v === 'string' && cleImage.test(key) && !/^https?:|\.(jpe?g|png|webp)$/i.test(v) && !queries.has(v)) queries.set(v, src);
   };
   for (const [name, list] of Object.entries(data)) {
     (Array.isArray(list) ? list : [list]).forEach((rec, i) => visit(rec, '', `backend/seed/${name}.json#${rec?.id ?? i}`));
   }
-  for (const [q, src] of queries) out.push({ cls: 'api', kind: 'wiki-image', target: `/api/wiki-image?q=${encodeURIComponent(q)}`, query: q, source: src });
-  return out;
+  return queries;
 }
 
 /** Inventaire complet. */
@@ -568,98 +421,109 @@ export function unlinkedData(links, data = loadSeed()) {
 }
 
 export function checkInternal(links, { routes = readRoutes(), data = loadSeed(), news = readNews(), defs = DATA_LINKS, self = SELF_LINKS } = {}) {
-  const broken = [];
-  const rids = routeIds(data);
-  const anchors = dataAnchors(data, news);
   const routeFor = (p) => matchRoute(routes, p);
   const isPage = (p) => {
     const r = routeFor(p);
     return r && (!r.redirect || r.redirect === '(fonction)' || routeFor('/' + r.redirect.replace(/^\//, ''))) ? r : null;
   };
+  const ctx = { routes, rids: routeIds(data), anchors: dataAnchors(data, news), isPage, defs, self };
+  const broken = [];
   for (const l of links) {
-    const fail = (cause) => broken.push({ ...l, cause });
-    if (l.cls === 'route') {
-      if (l.target === '~') continue;
-      if (l.dynamic && !l.target.startsWith('/')) {
-        const key = `${l.file ? rel(l.file) : ''}|${l.dynamic}`;
-        if (!COVERED[key]) fail(`destination calculée sans vérification déclarée (${l.dynamic}) : l'ajouter à COVERED avec ce qui la vérifie`);
-        continue;
-      }
-      const path = l.target.split(/[?#]/)[0];
-      const r = isPage(path);
-      if (!r) {
-        fail(`aucune route ne sert « ${path} » (le routeur renvoie vers /factions)`);
-        continue;
-      }
-      if (l.dynamic && l.file) {
-        // Segment calculé : le lien doit dire quel champ de quelles données il lit, vers cette route.
-        const key = `${rel(l.file)}|${l.dynamic}`;
-        const decl = defs.filter((d) => (d.templates ?? []).includes(key));
-        const routesOk = [...decl.map((d) => d.to.split('#')[0]), ...(self[key]?.to ?? [])];
-        if (!decl.length && !self[key]) fail(`lien construit (${l.dynamic}) sans déclaration : l'ajouter à DATA_LINKS (champ lu) ou SELF_LINKS`);
-        else if (!routesOk.includes(r.path)) fail(`lien construit (${l.dynamic}) vers ${r.path}, mais déclaré vers ${routesOk.join(', ')}`);
-        continue;
-      }
-      if (!l.dynamic) {
-        const set = rids[r.path];
-        const id = path.split('/').filter(Boolean).at(-1);
-        if (set && !set.has(id)) {
-          const g = l.ref?.guard;
-          if (g && readFileSync(join(APP, g.file), 'utf8').includes(g.marker)) continue; // affiché en texte
-          fail(`identifiant « ${id} » absent des données (${r.path})${g ? ` et garde-fou « ${g.marker} » absent` : ''}`);
-        }
-      }
-    } else if (l.cls === 'anchor') {
-      if (l.bare) {
-        fail('ancre nue : avec <base href="/">, le navigateur va à « /#… » (accueil) pour un clic du milieu, Ctrl+clic ou « copier l\'adresse » — utiliser sectionAnchor ou [routerLink]="[]" [fragment]');
-        continue;
-      }
-      const [p, frag] = l.target.split('#');
-      if (p === '?') {
-        // Lien dont la route ET l'ancre sont des variables : couvert comme sa route.
-        if (!COVERED[`${rel(l.file)}|${l.routeExpr}`]) fail(`destination calculée sans vérification déclarée (${l.routeExpr})`);
-        continue;
-      }
-      if (frag.startsWith('{')) {
-        // Ancre calculée : sur la même page, ses valeurs sont les « fragment: '…' » du fichier
-        // (vérifiés un par un) ; vers une autre page, celle-ci doit poser des ancres de données.
-        if (p === '~' || p === '') continue;
-        const r = isPage(p);
-        if (!r) fail(`aucune route ne sert « ${p} »`);
-        else if (!anchors[r.path]) fail(`ancre calculée vers ${r.path}, qui ne pose aucune ancre tirée des données`);
-        continue;
-      }
-      let comp;
-      let path = p;
-      if (p === '~' || p === '') {
-        comp = ownerComponent(l.file);
-        path = routes.find((r) => r.component === comp)?.path ?? '~';
-      } else {
-        const r = isPage(p);
-        if (!r) {
-          fail(`aucune route ne sert « ${p} »`);
-          continue;
-        }
-        comp = r.component;
-        path = r.path;
-      }
-      const text = componentText(comp);
-      const dyn = anchors[path];
-      if (literalIds(text).has(frag)) continue;
-      if (dyn && dyn.ids.has(frag)) {
-        if (!text.includes(dyn.binding)) fail(`la page ${path} ne pose plus ses ancres (${dyn.binding} absent)`);
-        continue;
-      }
-      fail(`ancre « #${frag} » absente de la page ${path}`);
-    } else if (l.cls === 'asset') {
-      const path = decodeURIComponent(l.target.split(/[?#]/)[0]);
-      if (!existsCaseSensitive(PUBLIC, path)) fail(`fichier ${path} absent de frontend/public (casse comprise)`);
-    } else if (l.cls === 'api' && l.kind === 'datasheet') {
-      // L120 : une unité a sa fiche technique (datasheets/) ou, à défaut, son portrait local (portraits/).
-      if (!existsCaseSensitive(ROOT, l.file) && !existsCaseSensitive(ROOT, l.portraitFile)) fail(`fiche technique ${l.file} et portrait ${l.portraitFile} absents`);
-    }
+    const cause = causeDuLien(l, ctx);
+    if (cause) broken.push({ ...l, cause });
   }
   return broken;
+}
+
+/** Cause de la casse d'un lien interne, ou null s'il est sain (les liens externes ne sont pas vérifiés ici). */
+function causeDuLien(l, ctx) {
+  if (l.cls === 'route') return causeRoute(l, ctx);
+  if (l.cls === 'anchor') return causeAncre(l, ctx);
+  if (l.cls === 'asset') {
+    const path = decodeURIComponent(l.target.split(/[?#]/)[0]);
+    return existsCaseSensitive(PUBLIC, path) ? null : `fichier ${path} absent de frontend/public (casse comprise)`;
+  }
+  // L120 : une unité a sa fiche technique (datasheets/) ou, à défaut, son portrait local (portraits/).
+  if (l.cls === 'api' && l.kind === 'datasheet' && !existsCaseSensitive(ROOT, l.file) && !existsCaseSensitive(ROOT, l.portraitFile)) {
+    return `fiche technique ${l.file} et portrait ${l.portraitFile} absents`;
+  }
+  return null;
+}
+
+function causeRoute(l, ctx) {
+  if (l.target === '~') return null;
+  if (l.dynamic && !l.target.startsWith('/')) {
+    const key = `${l.file ? rel(l.file) : ''}|${l.dynamic}`;
+    return COVERED[key] ? null : `destination calculée sans vérification déclarée (${l.dynamic}) : l'ajouter à COVERED avec ce qui la vérifie`;
+  }
+  const path = l.target.split(/[?#]/)[0];
+  const r = ctx.isPage(path);
+  if (!r) return `aucune route ne sert « ${path} » (le routeur renvoie vers /factions)`;
+  if (l.dynamic && l.file) return causeRouteConstruite(l, r, ctx);
+  return l.dynamic ? null : causeIdentifiant(l, r, path, ctx);
+}
+
+/** Segment calculé : le lien doit dire quel champ de quelles données il lit, vers cette route. */
+function causeRouteConstruite(l, r, ctx) {
+  const key = `${rel(l.file)}|${l.dynamic}`;
+  const decl = ctx.defs.filter((d) => (d.templates ?? []).includes(key));
+  const routesOk = [...decl.map((d) => d.to.split('#')[0]), ...(ctx.self[key]?.to ?? [])];
+  if (!decl.length && !ctx.self[key]) return `lien construit (${l.dynamic}) sans déclaration : l'ajouter à DATA_LINKS (champ lu) ou SELF_LINKS`;
+  if (!routesOk.includes(r.path)) return `lien construit (${l.dynamic}) vers ${r.path}, mais déclaré vers ${routesOk.join(', ')}`;
+  return null;
+}
+
+/** Identifiant écrit en dur (ou valeur d'une donnée) : présent dans les données de la route. */
+function causeIdentifiant(l, r, path, ctx) {
+  const set = ctx.rids[r.path];
+  const id = path.split('/').filter(Boolean).at(-1);
+  if (!set || set.has(id)) return null;
+  const g = l.ref?.guard;
+  if (g && readFileSync(join(APP, g.file), 'utf8').includes(g.marker)) return null; // affiché en texte
+  return `identifiant « ${id} » absent des données (${r.path})${g ? ` et garde-fou « ${g.marker} » absent` : ''}`;
+}
+
+function causeAncre(l, ctx) {
+  if (l.bare) {
+    return 'ancre nue : avec <base href="/">, le navigateur va à « /#… » (accueil) pour un clic du milieu, Ctrl+clic ou « copier l\'adresse » — utiliser sectionAnchor ou [routerLink]="[]" [fragment]';
+  }
+  const [p, frag] = l.target.split('#');
+  if (p === '?') {
+    // Lien dont la route ET l'ancre sont des variables : couvert comme sa route.
+    return COVERED[`${rel(l.file)}|${l.routeExpr}`] ? null : `destination calculée sans vérification déclarée (${l.routeExpr})`;
+  }
+  if (frag.startsWith('{')) return causeAncreCalculee(p, ctx);
+  const page = pageDeLAncre(l, p, ctx);
+  return page.cause ?? causeAncreEcrite(frag, page, ctx);
+}
+
+/**
+ * Ancre calculée : sur la même page, ses valeurs sont les « fragment: '…' » du fichier (vérifiés un
+ * par un) ; vers une autre page, celle-ci doit poser des ancres de données.
+ */
+function causeAncreCalculee(p, ctx) {
+  if (p === '~' || p === '') return null;
+  const r = ctx.isPage(p);
+  if (!r) return `aucune route ne sert « ${p} »`;
+  return ctx.anchors[r.path] ? null : `ancre calculée vers ${r.path}, qui ne pose aucune ancre tirée des données`;
+}
+
+/** Page visée par une ancre écrite : `{ comp, path }` (« ~ » = page du composant même), ou `{ cause }`. */
+function pageDeLAncre(l, p, ctx) {
+  if (p === '~' || p === '') {
+    const comp = ownerComponent(l.file);
+    return { comp, path: ctx.routes.find((r) => r.component === comp)?.path ?? '~' };
+  }
+  const r = ctx.isPage(p);
+  return r ? { comp: r.component, path: r.path } : { cause: `aucune route ne sert « ${p} »` };
+}
+
+function causeAncreEcrite(frag, { comp, path }, ctx) {
+  const text = componentText(comp);
+  const dyn = ctx.anchors[path];
+  if (literalIds(text).has(frag)) return null;
+  if (dyn && dyn.ids.has(frag)) return text.includes(dyn.binding) ? null : `la page ${path} ne pose plus ses ancres (${dyn.binding} absent)`;
+  return `ancre « #${frag} » absente de la page ${path}`;
 }
 
 export function readNews(file = join(PUBLIC, 'nouveautes-data/nouveautes.json')) {

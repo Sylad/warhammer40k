@@ -201,3 +201,22 @@
   révision attendue et inscrit ce `node_modules` dans `.links/`), puis rejouer la porte. L'inscription vaut pour le
   dossier d'où la commande est lancée : un worktree supprimé ne protège plus le navigateur, le dépôt principal doit
   être inscrit de la même façon.
+
+## Passe qualité de décembre (L286, D-31)
+
+- Mesure `cadence analyse` du 04-12 : 69 violations mesurées (eslint-backend 4, tsc-backend 0, eslint-frontend 63,
+  tsc-frontend 2) pour 71 gelées ; après la passe : 41 (eslint-frontend 35). La base n'est PAS abaissée dans ce lot :
+  `cadence analyse --ecrire` est réservé au lead (37 mesures en baisse à figer).
+- Trois pires fichiers nettoyés, comportement inchangé (sorties comparées avant/après) :
+  - `frontend/scripts/liens-lib.mjs` (10 → 0) : extraction des liens du code sortie dans `scripts/liens-code.mjs`
+    (`liensDuCode`, réexporté par `codeLinks` avec la liste des sources par défaut) ; `checkInternal` découpé en
+    `causeRoute` / `causeAncre` / … (une cause ou null par lien) ; `newsLinks`, `fieldValues` simplifiés.
+  - `frontend/scripts/densite-lib.mjs` (7 → 0) : `mesurer` reste UNE fonction autonome (envoyée seule au navigateur par
+    `page.evaluate`) : ses aides sont déclarées dedans ; `ecarts` découpé par règle.
+  - `lore-galaxy.component.ts` (11 → 0) : code mort retiré (`buildWedge`, `clipPolylineToRect`, enveloppes de
+    `sampleArc` / `clipToRect`, constantes Terra), polygones des Segmenta déplacés dans `lore-galaxy.data.ts`
+    (`SEGMENTA`), `ngAfterViewInit` découpé (plein écran, Segmenta, zone, popup, CTA), 4 `eslint-disable` sans effet
+    retirés. Les `navigate([\`/lore/…/${id}\`])` du CTA restent écrits tels quels : `SELF_LINKS` de l'audit des liens les lit.
+- Preuve d'équivalence (hors dépôt) : instantané JSON de `inventory` / `checkInternal` sur le dépôt et ~11 000 liens
+  mutés ; `mesurer` + `ecarts` sur 5 pages synthétiques à 1440 et 390 px ; sonde Playwright de /lore/galaxy sur le dist
+  (69 zones, tracés, popups et CTA de chaque zone, plein écran, filtres, calibration, journaux console) — identiques.
