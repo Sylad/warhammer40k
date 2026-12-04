@@ -2751,10 +2751,12 @@ lots:
     finished: 2026-11-17
   - id: L234
     title: "Recherche globale (Ctrl+K) : ignorer les accents dans score() — « celestine » ne trouve rien, « célestine » trouve ; relevé par la QA de L231 le 17-11"
-    status: doing
+    status: done
     estimate: 0.1
     created: 2026-11-17
     started: 2026-12-04
+    review: { date: 2026-12-04, verdict: "conforme (relecture Claude) : score() plie requête, libellé et sous-libellé (NFD, \\p{M} retirées, minuscules) ; seul appelant results() passe q, aucun autre filtre ; test rouge avant, e2e 547 verts", commit: 2144ed914bee7fb7ee517509b3fd9338dbc37113 }
+    finished: 2026-12-04
   - id: L235
     title: "QA attentes : ajouter à docs/qa/expectations.md /lore/emperor, /lore, /nouveautes, /about, les filtres du lore et un id réel pour /lore/timeline/:id (suite QA L68 du 17-11)"
     status: done
