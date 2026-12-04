@@ -2680,9 +2680,10 @@ lots:
     finished: 2026-11-15
   - id: L226
     title: Le test L21 écrit ses captures dans frontend/undefined/ pendant la suite complète (chemin de sortie indéfini) — vu au run de L40
-    status: todo
+    status: doing
     estimate: 0.1
     created: 2026-11-14
+    started: 2026-12-04
   - id: L227
     title: "Acceptation L47 R9 (clic du milieu : nouvel onglet sur la vidéo) instable en CI : rouge le 14-11 sur 158e771 (browserContext.waitForEvent page, délai 8 s), vert à la relance sans changement — rendre le test déterministe"
     status: done
