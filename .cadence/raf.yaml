@@ -2682,6 +2682,7 @@ lots:
     title: Le test L21 écrit ses captures dans frontend/undefined/ pendant la suite complète (chemin de sortie indéfini) — vu au run de L40
     status: done
     estimate: 0.1
+    delivered: { date: 2026-12-04, sha: 6e25ffc6cfa4503400e88cec78f3b23c824653fe }
     created: 2026-11-14
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme (lead, diff de 75 lignes lu) : cheminDeCapture() CAPTURES_DIR > TMPDIR > os.tmpdir(), absolu ; garde dossier-sortie.spec.ts (repli, aucun ${process.env.X} sans repli, pas de dossier undefined) ; porte verte 4125e62 ; changement de tests seulement", commit: 4125e6264c3de1daa00e868ee496eeba0a55a5bb }
@@ -3218,6 +3219,7 @@ lots:
     title: "Passe qualité de décembre 2026 (D-31 du registre parent) : lancer cadence analyse, prendre les 2 ou 3 fichiers qui portent le plus de messages (complexité, doublons, code mort, longueur, bonnes pratiques), les nettoyer sans changer le comportement (tests verts avant et après), puis abaisser la base du cliquet (cadence analyse --ecrire) pour figer le gain. Mesure : le total du projet dans qualite/releve.csv baisse en S50 par rapport à S49, aucune règle ne remonte"
     status: done
     estimate: 0.5
+    delivered: { date: 2026-12-04, sha: 6e25ffc6cfa4503400e88cec78f3b23c824653fe }
     created: 2026-12-04
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme (tmp/lead/wh-L286-claude.md) : liens-lib JSON identique sur 9 870 liens mutés, densite-lib identique à 1440/390, SEGMENTA même md5, ngAfterViewInit/ngOnDestroy inchangés, 131 tests ciblés verts. Mineurs en note : scripts/apply_polygons.py vise encore lore-galaxy.component.ts ; sampleArc/clipToRect sans appelant hors tests. Base du cliquet abaissée.", commit: e2282250eb7d64a7d80ee365cae4155dbc626c5f }
