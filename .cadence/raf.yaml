@@ -2753,6 +2753,7 @@ lots:
     title: "Recherche globale (Ctrl+K) : ignorer les accents dans score() — « celestine » ne trouve rien, « célestine » trouve ; relevé par la QA de L231 le 17-11"
     status: done
     estimate: 0.1
+    delivered: { date: 2026-12-04, sha: adb3afd295fda5b9bd587d7e3ec2cba93bf4da08 }
     created: 2026-11-17
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme (relecture Claude) : score() plie requête, libellé et sous-libellé (NFD, \\p{M} retirées, minuscules) ; seul appelant results() passe q, aucun autre filtre ; test rouge avant, e2e 547 verts", commit: 2144ed914bee7fb7ee517509b3fd9338dbc37113 }
@@ -3198,6 +3199,7 @@ lots:
     title: "Suite L282 (revues 04-12, mineurs) : R5 vérifie le nom accessible du lien par getByRole (pas textContent du strong) ; chargement tardif de Cinzel couvert (logo qui revient à 100 % à loadingdone, logo-une-ligne.ts:141) ; test unitaire du contrôle de largeur de debordeDeLaBarre (logo-une-ligne.ts:67-74)"
     status: done
     estimate: 60
+    delivered: { date: 2026-12-04, sha: adb3afd295fda5b9bd587d7e3ec2cba93bf4da08 }
     created: 2026-12-04
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme : les 3 tests rougissent sous mutation ciblée (getByRole, loadingdone, 9 casses de debordeDeLaBarre) ; mineur : numéros de ligne du titre périmés — tmp/lead/war-L284-claude.md", commit: 683cd22454bcf7b295cc18be89fdb99daec9d5dd }
