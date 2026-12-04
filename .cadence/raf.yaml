@@ -3174,6 +3174,7 @@ lots:
     title: "Suite L281 (revues du 03-12) : l'ajustement du logo ne réduit plus quand la réduction ne suffit pas à tenir sur une ligne (560 px, Firefox, 9+ : 22,4 → 16,8 px pour rien) ; cas extrême taille minimale de police 40 px + polices bloquées + 200 % + 9+ (84 px dans 70 de 992 à 1120 px) : repli sans débordement de la barre ; scripts/e2e-durees.json mis à jour pour le 3e cas R4 après mesure."
     status: done
     estimate: 1
+    delivered: { date: 2026-12-04, sha: 1e05d1ad96e6cccf93e397fa22bd585d12c97bee }
     created: 2026-12-03
     started: 2026-12-03
     review: { date: 2026-12-04, verdict: "conforme — Claude (Opus) et Codex convergent conformes, 0 majeur ; mineurs en lot de suite", commit: 9e5e09f0e100cd085f3b8aafc9d7ce5e698c7225 }
