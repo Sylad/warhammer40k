@@ -167,3 +167,17 @@
 - Le balayage de search-hint vérifie à chaque largeur que la barre reste dans ses marges (bord droit des actions ≤ bord
   de la boîte de contenu) : une police de secours plus large (machine du relecteur, simulée avec `FONTCONFIG_FILE` qui
   préfère DejaVu) fait sinon défiler la page sans que le balayage local ne le voie.
+
+## Barre du haut — fleur de lys centrée sur le titre (L283, 2e passe 04-12)
+
+- `centrerAigle` (`logo-une-ligne.ts`) centre l'ENCRE de « ⚜ » (ligne de base par une sonde de hauteur nulle posée puis
+  retirée — le rectangle de ligne ne convient pas, le glyphe vient d'une police de secours —, boîte d'encre au canevas)
+  sur le centre optique des capitales du titre, puis BORNE le décalage (`decalageAigle`) : encre entière dans la barre,
+  1 px de garde (`MARGE_ENCRE`), filet du bas exclu. Décision du lead : l'icône entière prime ; à 20 px × 200 % (Firefox
+  ou Chromium), l'écart au titre y vaut ~9 à 11 px.
+- Garde `logo-alignement-l283.e2e.spec.ts` (/plan, A1 à A5) : critère = écart d'ENCRE ; A4 = confinement à 768 px, police
+  par défaut 20 px (CDP), 200 % ; A5 = Cinzel seule retenue (seul `loadingdone` signale le changement) ; gardes L282 à
+  chaque mesure. Firefox vérifié à la main (playwright firefox installé localement, pas en CI).
+- Connu, hors L283 : à 320 px avec barre de défilement et la police de secours large artificielle, le bouton Menu dépasse
+  de 1,8 px (cas 4 de L282) — toléré nommément dans A2. À 20 px × 200 %, la BOÎTE du titre dépasse la barre (repli de
+  L282 à toute largeur), pas son encre.

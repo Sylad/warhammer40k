@@ -144,11 +144,59 @@ export function centreDesCapitales(strong: HTMLElement): number | null {
   return (base(premiere) - m.actualBoundingBoxAscent + base(derniere)) / 2;
 }
 
+/** L283 r1 — garde (px) entre l'encre de l'icône et les bords de la barre. */
+export const MARGE_ENCRE = 1;
+
+/** Bornes verticales (px, coordonnées de la fenêtre) : haut et bas. */
+export interface Bande {
+  haut: number;
+  bas: number;
+}
+
+/**
+ * L283 r1 — décalage de l'icône : centre de son ENCRE sur `centre` (centre des capitales du titre), borné pour que
+ * l'encre reste entière dans `barre` (intérieur de la barre, filet du bas exclu). À 200 % (police par défaut agrandie,
+ * Firefox), l'icône de 1,6rem déborde de sa barre de 70 px et le décalage seul coupait le haut du glyphe : l'icône
+ * entière passe avant l'alignement au pixel. Encre plus haute que la barre : centrée dans la barre.
+ */
+export function decalageAigle(centre: number, encre: Bande, barre: Bande): number {
+  if (encre.bas - encre.haut > barre.bas - barre.haut) return (barre.haut + barre.bas) / 2 - (encre.haut + encre.bas) / 2;
+  const dy = centre - (encre.haut + encre.bas) / 2;
+  return Math.min(Math.max(dy, barre.haut - encre.haut), barre.bas - encre.bas);
+}
+
+/**
+ * Encre du glyphe de `el` (haut et bas, px, fenêtre) : ligne de base lue par une sonde de hauteur nulle posée dans
+ * `el` puis retirée (le rectangle de ligne du texte ne convient pas ici : le « ⚜ » vient d'une police de secours, dont
+ * les métriques placent la ligne de base ailleurs que celles de la police principale), boîte d'encre au canevas
+ * (`actualBoundingBox*` du glyphe, police de secours comprise). `null` sans mise en page.
+ */
+export function encreDuGlyphe(el: HTMLElement): Bande | null {
+  const texte = el.textContent ?? '';
+  if (!texte) return null;
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return null;
+  const cs = getComputedStyle(el);
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const m = ctx.measureText(texte);
+  if (!(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > 0)) return null;
+  const sonde = document.createElement('span');
+  sonde.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline;';
+  el.append(sonde);
+  const r = sonde.getBoundingClientRect();
+  sonde.remove();
+  // Sans mise en page (jsdom) : sonde sans position, rien à mesurer.
+  if (r.top === 0 && r.bottom === 0 && r.left === 0) return null;
+  // La sonde suit la translation de `el` (`translate`) : la retirer avant (centrerAigle la remet à zéro d'abord).
+  return { haut: r.bottom - m.actualBoundingBoxAscent, bas: r.bottom + m.actualBoundingBoxDescent };
+}
+
 /**
  * L283 — la fleur de lys (`.brand .aigle`) centrée sur les capitales du titre : décalage vertical MESURÉ (variable
  * `--aigle-dy`, lue par `translate`, sans effet sur la mise en page : pas de boucle d'observation). La boîte de la
  * ligne ne convient pas : l'interligne et la descendante de Cinzel (ou d'une police de secours) la décentrent — 1,5 px
- * à 100 %, 10 à 15 px à 200 % avant L283. Icône masquée : rien n'est posé.
+ * à 100 %, 10 à 15 px à 200 % avant L283. r1 : on centre l'ENCRE du glyphe, pas sa boîte (1,5 px d'écart au repli de
+ * L282 sinon), et l'encre ne sort jamais de la barre (`decalageAigle`). Icône masquée : rien n'est posé.
  */
 export function centrerAigle(strong: HTMLElement, aigle: HTMLElement): void {
   aigle.style.removeProperty('--aigle-dy');
@@ -156,7 +204,16 @@ export function centrerAigle(strong: HTMLElement, aigle: HTMLElement): void {
   if (r.height === 0) return;
   const centre = centreDesCapitales(strong);
   if (centre === null) return;
-  const dy = Math.round((centre - (r.top + r.bottom) / 2) * 100) / 100;
+  const encre = encreDuGlyphe(aigle) ?? { haut: r.top, bas: r.bottom };
+  const topbar = aigle.closest('.topbar');
+  let dy = centre - (encre.haut + encre.bas) / 2;
+  if (topbar) {
+    const b = topbar.getBoundingClientRect();
+    const filet = parseFloat(getComputedStyle(topbar).borderBottomWidth) || 0;
+    // 1 px de garde de chaque côté : la ligne de base est lue au prorata d'un rectangle arrondi.
+    if (b.height > 0) dy = decalageAigle(centre, encre, { haut: b.top + MARGE_ENCRE, bas: b.bottom - filet - MARGE_ENCRE });
+  }
+  dy = Math.round(dy * 100) / 100;
   if (dy !== 0) aigle.style.setProperty('--aigle-dy', `${dy}px`);
 }
 

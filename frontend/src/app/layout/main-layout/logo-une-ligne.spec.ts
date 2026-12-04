@@ -1,6 +1,6 @@
 // L281 / L282 — ajustement du logo à une ligne (la mesure réelle est jouée par texte-200-l250 R4 et R5).
 import { describe, expect, it } from 'vitest';
-import { LOGO_ECHELLE_MIN, ajusterLogo, centreDesCapitales, centrerAigle, debordeDeLaBarre, lignesDuTexte, suivreLogo, type MesuresLogo } from './logo-une-ligne';
+import { LOGO_ECHELLE_MIN, ajusterLogo, centreDesCapitales, centrerAigle, decalageAigle, encreDuGlyphe, debordeDeLaBarre, lignesDuTexte, suivreLogo, type MesuresLogo } from './logo-une-ligne';
 
 const echelleDe = (el: HTMLElement) => parseFloat(el.style.getPropertyValue('--logo-echelle') || '1');
 
@@ -169,5 +169,33 @@ describe('centrerAigle (L283)', () => {
     expect(centreDesCapitales(strong)).toBeNull();
     strong.remove();
     aigle.remove();
+  });
+});
+
+describe('decalageAigle (L283 r1) — encre centrée sur les capitales, jamais hors de la barre', () => {
+  const barre = { haut: 0, bas: 69 };
+  it('place libre : le centre de l’encre va au centre des capitales (vers le haut comme vers le bas)', () => {
+    expect(decalageAigle(35, { haut: 20, bas: 40 }, barre)).toBe(5);
+    expect(decalageAigle(25, { haut: 20, bas: 40 }, barre)).toBe(-5);
+  });
+  it('le haut de l’encre sortirait de la barre (200 %, Firefox) : borné au haut de la barre', () => {
+    // Centre visé à 18 : décalage libre −12, l'encre (8 → 52) monterait à −4. Borné à −8 : haut à 0.
+    expect(decalageAigle(18, { haut: 8, bas: 52 }, barre)).toBe(-8);
+  });
+  it('le bas de l’encre sortirait de la barre : borné au bas (filet exclu)', () => {
+    expect(decalageAigle(60, { haut: 20, bas: 64 }, barre)).toBe(5);
+  });
+  it('encre plus haute que la barre : centrée dans la barre', () => {
+    expect(decalageAigle(10, { haut: -10, bas: 80 }, barre)).toBe(34.5 - 35);
+  });
+});
+
+describe('encreDuGlyphe (L283 r1)', () => {
+  it('sans mise en page (jsdom) : null, centrerAigle retombe sur la boîte et ne pose rien', () => {
+    const el = document.createElement('span');
+    el.textContent = '⚜';
+    document.body.append(el);
+    expect(encreDuGlyphe(el)).toBeNull();
+    el.remove();
   });
 });
