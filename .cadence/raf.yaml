@@ -3180,9 +3180,10 @@ lots:
     finished: 2026-12-04
   - id: L283
     title: "Barre du haut : centrer verticalement le logo (fleur de lys) sur le titre « WARHAMMER 40,000 » et « CODEX NUMÉRIQUE » (D-2) ; mesure : centres verticaux du logo et du titre à ±1 px, à 390 et 1280 px et texte agrandi à 200 %"
-    status: todo
+    status: doing
     estimate: 30
     created: 2026-12-03
+    started: 2026-12-04
   - id: L284
     title: "Suite L282 (revues 04-12, mineurs) : R5 vérifie le nom accessible du lien par getByRole (pas textContent du strong) ; chargement tardif de Cinzel couvert (logo qui revient à 100 % à loadingdone, logo-une-ligne.ts:141) ; test unitaire du contrôle de largeur de debordeDeLaBarre (logo-une-ligne.ts:67-74)"
     status: todo
