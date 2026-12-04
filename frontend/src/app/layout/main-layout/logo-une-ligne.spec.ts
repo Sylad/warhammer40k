@@ -173,6 +173,61 @@ describe('ajusterLogo (L282) — ne réduire que pour tenir sur une ligne ; repl
     expect(debordeDeLaBarre(el)).toBe(true);
   });
 
+  it('debordeDeLaBarre (L284) — contrôle de largeur : un enfant de la barre hors de ses marges intérieures, à ½ px près', () => {
+    const boite = (left: number, right: number, top = 10, bottom = 40) => () =>
+      ({ left, right, top, bottom, width: right - left, height: bottom - top }) as DOMRect;
+    /** Barre de 320 × 70 px (marges intérieures données) : lien du logo et son titre, boutons, élément masqué. Une barre
+     *  neuve par jeu de marges : jsdom garde le style calculé d'un élément d'un appel à l'autre. */
+    const barreDe = (paddingLeft: string, paddingRight: string) => {
+      const barre = document.createElement('header');
+      barre.className = 'topbar';
+      Object.assign(barre.style, { paddingLeft, paddingRight });
+      const lien = document.createElement('a');
+      const el = document.createElement('strong');
+      const actions = document.createElement('div');
+      const masque = document.createElement('span');
+      lien.append(el);
+      barre.append(lien, actions, masque);
+      barre.getBoundingClientRect = boite(0, 320, 0, 70);
+      el.getBoundingClientRect = boite(40, 200);
+      // Un enfant sans largeur (élément masqué) n'est jamais jugé, même hors de la barre.
+      masque.getBoundingClientRect = () => ({ left: -50, right: -50, top: 0, bottom: 0, width: 0, height: 0 }) as DOMRect;
+      return {
+        el,
+        poser: (lienG: number, actionsD: number) => {
+          lien.getBoundingClientRect = boite(lienG, 200);
+          actions.getBoundingClientRect = boite(210, actionsD);
+          return debordeDeLaBarre(el);
+        },
+      };
+    };
+    // Marges de 12 et 16 px : le contenu va de 12 à 304 px.
+    const { el, poser } = barreDe('12px', '16px');
+    expect(poser(12, 304)).toBe(false);
+    // Bord droit : la marge de droite compte, pas seulement le bord de la barre ; ½ px de tolérance.
+    expect(poser(12, 304.5)).toBe(false);
+    expect(poser(12, 304.6)).toBe(true);
+    expect(poser(12, 319)).toBe(true);
+    // Bord gauche : marge de 12 px, même tolérance.
+    expect(poser(11.5, 304)).toBe(false);
+    expect(poser(11.4, 304)).toBe(true);
+    // La hauteur prime : titre hors de la barre en haut ou en bas, même si tout tient en largeur (½ px de tolérance).
+    expect(poser(12, 304)).toBe(false);
+    el.getBoundingClientRect = boite(40, 200, -0.6, 40);
+    expect(debordeDeLaBarre(el)).toBe(true);
+    el.getBoundingClientRect = boite(40, 200, 10, 70.5);
+    expect(debordeDeLaBarre(el)).toBe(false);
+    el.getBoundingClientRect = boite(40, 200, 10, 70.6);
+    expect(debordeDeLaBarre(el)).toBe(true);
+    // Sans marge intérieure : le bord de la barre même.
+    const nue = barreDe('0px', '0px');
+    expect(nue.poser(-0.5, 320.5)).toBe(false);
+    expect(nue.poser(0, 320.6)).toBe(true);
+    expect(nue.poser(-0.6, 320)).toBe(true);
+    // Hors d'une barre : rien à juger.
+    expect(debordeDeLaBarre(document.createElement('strong'))).toBe(false);
+  });
+
   it('le repli est retiré au réajustement suivant quand le logo tient de nouveau', () => {
     const el = document.createElement('strong');
     ajusterLogo(el, 'tiroir', { lignes: () => 2, deborde: (e) => !e.hasAttribute('data-court') });
@@ -201,6 +256,31 @@ describe('suivreLogo (L281 / L282)', () => {
     await new Promise((r) => setTimeout(r));
     expect(logo.style.getPropertyValue('--logo-echelle')).toBe('0.8');
     host.remove();
+  });
+  it('L284 — réajuste à l’arrivée d’une police (loadingdone) : une échelle de la police de secours est retirée ; plus rien après l’arrêt', () => {
+    // jsdom n'a pas document.fonts : un FontFaceSet minimal (cible d'événements), retiré à la fin.
+    const fonts = new EventTarget();
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+    const host = document.createElement('app-main-layout');
+    host.innerHTML = '<header class="topbar"><a class="brand"><strong>Warhammer<span class="logo-nombre"> 40,000</span></strong></a></header>';
+    document.body.append(host);
+    try {
+      const logo = host.querySelector('strong')!;
+      const arreter = suivreLogo(host);
+      // Échelle et repli posés pour la police de secours (largeur, classes et boutons inchangés ensuite).
+      logo.style.setProperty('--logo-echelle', '0.9');
+      logo.setAttribute('data-court', '');
+      fonts.dispatchEvent(new Event('loadingdone'));
+      expect(logo.style.getPropertyValue('--logo-echelle')).toBe('');
+      expect(logo.hasAttribute('data-court')).toBe(false);
+      arreter();
+      logo.style.setProperty('--logo-echelle', '0.9');
+      fonts.dispatchEvent(new Event('loadingdone'));
+      expect(logo.style.getPropertyValue('--logo-echelle')).toBe('0.9');
+    } finally {
+      host.remove();
+      delete (document as { fonts?: unknown }).fonts;
+    }
   });
 });
 

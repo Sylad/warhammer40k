@@ -12,7 +12,10 @@
 //        avec et sans elles (320 à 1800 px, police par défaut 16 et 20 px).
 //   R4 — à 200 % avec « 9+ », logo sur une ligne dès 992 px et dans la barre (L219 r2, L281) ;
 //   R5 — L282 : le logo n'est jamais réduit sans tenir sur une ligne, et ne sort jamais de la barre, même avec
-//        une taille minimale de police (simulée) qui rend la réduction impuissante.
+//        une taille minimale de police (simulée) qui rend la réduction impuissante ; L284 : nom accessible du lien
+//        (getByRole) inchangé par le repli ;
+//   R6 — L284 : Cinzel arrivée après le premier rendu, le logo réduit ou replié pour la police de secours revient à
+//        sa taille entière (`loadingdone`).
 // Chromium via playwright-core (sauté s'il manque).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
@@ -37,11 +40,14 @@ const ROUTES = ['/', '/gallery', '/units/sm-tactique'];
 const LARGEURS = [320, 390, 1024, 1440];
 const CLASSES_L250 = ['barre-compacte', 'barre-tiroir', 'barre-serree', 'barre-etroite', 'barre-sans-mot', 'barre-sans-aigle', 'texte-agrandi'];
 
+/** Fichiers de Cinzel servis par le site (L278). */
+const CINZEL = /\/polices\/cinzel[^/?#]*\.woff2(?:[?#]|$)/;
+
 /** Polices du logo : les vraies (Cinzel), coupées (police de secours du poste) ou coupées avec une police de secours
  *  large forcée (L281, `policeDeSecoursLarge`). */
 type Polices = 'cinzel' | 'bloquees' | 'secours-large';
 
-async function ouvrir(browser: Browser, route: string, width: number, fontSize = 16, polices: Polices = 'bloquees'): Promise<{ context: BrowserContext; page: Page }> {
+async function ouvrir(browser: Browser, route: string, width: number, fontSize = 16, polices: Polices = 'bloquees', retenirCinzel = false): Promise<{ context: BrowserContext; page: Page; libererCinzel: () => void }> {
   // Mouvement réduit : le tiroir s'ouvre sans glissé (sinon ses liens sont mesurés en route).
   const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -53,10 +59,21 @@ async function ouvrir(browser: Browser, route: string, width: number, fontSize =
   await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-01-01', slugs: [] })));
   if (polices === 'bloquees') await bloquerPolicesWeb(page);
   if (polices === 'secours-large') await policeDeSecoursLarge(page);
-  await page.goto(`${(globalThis as { __base?: string }).__base}${route}`);
+  // L284 : Cinzel retenue (déclarée APRÈS les coupures : la dernière route posée passe en premier) jusqu'à l'appel de
+  // `libererCinzel` — le titre se dessine d'abord dans la police de secours, comme sur un réseau lent.
+  let libererCinzel = () => {};
+  if (retenirCinzel) {
+    const libre = new Promise<void>((r) => (libererCinzel = r));
+    await page.route(CINZEL, async (r) => {
+      await libre;
+      return r.continue();
+    });
+  }
+  // Cinzel retenue (préchargée par index.html) : la page n'atteint pas « load » avant sa libération.
+  await page.goto(`${(globalThis as { __base?: string }).__base}${route}`, { waitUntil: retenirCinzel ? 'domcontentloaded' : 'load' });
   await page.locator('.topbar').waitFor();
   await page.locator('main h1').first().waitFor({ timeout: 10_000 }).catch(() => undefined);
-  return { context, page };
+  return { context, page, libererCinzel };
 }
 
 /** Texte de la page à `taille` (comme la QA de L248 : après chargement), puis deux images pour la mise à jour. */
@@ -115,6 +132,14 @@ async function mesurerLogo(page: Page) {
       classes: [...document.querySelector('app-main-layout')!.classList].filter((c) => c.startsWith('barre-')).join(' '),
     };
   });
+}
+
+/**
+ * L284 — nombre de liens de la barre dont le nom ACCESSIBLE est exactement « Warhammer 40,000 » (rôle et nom calculés
+ * par Chromium : un `display: none` ou un `aria-hidden` posé sur « 40,000 » par le repli le ferait tomber à 0).
+ */
+function nomDuLienDuLogo(page: Page): Promise<number> {
+  return page.locator('.topbar').getByRole('link', { name: 'Warhammer 40,000', exact: true }).count();
 }
 
 /** Une largeur de fenêtre, puis deux images pour la mise à jour. */
@@ -344,9 +369,13 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
       expect(await page.locator('.menu-toggle .news-badge').textContent()).toBe('9+');
       const bad: string[] = [];
       let replis = 0;
+      let nomsAuRepli = 0;
       for (let width = cas.de; width <= cas.a; width += cas.pas) {
         await largeur(page, width);
         const m = await mesurerLogo(page);
+        // L284 : nom ACCESSIBLE du lien du logo (arbre d'accessibilité de Chromium, pas le textContent du titre) au
+        // premier repli — « 40,000 » masqué à l'écran doit rester lu.
+        if (m.court && !replis) nomsAuRepli = await nomDuLienDuLogo(page);
         if (m.court) replis++;
         if (width === 560 && m.echelle !== '1') bad.push(`560 px (cas Codex) : réduit ${JSON.stringify(m)}`);
         if (m.reductionInutile || !m.dansLaBarre || !m.marges || m.defile > 0) bad.push(`${width} px ${JSON.stringify(m)}`);
@@ -354,10 +383,51 @@ describe.skipIf(!built || !chromium)('en-tête — texte de la page à 200 % (na
       // Témoins : (a) à 100 %, deux lignes entières suffisent, aucun repli ; (b) le repli est bien ce qui joue.
       if (cas.min) expect(replis).toBeGreaterThan(0);
       else expect(replis).toBe(0);
-      // Nom du lien inchangé par le repli (« 40,000 » masqué à l'écran seulement).
-      expect(await page.locator('.brand strong').textContent()).toBe('Warhammer 40,000');
+      // Nom du lien inchangé par le repli (« 40,000 » masqué à l'écran seulement) : lu au premier repli, et à la fin.
+      if (cas.min) expect(nomsAuRepli).toBe(1);
+      expect(await nomDuLienDuLogo(page)).toBe(1);
       await context.close();
       expect(bad).toEqual([]);
     }, 180_000);
+  }
+
+  // L284 (revues de L282 du 04-12) : le logo réduit ou replié pour une police de secours large doit revenir à sa taille
+  // entière quand Cinzel, plus étroite à 200 %, arrive APRÈS le premier rendu. La barre, ses boutons (Inter coupée) et
+  // la fenêtre ne bougent pas : seul l'événement `loadingdone` (logo-une-ligne.ts, suivreLogo) le signale — sans lui,
+  // l'échelle de la police de secours reste posée (vérifié : 0,9 à 1040 px, repli « court » à 700 px). Mesuré
+  // (sonde) : avant Cinzel, 0,8 à 0,95 de 992 à 1120 px, repli à 700 px ; après, 1 partout.
+  for (const cas of [
+    { width: 1040, avant: (m: { echelle: string; court: boolean }) => m.echelle !== '1' && !m.court, temoin: 'réduit' },
+    { width: 700, avant: (m: { echelle: string; court: boolean }) => m.court, temoin: 'replié' },
+  ]) {
+    it(`R6 — 200 %, « 9+ », ${cas.width} px : ${cas.temoin} en police de secours large, taille entière à l'arrivée de Cinzel`, async () => {
+      const { context, page, libererCinzel } = await ouvrir(browser, '/about', cas.width, 16, 'secours-large', true);
+      // policeDeSecoursChargee attend document.fonts.ready, qui attendrait Cinzel : chargement de la seule police de secours.
+      expect(await page.evaluate(async () => {
+        await document.fonts.load('700 1em Georgia');
+        return [...document.fonts].some((f) => f.family.replace(/['"]/g, '') === 'Georgia' && f.status === 'loaded');
+      })).toBe(true);
+      await texte(page, '200%');
+      expect(await page.locator('.menu-toggle .news-badge').textContent()).toBe('9+');
+      const cinzelLa = () => page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/['"]/g, '') === 'Cinzel' && f.status === 'loaded'));
+      expect(await cinzelLa()).toBe(false);
+      const avant = await mesurerLogo(page);
+      // Témoin : la police de secours a bien fait réduire (ou replier) le logo, sinon le cas n'exercerait rien.
+      expect(cas.avant(avant), JSON.stringify(avant)).toBe(true);
+      expect(avant.dansLaBarre && avant.marges && avant.defile <= 0, JSON.stringify(avant)).toBe(true);
+      libererCinzel();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await cinzelLa()).toBe(true);
+      // Laisse passer l'événement et le réajustement (rendu sous charge) ; sans retour à 100 %, la mesure ci-dessous échoue.
+      await page.waitForFunction(() => {
+        const s = document.querySelector<HTMLElement>('.brand strong')!;
+        return !s.style.getPropertyValue('--logo-echelle') && !s.hasAttribute('data-court');
+      }, undefined, { timeout: 5_000 }).catch(() => undefined);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const apres = await mesurerLogo(page);
+      expect({ echelle: apres.echelle, court: apres.court, lignes: apres.lignes, dansLaBarre: apres.dansLaBarre, marges: apres.marges, defile: apres.defile }, JSON.stringify(apres))
+        .toEqual({ echelle: '1', court: false, lignes: 1, dansLaBarre: true, marges: true, defile: 0 });
+      await context.close();
+    }, 60_000);
   }
 });
