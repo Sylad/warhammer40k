@@ -178,6 +178,15 @@
 - Garde `logo-alignement-l283.e2e.spec.ts` (/plan, A1 à A5) : critère = écart d'ENCRE ; A4 = confinement à 768 px, police
   par défaut 20 px (CDP), 200 % ; A5 = Cinzel seule retenue (seul `loadingdone` signale le changement) ; gardes L282 à
   chaque mesure. Firefox vérifié à la main (playwright firefox installé localement, pas en CI).
-- Connu, hors L283 : à 320 px avec barre de défilement et la police de secours large artificielle, le bouton Menu dépasse
-  de 1,8 px (cas 4 de L282) — toléré nommément dans A2. À 20 px × 200 %, la BOÎTE du titre dépasse la barre (repli de
-  L282 à toute largeur), pas son encre.
+- 3e passe (revue r2, 04-12) — **le logo cède la place, jamais les boutons** : à 320 px, police de secours large, le
+  bouton Menu sortait de la barre (1,8 px sur dark-blue, 6 px sur Big-Blue : la marge dépendait du rendu des polices).
+  `.brand` est en `min-width: 0` : il rétrécit sous son mot le plus long, les boutons gardent leur marge par
+  construction. Le titre qui dépasse alors de `.brand` est un débordement pour `debordeDeLaBarre` ; `ajusterLogo` en
+  barre étroite : taille entière, repli « WARHAMMER », puis (nouveau) logo entier réduit de 95 à 75 %, repli réduit ;
+  quand rien ne tient (toute zone), repli à 75 % coupé d'une ellipse (`data-coupe`, `text-overflow`). La taille du logo
+  étroit lit donc `--logo-echelle` (4 règles). Polices du site à 100 % : rien ne change (vérifié par A6).
+- A2 n'a plus de tolérance de défilement. A6 : 320 et 390 px, 100 et 200 %, Cinzel, polices bloquées, polices de secours
+  à 125, 140 et 200 % (`policeDeSecoursLarge(page, agrandissement)`) : bouton Menu à sa marge, aucun défilement, logo
+  jamais sur les boutons, cibles ≥ 44 px, ellipse seulement avec le repli. À 200 % de texte et police à 200 %, les lignes
+  du logo se chevauchent (artefact de `size-adjust`, police qui n'existe sur aucun poste) : non corrigé.
+- À 20 px × 200 %, la BOÎTE du titre dépasse la barre (repli de L282 à toute largeur), pas son encre.

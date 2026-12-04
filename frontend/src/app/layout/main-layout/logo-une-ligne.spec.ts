@@ -103,11 +103,19 @@ describe('ajusterLogo (L282) — ne réduire que pour tenir sur une ligne ; repl
     expect(ajusterLogo(el, 'tiroir', m2)).toEqual({ echelle: 0.9, court: true });
   });
 
-  it('rien ne tient : repli à 75 %, le moins débordant', () => {
+  it('rien ne tient : repli à 75 %, coupé d’une ellipse (L283 r2) ; la coupe est retirée dès que le logo tient', () => {
     const el = document.createElement('strong');
-    expect(ajusterLogo(el, 'tiroir', fixes(2, true))).toEqual({ echelle: LOGO_ECHELLE_MIN, court: true });
+    expect(ajusterLogo(el, 'tiroir', fixes(2, true))).toEqual({ echelle: LOGO_ECHELLE_MIN, court: true, coupe: true });
     expect(el.style.getPropertyValue('--logo-echelle')).toBe('0.75');
     expect(el.hasAttribute('data-court')).toBe(true);
+    expect(el.hasAttribute('data-coupe')).toBe(true);
+    // Le repli qui tient n'est pas coupé, et la coupe d'avant est retirée (repli, logo entier, bureau).
+    expect(ajusterLogo(el, 'tiroir', { lignes: () => 2, deborde: (e) => !e.hasAttribute('data-court') })).toEqual({ echelle: 1, court: true });
+    expect(el.hasAttribute('data-coupe')).toBe(false);
+    ajusterLogo(el, 'etroite', fixes(2, true));
+    expect(el.hasAttribute('data-coupe')).toBe(true);
+    ajusterLogo(el, 'hors');
+    expect(el.hasAttribute('data-coupe')).toBe(false);
   });
 
   it('une réduction qui fait tenir sur une ligne passe avant les deux lignes et le repli', () => {
@@ -116,14 +124,53 @@ describe('ajusterLogo (L282) — ne réduire que pour tenir sur une ligne ; repl
     expect(ajusterLogo(el, 'tiroir', mesures)).toEqual({ echelle: 0.9, court: false });
   });
 
-  it('barre étroite : jamais réduit (deux lignes resserrées prévues), repli seulement s’il sort de la barre', () => {
+  it('barre étroite : taille entière tant qu’elle tient (deux lignes prévues), repli s’il sort de la barre, réduit ensuite seulement (L283 r2)', () => {
     const el = document.createElement('strong');
     let lignes = 0;
     expect(ajusterLogo(el, 'etroite', { lignes: () => (lignes++, 2), deborde: () => false })).toEqual({ echelle: 1, court: false });
     expect(lignes).toBe(0);
     expect(ajusterLogo(el, 'etroite', { lignes: () => 2, deborde: (e) => !e.hasAttribute('data-court') })).toEqual({ echelle: 1, court: true });
-    expect(ajusterLogo(el, 'etroite', fixes(2, true))).toEqual({ echelle: 1, court: true }); // jamais d'échelle
     expect(el.style.getPropertyValue('--logo-echelle')).toBe('');
+    // L283 r2 (avant : « jamais d'échelle », le repli débordant restait posé à taille entière et poussait le bouton
+    // Menu hors de la barre). Le repli à taille entière ne tient pas : le logo ENTIER réduit passe avant le repli réduit.
+    const vus: string[] = [];
+    const sous = (seuilEntier: number, seuilCourt: number): MesuresLogo => ({
+      lignes: () => 2,
+      deborde: (e) => {
+        vus.push(`${e.hasAttribute('data-court') ? 'court' : 'entier'} ${echelleDe(e)}`);
+        return echelleDe(e) > (e.hasAttribute('data-court') ? seuilCourt : seuilEntier) + 1e-9;
+      },
+    });
+    expect(ajusterLogo(el, 'etroite', sous(0.9, 0.95))).toEqual({ echelle: 0.9, court: false });
+    expect(vus).toEqual(['entier 1', 'court 1', 'entier 0.95', 'entier 0.9']);
+    expect(el.style.getPropertyValue('--logo-echelle')).toBe('0.9');
+    // Logo entier trop large (ou trop haut) à toute échelle : repli à la plus grande échelle qui tient.
+    expect(ajusterLogo(el, 'etroite', sous(0.5, 0.8))).toEqual({ echelle: 0.8, court: true });
+    // À la limite : tient juste à 75 % (pas de coupe), ne tient plus à 75 % (coupe).
+    expect(ajusterLogo(el, 'etroite', sous(0.5, LOGO_ECHELLE_MIN))).toEqual({ echelle: LOGO_ECHELLE_MIN, court: true });
+    expect(el.hasAttribute('data-coupe')).toBe(false);
+    expect(ajusterLogo(el, 'etroite', sous(0.5, 0.7))).toEqual({ echelle: LOGO_ECHELLE_MIN, court: true, coupe: true });
+    expect(el.hasAttribute('data-coupe')).toBe(true);
+  });
+
+  it('debordeDeLaBarre (L283 r2) : le titre qui dépasse de son lien rétréci déborde, à ½ px près', () => {
+    const barre = document.createElement('header');
+    barre.className = 'topbar';
+    const lien = document.createElement('a');
+    const el = document.createElement('strong');
+    lien.append(el);
+    barre.append(lien);
+    const boite = (left: number, right: number) => () => ({ left, right, top: 10, bottom: 40, width: right - left, height: 30 }) as DOMRect;
+    barre.getBoundingClientRect = () => ({ left: 0, right: 320, top: 0, bottom: 70, width: 320, height: 70 }) as DOMRect;
+    lien.getBoundingClientRect = boite(12, 200);
+    el.getBoundingClientRect = boite(40, 200.5);
+    expect(debordeDeLaBarre(el)).toBe(false);
+    el.getBoundingClientRect = boite(40, 200.6);
+    expect(debordeDeLaBarre(el)).toBe(true);
+    // Titre dans son lien, mais lien hors des marges de la barre (contrôle d'avant, gardé).
+    el.getBoundingClientRect = boite(40, 190);
+    lien.getBoundingClientRect = boite(-2, 200);
+    expect(debordeDeLaBarre(el)).toBe(true);
   });
 
   it('le repli est retiré au réajustement suivant quand le logo tient de nouveau', () => {

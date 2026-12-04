@@ -19,8 +19,16 @@
  *  3. sinon (taille minimale de police du navigateur : la réduction ne descend plus, deux lignes de 42 px = 84 px dans
  *     une barre de 70 de 992 à 1120 px, 200 %, « 9+ »), repli : « 40,000 » masqué à l'écran (`data-court`, toujours lu
  *     par les lecteurs d'écran : nom du lien inchangé), plus grande échelle où « WARHAMMER » tient dans la barre ;
- *  4. rien ne tient : repli à 75 %, le moins débordant.
- * Barre étroite : pas d'échelle (deux lignes resserrées prévues), seulement le repli 3 si le logo sort de la barre.
+ *  4. rien ne tient : repli à 75 %, coupé d'une ellipse (`data-coupe`, L283 r2 ci-dessous).
+ * Barre étroite : taille entière (deux lignes resserrées prévues), puis le repli 3 si le logo sort de la barre ; L283 r2 :
+ * s'il en sort encore, la réduction y joue aussi (logo entier, puis repli), puis 4.
+ *
+ * L283 r2 (revue : à 320 px, police de secours large, le bouton Menu sortait de la barre de 1,8 px sur une machine, de
+ * 6 px sur une autre) — le logo cède la place, jamais les boutons, et cela ne dépend plus du rendu des polices :
+ * `.brand` peut rétrécir sous son mot le plus long (`min-width: 0`), les boutons restent donc dans les marges de la
+ * barre PAR CONSTRUCTION ; le titre qui dépasse alors de `.brand` (il passerait sur les boutons) est mesuré comme un
+ * débordement (`debordeDeLaBarre`) et traité par les étapes ci-dessus ; quand rien ne tient, le repli est coupé d'une
+ * ellipse dans la place qui reste (`data-coupe`), au lieu de déborder.
  */
 export const LOGO_ECHELLE_MIN = 0.75;
 export const LOGO_PAS = 0.05;
@@ -38,6 +46,8 @@ export interface AjustementLogo {
   echelle: number;
   /** Repli : « 40,000 » masqué à l'écran. */
   court: boolean;
+  /** Rien ne tient (4) : repli coupé d'une ellipse dans la place qui reste. Absent sinon. */
+  coupe?: true;
 }
 
 /** Nombre de lignes du texte de `el` (rectangles de ligne de son contenu, une ligne par sommet distinct). */
@@ -52,10 +62,16 @@ export function lignesDuTexte(el: HTMLElement): number {
   return Math.max(1, sommets.size);
 }
 
+/** L283 r2 — le titre (boîte `l`) dépasse à droite de son lien `.brand`, rétréci pour laisser les boutons en place. */
+function horsDuLien(el: HTMLElement, l: DOMRect): boolean {
+  const lien = el.parentElement?.getBoundingClientRect();
+  return !!lien && lien.height > 0 && l.right > lien.right + 0.5;
+}
+
 /**
  * Le logo sort-il de la barre (`.topbar`) ? En hauteur, ou en largeur : un enfant de la barre (logo, boutons) hors de
- * ses marges intérieures — le mot le plus long du logo, trop large, pousse les boutons dehors. ½ px de tolérance,
- * comme les gardes e2e.
+ * ses marges intérieures, ou (L283 r2) le titre hors de son lien `.brand`, qui a rétréci pour laisser les boutons en
+ * place — le mot le plus long du logo, trop large, passerait sur eux. ½ px de tolérance, comme les gardes e2e.
  */
 export function debordeDeLaBarre(el: HTMLElement): boolean {
   const barre = el.closest('.topbar');
@@ -65,6 +81,7 @@ export function debordeDeLaBarre(el: HTMLElement): boolean {
   // Sans mise en page (jsdom) : boîtes vides, rien ne déborde.
   if (l.height === 0 || b.height === 0) return false;
   if (l.top < b.top - 0.5 || l.bottom > b.bottom + 0.5) return true;
+  if (horsDuLien(el, l)) return true;
   const cs = getComputedStyle(barre);
   const gauche = b.left + (parseFloat(cs.paddingLeft) || 0) - 0.5;
   const droite = b.right - (parseFloat(cs.paddingRight) || 0) + 0.5;
@@ -83,29 +100,48 @@ const ECHELLES: readonly number[] = (() => {
   return e;
 })();
 
-function poser(strong: HTMLElement, echelle: number, court: boolean): void {
+function poser(strong: HTMLElement, echelle: number, court: boolean, coupe = false): void {
   if (echelle === 1) strong.style.removeProperty('--logo-echelle');
   else strong.style.setProperty('--logo-echelle', String(echelle));
-  if (court) strong.setAttribute('data-court', '');
-  else strong.removeAttribute('data-court');
+  strong.toggleAttribute('data-court', court);
+  strong.toggleAttribute('data-coupe', coupe);
 }
+
+/** Une étape de l'ajustement : logo entier ou replié, sur une ligne exigée ou non, aux échelles données. */
+interface Etape {
+  court: boolean;
+  uneLigne: boolean;
+  echelles: readonly number[];
+}
+
+const ETAPES: Record<Exclude<ZoneLogo, 'hors'>, readonly Etape[]> = {
+  tiroir: [
+    { court: false, uneLigne: true, echelles: ECHELLES },
+    { court: false, uneLigne: false, echelles: ECHELLES },
+    { court: true, uneLigne: false, echelles: ECHELLES },
+  ],
+  // Barre étroite : la taille entière d'abord, logo entier puis repli ; la réduction ne vient qu'après (L283 r2).
+  etroite: [
+    { court: false, uneLigne: false, echelles: [1] },
+    { court: true, uneLigne: false, echelles: [1] },
+    { court: false, uneLigne: false, echelles: ECHELLES.slice(1) },
+    { court: true, uneLigne: false, echelles: ECHELLES.slice(1) },
+  ],
+};
 
 /** Ajuste le logo `strong` selon la zone de la barre ; tout est remis à zéro puis remesuré à chaque appel. */
 export function ajusterLogo(strong: HTMLElement, zone: ZoneLogo, mesures: MesuresLogo = MESURES): AjustementLogo {
   poser(strong, 1, false);
   if (zone === 'hors') return { echelle: 1, court: false };
-  const echelles = zone === 'tiroir' ? ECHELLES : [1];
-  const essayer = (court: boolean, uneLigne: boolean): AjustementLogo | null => {
+  for (const { court, uneLigne, echelles } of ETAPES[zone]) {
     for (const echelle of echelles) {
       poser(strong, echelle, court);
       if ((!uneLigne || mesures.lignes(strong) <= 1) && !mesures.deborde(strong)) return { echelle, court };
     }
-    return null;
-  };
-  const choix = (zone === 'tiroir' ? essayer(false, true) : null) ?? essayer(false, false) ?? essayer(true, false);
-  if (choix) return choix;
-  // Rien ne tient (4) : le repli à la plus petite échelle, le moins débordant, reste posé.
-  return { echelle: echelles[echelles.length - 1], court: true };
+  }
+  // Rien ne tient (4) : le repli à la plus petite échelle, coupé d'une ellipse dans la place qui reste.
+  poser(strong, LOGO_ECHELLE_MIN, true, true);
+  return { echelle: LOGO_ECHELLE_MIN, court: true, coupe: true };
 }
 
 /**

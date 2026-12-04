@@ -391,7 +391,7 @@ import { suivreLogo } from './logo-une-ligne';
     }
     .nav a { white-space: nowrap; }
     .topbar { gap: 16px; }
-    .brand { margin-right: auto; }
+    .brand { margin-right: auto; min-width: 0; } .brand strong[data-coupe] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* L283 r2 : le lien du logo rétrécit sous son mot le plus long, les boutons ne sont jamais poussés hors de la barre ; titre mesuré et réduit, coupé d'une ellipse en dernier recours (logo-une-ligne.ts) */
     .topbar-actions { display: flex; align-items: center; gap: 10px; }
     .menu-toggle, .drawer-close {
       display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
@@ -471,7 +471,7 @@ import { suivreLogo } from './logo-une-ligne';
          le bouton ; même à 8 px, la barre était pleine de 328 à 336 px : « Menu » revient à 21,5em (ci-dessous). */
       .nav-search-btn { padding: 0 8px; }
       .brand { gap: 8px; }
-      .brand strong { font-size: 1.05rem; }
+      .brand strong { font-size: calc(1.05rem * var(--logo-echelle, 1)); } /* L283 r2 : échelle aussi en barre étroite */
       .nav-search-kbd { display: none; }
       .menu-toggle { padding: 0 10px; min-width: 44px; justify-content: center; }
       /* L30 : avec la pastille, « ☰ + pastille » — le mot reste le nom accessible (aria-label). */
@@ -518,7 +518,7 @@ import { suivreLogo } from './logo-une-ligne';
     :host(.barre-etroite) .topbar-actions { gap: 6px; }
     :host(.barre-etroite) .nav-search-btn { padding: 0 8px; }
     :host(.barre-etroite) .brand { gap: 8px; }
-    :host(.barre-etroite) .brand strong { font-size: 1.05rem; }
+    :host(.barre-etroite) .brand strong { font-size: calc(1.05rem * var(--logo-echelle, 1)); }
     :host(.barre-etroite) .nav-search-kbd { display: none; }
     :host(.barre-etroite) .menu-toggle { padding: 0 10px; min-width: 44px; justify-content: center; }
     :host(.barre-etroite) .menu-toggle.has-badge .menu-word { display: none; }
@@ -545,7 +545,7 @@ import { suivreLogo } from './logo-une-ligne';
     :host(.texte-agrandi.barre-etroite) .drawer a { letter-spacing: 0.06em; overflow-wrap: anywhere; }
     :host(.texte-agrandi) .drawer-head, :host(.texte-plus-grand) .drawer-head { flex-wrap: wrap; gap: 8px; }
     :host(.texte-agrandi.barre-etroite) .brand strong {
-      font-size: min(1.05rem, 7.5vw); letter-spacing: 0.04em; line-height: 1.05; overflow-wrap: anywhere;
+      font-size: calc(min(1.05rem, 7.5vw) * var(--logo-echelle, 1)); letter-spacing: 0.04em; line-height: 1.05; overflow-wrap: anywhere;
     }
     /* L253 : variante étroite pour la police du NAVIGATEUR agrandie (texte-plus-grand ; texte-agrandi, relatif à elle,
        n'est pas posé) — 32 px : la barre défilait de 74 px à 320 px. Media query de 31em (comme le reste de la barre :
@@ -555,7 +555,7 @@ import { suivreLogo } from './logo-une-ligne';
       :host(.texte-plus-grand) .drawer { width: min(20rem, 92vw); padding-inline: 12px; }
       :host(.texte-plus-grand) .drawer a { letter-spacing: 0.06em; overflow-wrap: anywhere; }
       :host(.texte-plus-grand) .brand strong {
-        font-size: min(1.05rem, 7.5vw); letter-spacing: 0.04em; line-height: 1.05; overflow-wrap: anywhere;
+        font-size: calc(min(1.05rem, 7.5vw) * var(--logo-echelle, 1)); letter-spacing: 0.04em; line-height: 1.05; overflow-wrap: anywhere;
       }
     }
   `],

@@ -45,7 +45,9 @@ export function cinzelChargee(page: Page): Promise<boolean> {
  */
 export const POLICE_SECOURS_LARGE = { famille: 'Georgia', fichier: 'inter-latin.woff2', agrandissement: 125 } as const;
 
-export async function policeDeSecoursLarge(page: Page): Promise<void> {
+/** `agrandissement` (%, L283 r2) : une police de secours plus large encore que le cas de L281, pour prouver qu'une marge
+ *  de la barre ne dépend pas du rendu des polices. */
+export async function policeDeSecoursLarge(page: Page, agrandissement: number = POLICE_SECOURS_LARGE.agrandissement): Promise<void> {
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
   const { DIST } = await import('./dist-server');
@@ -53,7 +55,7 @@ export async function policeDeSecoursLarge(page: Page): Promise<void> {
   await bloquerPolicesWeb(page);
   await page.route('**/l281-secours-large.woff2', (r) => r.fulfill({ body, contentType: 'font/woff2' }));
   const css = `@font-face { font-family: ${POLICE_SECOURS_LARGE.famille}; src: url(/l281-secours-large.woff2) format('woff2');`
-    + ` font-weight: 100 900; size-adjust: ${POLICE_SECOURS_LARGE.agrandissement}%; }`;
+    + ` font-weight: 100 900; size-adjust: ${agrandissement}%; }`;
   await page.addInitScript((regle) => {
     const poser = () => {
       const s = document.createElement('style');

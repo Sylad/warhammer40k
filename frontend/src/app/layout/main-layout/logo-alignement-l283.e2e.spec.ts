@@ -14,7 +14,10 @@
 //   A4 — r1 (majeur) : l'encre de l'icône ne sort JAMAIS de la barre, ni en haut ni en bas (Firefox, 768 px, police par
 //        défaut 20 px, 200 % : le décalage coupait le haut du glyphe) — l'icône entière prime sur l'alignement, ce qui
 //        arrive à 200 % au téléphone et à la tablette : là, seul le confinement est exigé ;
-//   A5 — r1 : Cinzel arrivée APRÈS le premier rendu (polices retenues) : l'écart revient à ≤ 1 px une fois chargée.
+//   A5 — r1 : Cinzel arrivée APRÈS le premier rendu (polices retenues) : l'écart revient à ≤ 1 px une fois chargée ;
+//   A6 — r2 (majeur) : à 320 et 390 px, texte à 100 % et 200 %, le bouton Menu n'est JAMAIS poussé hors de la barre,
+//        quelle que soit la largeur de la police de secours (1,8 px de défilement sur une machine, 6 px sur une autre
+//        avant) : c'est le logo qui cède — réduit, puis replié, puis coupé d'une ellipse — sans passer sur les boutons.
 // Chaque mesure garde aussi L282 : barre de 70 px, aucun défilement horizontal, titre sur une ligne hors barre étroite
 // (sauf A2, où les deux lignes de L282 sont voulues), titre dans la hauteur de la barre.
 // Avant L283 (Cinzel, 1440 px, 100 %) : icône 1,5 px trop BAS ; 390 px : 5,5 px ; 200 % : 10 à 15 px trop bas.
@@ -37,7 +40,9 @@ try {
   chromium = null;
 }
 
-type Polices = 'cinzel' | 'secours-large' | 'bloquees' | 'cinzel-retenue';
+type Polices = 'cinzel' | 'secours-large' | 'secours-tres-large' | 'secours-enorme' | 'bloquees' | 'cinzel-retenue';
+/** Agrandissement (%) des polices de secours artificielles : 125 = cas de L281 ; au-delà, r2 (A6). */
+const SECOURS: Partial<Record<Polices, number>> = { 'secours-large': 125, 'secours-tres-large': 140, 'secours-enorme': 200 };
 
 interface Ouverte {
   context: BrowserContext;
@@ -56,7 +61,7 @@ async function ouvrir(browser: Browser, width: number, polices: Polices, policeD
   }
   // Pastille « 9+ » (bouton Menu le plus large, logo le plus serré).
   await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-01-01', slugs: [] })));
-  if (polices === 'secours-large') await policeDeSecoursLarge(page);
+  if (SECOURS[polices]) await policeDeSecoursLarge(page, SECOURS[polices]);
   if (polices === 'bloquees') await bloquerPolicesWeb(page);
   // Cinzel seule retenue : Inter arrive à l'heure, la barre et ses boutons ne bougent pas ; seul le titre change, que
   // seul le chargement de police (`loadingdone` de logo-une-ligne.ts) signale.
@@ -72,7 +77,7 @@ async function ouvrir(browser: Browser, width: number, polices: Polices, policeD
   // Cinzel retenue : la page n'atteint pas « load » avant sa libération.
   await page.goto(`${(globalThis as { __base?: string }).__base}/plan`, { waitUntil: polices === 'cinzel-retenue' ? 'domcontentloaded' : 'load' });
   await page.locator('.topbar').waitFor();
-  if (polices === 'secours-large') expect(await policeDeSecoursChargee(page)).toBe(true);
+  if (SECOURS[polices]) expect(await policeDeSecoursChargee(page)).toBe(true);
   if (polices === 'cinzel') expect(await cinzelChargee(page)).toBe(true);
   if (polices !== 'cinzel-retenue') await page.evaluate(() => document.fonts.ready);
   return { context, page, liberer };
@@ -293,14 +298,8 @@ describe.skipIf(!built || !chromium)('barre — fleur de lys centrée sur le tit
     for (let width = 320; width <= 760; width += 8) {
       await regler(page, width, '100%');
       const m = await mesurer(page);
-      // Défaut ANTÉRIEUR connu, hors L283 (relevé par cette garde en r1) : à 320 px, barre de défilement visible (314 px
-      // utiles), la police de secours large artificielle met la barre dans le cas 4 de L282 (« rien ne tient », repli
-      // posé) et le bouton Menu dépasse de 1,8 px. `translate` ne change pas la mise en page : même débordement sans
-      // L283. Toléré à cette seule largeur et à ≤ 2 px, signalé au lead ; partout ailleurs, aucun défilement.
-      const toleranceX = width === 320 && m.court && m.debordeX <= 2;
-      // 100 % : jamais borné.
-      const e = (m.aigle ? ecartsStricts(m, { deuxLignes: true }) : ecartsL282(m, { deuxLignes: true }))
-        .filter((x) => !(toleranceX && x.startsWith('défilement horizontal')));
+      // 100 % : jamais borné. r2 : plus aucun défilement toléré à 320 px (le logo cède la place, cas A6).
+      const e = m.aigle ? ecartsStricts(m, { deuxLignes: true }) : ecartsL282(m, { deuxLignes: true });
       if (m.aigle && m.echelle !== '1') vus.reduit++;
       if (m.aigle && m.lignes > 1) vus.deuxLignes++;
       if (e.length) bad.push(`${width} px ${e.join(', ')} ${JSON.stringify(m)}`);
@@ -386,4 +385,79 @@ describe.skipIf(!built || !chromium)('barre — fleur de lys centrée sur le tit
     }
     expect(bad).toEqual([]);
   }, 120_000);
+
+  // r2 (majeur) : la place du bouton Menu ne dépend plus de la largeur du logo. `.brand` peut rétrécir sous son mot le
+  // plus long (min-width: 0) : les boutons restent dans les marges de la barre PAR CONSTRUCTION, et le logo qui
+  // dépasserait de sa boîte est MESURÉ puis réduit (barre étroite comprise), replié, enfin coupé d'une ellipse.
+  // Les polices de secours à 140 % et 200 % n'existent sur aucun poste : elles prouvent que la marge ne dépend pas de la
+  // police (à 200 % de texte, leurs lignes se chevauchent — interligne compté sur la taille, glyphes deux fois plus
+  // grands : artefact de `size-adjust`, seules les marges horizontales y sont jugées).
+  it('A6 — r2 : 320 et 390 px, 100 % et 200 %, toute police : Menu dans la barre, le logo cède sans passer dessus', async () => {
+    const bad: string[] = [];
+    const vus = { reduit: 0, coupe: 0, entier: 0 };
+    for (const polices of ['cinzel', 'bloquees', 'secours-large', 'secours-tres-large', 'secours-enorme'] as const) {
+      const { context, page } = await ouvrir(browser, 320, polices);
+      for (const taille of ['100%', '200%']) {
+        for (const width of [320, 390]) {
+          await regler(page, width, taille);
+          const m = await mesurer(page);
+          const b = await page.evaluate(() => {
+            const barre = document.querySelector('.topbar')!;
+            const cs = getComputedStyle(barre);
+            const rb = barre.getBoundingClientRect();
+            const strong = document.querySelector<HTMLElement>('.brand strong')!;
+            const actions = document.querySelector('.topbar-actions')!.getBoundingClientRect();
+            const menu = document.querySelector('.menu-toggle')!.getBoundingClientRect();
+            const loupe = document.querySelector('.nav-search-btn')!.getBoundingClientRect();
+            // Encre du titre : rectangles de ligne du texte visible, bornés par la boîte du titre quand elle le coupe.
+            const coupe = strong.hasAttribute('data-coupe');
+            const r = document.createRange();
+            // Texte VISIBLE : « 40,000 » masqué par le repli est hors flux, ses rectangles ne comptent pas.
+            if (strong.hasAttribute('data-court')) r.selectNodeContents(strong.firstChild!);
+            else r.selectNodeContents(strong);
+            let droiteTexte = -Infinity;
+            for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) droiteTexte = Math.max(droiteTexte, q.right);
+            const boite = strong.getBoundingClientRect();
+            return {
+              // Marge droite restante du bouton Menu (≥ 0 : dans la boîte de contenu de la barre).
+              margeMenu: rb.right - parseFloat(cs.paddingRight) - menu.right,
+              margeGauche: document.querySelector('.brand')!.getBoundingClientRect().left - rb.left - parseFloat(cs.paddingLeft),
+              // Place entre le logo visible et les boutons (≥ 0 : le logo ne passe pas dessus).
+              ecartLogo: actions.left - (coupe ? boite.right : droiteTexte),
+              menu: [menu.width, menu.height],
+              loupe: [loupe.width, loupe.height],
+              coupe,
+              largeurTitre: boite.width,
+              fenetre: document.documentElement.clientWidth,
+              droiteMenu: menu.right,
+            };
+          });
+          const e = ecartsL282(m, { deuxLignes: true });
+          if (b.margeMenu < -0.01) e.push(`bouton Menu hors de la marge de ${-b.margeMenu} px`);
+          if (b.droiteMenu > b.fenetre) e.push('bouton Menu hors de la fenêtre');
+          if (b.margeGauche < -0.01) e.push('logo hors de la marge gauche');
+          if (b.ecartLogo < -0.5) e.push(`logo sur les boutons de ${-b.ecartLogo} px`);
+          // Les boutons ne cèdent rien : Menu ≥ 44 × 44, loupe ≥ 24 de large et 44 de haut (L219, search-hint).
+          if (b.menu[0] < 44 || b.menu[1] < 44 || b.loupe[0] < 24 || b.loupe[1] < 44) e.push(`cibles ${b.menu} / ${b.loupe}`);
+          // L'ellipse est le DERNIER recours : jamais sans le repli, et il reste de quoi lire.
+          if (b.coupe && !m.court) e.push('coupé sans repli');
+          if (b.coupe && b.largeurTitre < 24) e.push(`titre coupé à ${b.largeurTitre} px`);
+          // L'autre côté de la règle : avec les polices du site, à 100 %, le logo ne cède RIEN.
+          if (polices === 'cinzel' && taille === '100%') {
+            if (m.echelle !== '1' || m.court || b.coupe) e.push('logo réduit sans nécessité');
+            else vus.entier++;
+          }
+          if (m.echelle !== '1') vus.reduit++;
+          if (b.coupe) vus.coupe++;
+          if (e.length) bad.push(`${polices} ${width} px ${taille} ${e.join(', ')} ${JSON.stringify({ ...m, ...b })}`);
+        }
+      }
+      await context.close();
+    }
+    expect(bad).toEqual([]);
+    // Témoins : chaque recours a été exercé, et le cas sans recours aussi.
+    expect(vus.entier).toBe(2);
+    expect(vus.reduit).toBeGreaterThan(0);
+    expect(vus.coupe).toBeGreaterThan(0);
+  }, 240_000);
 });

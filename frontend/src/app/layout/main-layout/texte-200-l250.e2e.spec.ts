@@ -73,7 +73,6 @@ async function mesurerLogo(page: Page) {
     const strong = document.querySelector<HTMLElement>('.brand strong')!;
     const l = strong.getBoundingClientRect();
     const cs = getComputedStyle(barre);
-    const actions = document.querySelector('.topbar-actions')!.getBoundingClientRect();
     const d = document.documentElement;
     // Lignes du texte VISIBLE (sommets distincts des rectangles de ligne ; interligne « normal » à 100 %) : « 40,000 »
     // masqué par le repli de L282 n'est pas compté.
@@ -86,6 +85,12 @@ async function mesurerLogo(page: Page) {
       for (const q of r.getClientRects()) if (q.width > 0 && q.height > 0) sommets.add(Math.round(q.top));
     }
     const echelle = strong.style.getPropertyValue('--logo-echelle') || '1';
+    // L283 r2 : les boutons ne sont plus poussés hors des marges par un logo trop large (`.brand` rétrécit) ; le même
+    // manque de place se lit désormais au titre qui dépasse de son lien — il passerait sur les boutons. Les deux
+    // formes sont jugées ensemble : boutons dans les marges ET titre dans son lien.
+    const lien = strong.parentElement!;
+    const tient = () => document.querySelector('.topbar-actions')!.getBoundingClientRect().right <= b.right - parseFloat(cs.paddingRight) + 0.5
+      && strong.getBoundingClientRect().right <= lien.getBoundingClientRect().right + 0.5;
     // L282 : une réduction qui ne met pas le logo entier sur une ligne doit être NÉCESSAIRE — l'échelle juste au-dessus
     // (5 % de plus) sortirait de la barre ou pousserait les boutons hors des marges. Essayée ici, puis remise.
     let reductionInutile = false;
@@ -93,15 +98,14 @@ async function mesurerLogo(page: Page) {
       const dessus = Math.round((parseFloat(echelle) + 0.05) * 100) / 100;
       strong.style.setProperty('--logo-echelle', String(dessus));
       const l2 = strong.getBoundingClientRect();
-      const a2 = document.querySelector('.topbar-actions')!.getBoundingClientRect();
-      reductionInutile = l2.top >= b.top - 0.5 && l2.bottom <= b.bottom + 0.5 && a2.right <= b.right - parseFloat(cs.paddingRight) + 0.5;
+      reductionInutile = l2.top >= b.top - 0.5 && l2.bottom <= b.bottom + 0.5 && tient();
       strong.style.setProperty('--logo-echelle', echelle);
     }
     return {
       lignes: sommets.size,
       reductionInutile,
       dansLaBarre: l.top >= b.top - 0.5 && l.bottom <= b.bottom + 0.5,
-      marges: actions.right <= b.right - parseFloat(cs.paddingRight) + 0.5,
+      marges: tient(),
       defile: d.scrollWidth - d.clientWidth,
       // Diagnostic (L281) : échelle posée sur le logo et classes de seuil de l'hôte au moment de la mesure.
       echelle,
