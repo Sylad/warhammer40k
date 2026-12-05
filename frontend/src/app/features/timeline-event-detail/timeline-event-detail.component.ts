@@ -7,6 +7,7 @@ import type { TimelineEvent, TimelineEra } from '../../core/models/models';
 import { LoadErrorComponent } from '../../shared/components/load-error/load-error.component';
 import { toSafeSignal } from '../../shared/safe-signal';
 import { tagLabel } from '../../core/utils/timeline-tags';
+import { longestWord } from '../../shared/longest-word';
 
 const ERA_LABEL: Record<TimelineEra, string> = {
   'pre-imperium': 'Pré-Imperium',
@@ -32,7 +33,7 @@ const ERA_LABEL: Record<TimelineEra, string> = {
             <span class="hero-era">{{ eraLabel(e.era) }}</span>
             <span class="hero-date">{{ e.date }}</span>
           </div>
-          <h1>{{ e.title }}</h1>
+          <h1 [style.--longest-word]="longestWord(e.title)">{{ e.title }}</h1>
           <p class="hero-short">{{ e.shortDescription }}</p>
         </div>
       </section>
@@ -86,6 +87,8 @@ const ERA_LABEL: Record<TimelineEra, string> = {
   styleUrls: ['../ship-detail/ship-detail.component.scss'],
 })
 export class TimelineEventDetailComponent {
+  /** L236/t3 : `--longest-word` du h1, borné par `fit-title` (ship-detail / lore-ships .scss) à 320 px. */
+  readonly longestWord = longestWord;
   private readonly service = inject(WarhammerService);
   private readonly pages = inject(PageTitleService);
   private readonly route = inject(ActivatedRoute);

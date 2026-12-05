@@ -8,6 +8,7 @@ import { LoadErrorComponent } from '../../shared/components/load-error/load-erro
 import { pageCiblee } from '../../core/utils/page-ciblee';
 import { toSafeSignal } from '../../shared/safe-signal';
 import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
+import { longestWord } from '../../shared/longest-word';
 
 const CATEGORY_LABEL: Record<SaintCategory, string> = {
   'living-saint': 'Sainte Vivante',
@@ -30,7 +31,7 @@ const CATEGORY_LABEL: Record<SaintCategory, string> = {
             <span class="hero-class">{{ categoryLabel(s.category) }}</span>
             <span class="hero-size">{{ s.era }}</span>
           </div>
-          <h1>{{ s.name }}</h1>
+          <h1 [style.--longest-word]="longestWord(s.name)">{{ s.name }}</h1>
           @if (s.epithet) { <p class="hero-epithet">{{ s.epithet }}</p> }
           <p class="hero-faction">{{ s.ordoOrChapter }}</p>
         </div>
@@ -129,6 +130,8 @@ const CATEGORY_LABEL: Record<SaintCategory, string> = {
   styleUrls: ['../ship-detail/ship-detail.component.scss'],
 })
 export class SaintDetailComponent {
+  /** L236/t3 : `--longest-word` du h1, borné par `fit-title` (ship-detail / lore-ships .scss) à 320 px. */
+  readonly longestWord = longestWord;
   private readonly service = inject(WarhammerService);
   private readonly pages = inject(PageTitleService);
   private readonly route = inject(ActivatedRoute);

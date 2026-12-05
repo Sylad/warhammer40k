@@ -23,7 +23,7 @@ const CATEGORY_LABEL: Record<GodMachineCategory, string> = {
     <a class="back-btn" routerLink="/lore">← RETOUR AU CODEX</a>
 
     <header class="hero">
-      <h1>Titans, Chevaliers & Dieux-Machines</h1>
+      <h1 [style.--longest-word]="10">Titans, Chevaliers & Dieux-Machines</h1>
       <p class="lead">
         Cathédrales-machines ambulantes, walkers chevaleresques pilotés par la noblesse, robots cybernétiques
         sans âme — la guerre à grande échelle dans Warhammer 40,000 se mène avec ces géants de métal sacralisé.

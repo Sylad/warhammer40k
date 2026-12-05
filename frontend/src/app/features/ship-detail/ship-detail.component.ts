@@ -8,6 +8,7 @@ import { LoadErrorComponent } from '../../shared/components/load-error/load-erro
 import { toSafeSignal } from '../../shared/safe-signal';
 import { factionLabel } from '../../core/utils/faction-label';
 import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
+import { longestWord } from '../../shared/longest-word';
 
 @Component({
   selector: 'app-ship-detail',
@@ -23,7 +24,7 @@ import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
           <div class="hero-eyebrow">
             <span class="hero-class">{{ s.class }}</span>
           </div>
-          <h1>{{ s.name }}</h1>
+          <h1 [style.--longest-word]="longestWord(s.name)">{{ s.name }}</h1>
           @if (s.epithet) { <p class="hero-epithet">{{ s.epithet }}</p> }
           <p class="hero-faction">{{ s.factionName }}</p>
           <div class="hero-status">
@@ -139,6 +140,8 @@ import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
   styleUrls: ['./ship-detail.component.scss'],
 })
 export class ShipDetailComponent {
+  /** L236/t3 : `--longest-word` du h1, borné par `fit-title` (ship-detail / lore-ships .scss) à 320 px. */
+  readonly longestWord = longestWord;
   private readonly service = inject(WarhammerService);
   private readonly pages = inject(PageTitleService);
   private readonly route = inject(ActivatedRoute);

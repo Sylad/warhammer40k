@@ -44,8 +44,8 @@ describe('fiche unité : téléphone', () => {
     expect(declarations('.sp-info', media)['order']).toBe('-1');
   });
 
-  it('Informations clés tient sur deux colonnes', () => {
-    expect(declarations('.sp-info-rows', media)['grid-template-columns']).toBe('repeat(2, minmax(0, 1fr))');
+  it('Informations clés tient sur deux colonnes, une seule quand une colonne aurait moins de 9rem (L236/t3, 320 px)', () => {
+    expect(declarations('.sp-info-rows', media)['grid-template-columns']).toBe('repeat(auto-fit, minmax(min(9rem, 100%), 1fr))');
   });
 
   it('une valeur longue d\'Informations clés se coupe dans sa colonne au lieu de chevaucher la voisine', () => {

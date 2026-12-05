@@ -24,7 +24,7 @@ const CATEGORY_LABEL: Record<SaintCategory, string> = {
     <a class="back-btn" routerLink="/lore">← RETOUR AU CODEX</a>
 
     <header class="hero">
-      <h1>Saintes & Saints de l'Imperium</h1>
+      <h1 [style.--longest-word]="10">Saintes & Saints de l'Imperium</h1>
       <p class="lead">
         L'Imperial Cult vénère ses Saintes Vivantes, ses canonisés à titre posthume, ses Ecclésiarques réformateurs.
         Chaque Saint manifeste un fragment de la grâce de l'Empereur — par miracles, par martyres, par la simple

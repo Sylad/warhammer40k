@@ -2360,6 +2360,9 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "gap": "10px",
     "grid-template-columns": "repeat(2, minmax(0, 1fr))",
   },
+  "@media (max-width: 760px) .art-title": {
+    "font-size": "clamp(14px, 4.375vw, 16px)",
+  },
   "@media (max-width: 760px) .gallery-page": {
     "width": "auto",
   },
@@ -3641,6 +3644,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "background-position": "center",
     "background-size": "cover",
     "border": "1px solid var(--border-strong)",
+    "container-type": "inline-size",
     "margin-bottom": "28px",
     "min-height": "400px",
     "overflow": "hidden",
@@ -3785,7 +3789,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   ".layout": {
     "display": "grid",
     "gap": "32px",
-    "grid-template-columns": "1fr 320px",
+    "grid-template-columns": "minmax(0, 1fr) 320px",
   },
   ".lead": {
     "border-left": "3px solid var(--gold)",
@@ -3854,6 +3858,9 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "position": "sticky",
     "top": "var(--anchor-offset)",
   },
+  ".sources-list a": {
+    "overflow-wrap": "anywhere",
+  },
   ".sp": {
     "background": "rgba(11, 9, 7, 0.85)",
     "border": "1px solid var(--border)",
@@ -3914,7 +3921,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "--anchor-offset": "calc(var(--topbar-h) + var(--anchor-nav-h) + 12px)",
   },
   "@media (max-width: 1100px) .layout": {
-    "grid-template-columns": "1fr",
+    "grid-template-columns": "minmax(0, 1fr)",
   },
   "@media (max-width: 1100px) .sidebar": {
     "position": "relative",
@@ -3947,11 +3954,17 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
   "@media (max-width: 760px) .iconography-grid": {
     "grid-template-columns": "1fr 1fr",
   },
+  "@media (max-width: 760px) .panel": {
+    "padding": "24px 18px",
+  },
   "@media (max-width: 760px) :host": {
     "padding": "20px 14px 60px",
   },
   "@media (max-width: 760px) :root": {
     "--anchor-nav-h": "44px",
+  },
+  "@supports (width: 1cqi) .hero h1": {
+    "font-size": "min(clamp(36px, 5.5vw, 60px), 100cqi / (var(--longest-word, 1) * 0.95))",
   },
   "html:has(.anchor-nav)": {
     "scroll-padding-top": "var(--anchor-offset)",

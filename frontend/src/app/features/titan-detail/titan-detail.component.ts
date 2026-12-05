@@ -8,6 +8,7 @@ import { LoadErrorComponent } from '../../shared/components/load-error/load-erro
 import { retryAll, toSafeSignal } from '../../shared/safe-signal';
 import { factionLabel } from '../../core/utils/faction-label';
 import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
+import { longestWord } from '../../shared/longest-word';
 
 @Component({
   selector: 'app-titan-detail',
@@ -27,7 +28,7 @@ import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
             <span class="hero-class">{{ m.scoutClass }}</span>
             <span class="hero-size">{{ m.size }}</span>
           </div>
-          <h1>{{ m.name }}</h1>
+          <h1 [style.--longest-word]="longestWord(m.name)">{{ m.name }}</h1>
           @if (m.epithet) { <p class="hero-epithet">{{ m.epithet }}</p> }
           <p class="hero-faction">{{ m.factionName }}</p>
         </div>
@@ -124,6 +125,8 @@ import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
   styleUrls: ['../ship-detail/ship-detail.component.scss'],
 })
 export class TitanDetailComponent {
+  /** L236/t3 : `--longest-word` du h1, borné par `fit-title` (ship-detail / lore-ships .scss) à 320 px. */
+  readonly longestWord = longestWord;
   private readonly service = inject(WarhammerService);
   private readonly pages = inject(PageTitleService);
   private readonly route = inject(ActivatedRoute);

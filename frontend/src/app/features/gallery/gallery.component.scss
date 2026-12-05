@@ -559,6 +559,8 @@
       .hero h1 { font-size: clamp(1.75rem, 9vw + 2.5rem - 40px, 2.5rem); } /* L32 : « IMPÉRIALE » tient à 320 px */
       .search-field { flex-basis: 100%; max-width: none; } /* L32 (R1) : champ pleine largeur, « Importer » dessous */
       .art-content { padding: 14px 12px; }
+      /* L236/t3 (C3) : 14 px à 320 px, 16 px dès 366 px — « ULTRAMARINES » sortait de sa carte de 11 px */
+      .art-title { font-size: clamp(0.875rem, 4.375vw + 1rem - 16px, 1rem); }
       .art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* L143 : le texte des cartes est dans le flux, un mot long ne doit plus élargir la colonne */
       .art-grid { gap: 10px; }
       .sidebar { grid-template-columns: 1fr; }

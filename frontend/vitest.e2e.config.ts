@@ -96,6 +96,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/lore-galaxy/carte-telephone-l236.e2e.spec.ts'),
   // L236/t2 : plancher de 12 px — sur les 30 pages de la revue, aucun texte sous 12 px, coupé ou chevauché (390 et 1440 px).
   path.resolve(__dirname, 'src/app/features/plancher-texte-l236.e2e.spec.ts'),
+  // L236/t3 : rien ne déborde à 320 px — sur les 30 pages de la revue, ni défilement horizontal ni texte hors de son conteneur.
+  path.resolve(__dirname, 'src/app/features/redistribution-320-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

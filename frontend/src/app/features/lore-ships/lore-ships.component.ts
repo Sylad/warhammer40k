@@ -37,7 +37,7 @@ const ALIGNMENT_BY_FACTION: Record<string, string> = {
     <a class="back-btn" routerLink="/lore">← RETOUR AU CODEX</a>
 
     <header class="hero">
-      <h1>Vaisseaux Légendaires</h1>
+      <h1 [style.--longest-word]="11">Vaisseaux Légendaires</h1>
       <p class="lead">
         Les vaisseaux qui portent les Primarques, qui défendent Terra, qui transportent les Légions —
         chaque vaisseau légendaire est une légende en mouvement, une cathédrale de guerre, un mythe gravé

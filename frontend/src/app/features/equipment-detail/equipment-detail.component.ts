@@ -8,6 +8,7 @@ import { LoadErrorComponent } from '../../shared/components/load-error/load-erro
 import { toSafeSignal } from '../../shared/safe-signal';
 import { subCategoryLabel } from '../../shared/sub-category-label';
 import { SectionAnchorDirective } from '../../shared/section-anchor.directive';
+import { longestWord } from '../../shared/longest-word';
 
 const TYPE_LABEL: Record<EquipmentType, string> = {
   ranged: 'Arme à distance',
@@ -31,7 +32,7 @@ const TYPE_LABEL: Record<EquipmentType, string> = {
             <span class="hero-class">{{ typeLabel(e.type) }} · {{ souscategorie(e.subCategory) }}</span>
             @if (e.sigil) { <span class="hero-size">{{ e.sigil }}</span> }
           </div>
-          <h1>{{ e.name }}</h1>
+          <h1 [style.--longest-word]="longestWord(e.name)">{{ e.name }}</h1>
           @if (e.nameVO) { <p class="hero-epithet">{{ e.nameVO }}</p> }
           <p class="hero-faction">{{ factionsLabel(e) }}</p>
         </div>
@@ -115,6 +116,8 @@ const TYPE_LABEL: Record<EquipmentType, string> = {
   styleUrls: ['../ship-detail/ship-detail.component.scss'],
 })
 export class EquipmentDetailComponent {
+  /** L236/t3 : `--longest-word` du h1, borné par `fit-title` (ship-detail / lore-ships .scss) à 320 px. */
+  readonly longestWord = longestWord;
   private readonly service = inject(WarhammerService);
   private readonly pages = inject(PageTitleService);
   private readonly route = inject(ActivatedRoute);

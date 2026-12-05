@@ -636,6 +636,8 @@
     }
 
     /* Legend */
+    /* L236/t3 (C3) : pastilles de 7,75rem (« FONDAMENTAL » fait 121 px et sortait de sa colonne de 100 px) ; la
+       description passe sous la pastille quand il lui reste moins de 6rem à côté */
     .legend {
       list-style: none;
       padding: 0;
@@ -645,14 +647,15 @@
       gap: 8px;
     }
     .legend li {
-      display: grid;
-      grid-template-columns: 100px 1fr;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 4px 10px;
       font-size: 0.75rem;
       color: rgba(232, 222, 202, 0.7);
     }
-    .legend-desc { line-height: 1.4; }
+    .legend .badge { flex: 0 0 7.75rem; }
+    .legend-desc { flex: 1 1 6rem; min-width: 0; line-height: 1.4; }
 
     /* Responsive */
     @media (max-width: 1100px) {

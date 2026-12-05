@@ -742,7 +742,9 @@
          blocs gardent leur ordre après le contenu */
       .sidebar { display: contents; }
       .sp-info { order: -1; }
-      .sp-info-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+      /* L236/t3 (C3) : deux colonnes tant que chacune garde 9rem (étiquette « ALLÉGEANCE » entière à côté de son
+         icône) ; à 320 px, une seule — l'étiquette sortait de sa colonne de 25 px */
+      .sp-info-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); column-gap: 14px; }
       .sp-info .info-row { border-top: 0; padding: 6px 0; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; }
       .sp-info .info-ico { width: 32px; height: 32px; }
       /* L128 : un mot long (12/133 fiches à 390 px, toutes à 320 px) ne doit pas sortir de sa colonne

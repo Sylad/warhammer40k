@@ -1,3 +1,5 @@
+@use '../../../styles/fit-title' as *;
+
 :host { display: block; padding-bottom: 80px; }
 
 /* === Back link === */
@@ -26,6 +28,7 @@
   background: #080706;
   box-shadow: var(--shadow);
   margin-bottom: 28px;
+  container-type: inline-size; /* L236/t3 : borne du h1 (fit-title) */
 }
 .hero-bg {
   position: absolute; inset: 0;
@@ -40,7 +43,7 @@
     radial-gradient(circle at 20% 85%, rgba(123,17,19,0.4), transparent 50%),
     linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.94) 80%);
 }
-.hero-content { position: relative; z-index: 1; max-width: 56.25rem; }
+.hero-content { position: relative; z-index: 1; max-width: 56.25rem; min-width: 0; }
 .badge {
   display: inline-block;
   padding: 4px 12px;
@@ -55,13 +58,14 @@
   margin-bottom: 16px;
 }
 .hero h1 {
-  font-size: clamp(2.125rem, 4.6vw + 3.5rem - 56px, 3.5rem);
   line-height: 1.05;
   margin: 0 0 18px;
   color: var(--gold-bright);
   font-family: var(--serif);
   letter-spacing: 0.02em;
   text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+  /* L236/t3 (C3) : à 320 px, « CHRONOLOGIE » (285 px) élargissait le bandeau au-delà de la page */
+  @include fit-title(clamp(2.125rem, 4.6vw + 3.5rem - 56px, 3.5rem));
 }
 .hero h1 sup { font-size: max(0.75rem, 0.5em); vertical-align: super; }
 .lede {

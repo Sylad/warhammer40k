@@ -18,6 +18,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { distState, startDistServer } from '../../testing/dist-server';
 import { ouvrirPage } from '../../testing/page-reglee';
+import { ROUTES_L236 } from '../../testing/routes-l236';
 
 const { built, stale } = distState(['src/styles.scss', 'src/app/features/gallery/gallery.component.scss', 'src/app/features/lore-primarchs/lore-primarchs.component.scss']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -29,15 +30,6 @@ try {
 /** Captures de contrôle (hors dépôt), seulement si la variable est posée. */
 const CAPTURES = process.env['CAPTURES_L236'];
 
-/** Les 30 adresses de la revue L236. */
-export const ROUTES_L236 = [
-  '/', '/factions', '/factions/space-marines', '/units/sm-tactique', '/subfactions/ultramarines', '/romans', '/videos',
-  '/gallery', '/jeux-video', '/nouveautes', '/plan', '/about',
-  '/lore', '/lore/emperor', '/lore/primarchs', '/lore/chaos-gods', '/lore/civilians', '/lore/concepts', '/lore/galaxy',
-  '/lore/equipment', '/lore/timeline', '/lore/ships', '/lore/titans', '/lore/saints',
-  '/lore/primarchs/lion-eljonson', '/lore/equipment/boltgun-astartes', '/lore/timeline/war-in-heaven',
-  '/lore/ships/vengeful-spirit', '/lore/titans/warhound-titan', '/lore/saints/saint-celestine',
-];
 const LARGEURS = [1440, 390];
 const PLANCHER_PX = 12;
 

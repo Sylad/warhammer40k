@@ -135,10 +135,13 @@
       background: rgba(8, 6, 4, 0.55);
       padding: 32px 38px;
     }
+    /* L236/t3 (C3) : le titre passe sous son icône seulement quand son mot le plus long n'y tient pas à côté
+       (« APPARITIONS » à 320 px sortait de l'en-tête de 14 px) : base 0, au moins sa largeur min-content. */
     .section-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 16px;
+      gap: 8px 16px;
       margin-bottom: 20px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
@@ -151,6 +154,7 @@
       text-align: center;
     }
     .section-head h2 {
+      flex: 1 1 0;
       margin: 0;
       font-size: 1.5rem;
       color: var(--gold);
