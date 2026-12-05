@@ -97,6 +97,9 @@ a { color: var(--gold); text-decoration: none; }
 /* L83 → L101 : un exposant garde sa casse sous un parent en capitales — « 41e » s'affiche et se lit « 41ᵉ »,
    jamais « 41E ». Règle globale : toute page (accueil, /factions, lore…) en profite sans y penser. */
 sup { text-transform: none; }
+/* L236/t2 : plancher de 12 px — la taille « smaller » du navigateur (≈ 0,83em) mettait le « e » de « 41e » et les
+   <small> à 10 px sous un texte de 12 px. */
+sup, sub, small { font-size: max(0.75rem, 0.83em); }
 a:hover { color: var(--gold-bright); }
 
 /* Badges d'alignement (legacy, à harmoniser avec .badge) */
@@ -109,7 +112,7 @@ a:hover { color: var(--gold-bright); }
   display: inline-block;
   padding: 2px 10px;
   border-radius: 3px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -127,7 +130,7 @@ a:hover { color: var(--gold-bright); }
   border: 1px solid rgba(201, 162, 74, 0.35);
   background: rgba(201, 162, 74, 0.12);
   color: var(--gold);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;

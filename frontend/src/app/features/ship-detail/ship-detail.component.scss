@@ -167,7 +167,7 @@
   background: rgba(5, 4, 3, 0.78);
   border: 1px solid rgba(201, 162, 74, 0.3);
   color: var(--gold-bright);
-  font-size: 0.59375rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
@@ -215,7 +215,7 @@
 }
 .battle-date {
   font-family: var(--serif);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   color: var(--muted);
 }
@@ -273,7 +273,7 @@
   & + .info-row { border-top: 1px solid rgba(201, 162, 74, 0.12); }
   strong {
     font-family: var(--serif);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted);

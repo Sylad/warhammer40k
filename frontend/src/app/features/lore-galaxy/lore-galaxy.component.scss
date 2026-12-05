@@ -106,7 +106,7 @@
     }
     .map-filter-btn {
       font-family: var(--serif);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       background: rgba(11,9,7,0.7);
@@ -143,9 +143,11 @@
       box-shadow: 0 0 6px currentColor;
     }
     .map-filter-count {
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       opacity: 0.7;
       margin-left: 4px;
+      flex: none; /* L236/t2 : à 12 px, « 12 » ne se coupe plus en « 1|2 » quand le bouton se serre (200 %, 320 px) */
+      white-space: nowrap;
     }
 
     /* Mode calibration — toolbar dev pour repositionner les markers */
@@ -158,7 +160,7 @@
       margin-top: 8px;
       background: rgba(11,9,7,0.7);
       border: 1px dashed rgba(201,162,74,0.25);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.06em;
       transition: border-color 0.18s, background 0.18s;
       &.active {
@@ -176,7 +178,7 @@
       border: 1px solid var(--border);
       color: var(--gold);
       font-family: var(--sans);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       cursor: pointer;
@@ -197,7 +199,7 @@
     .calib-hint {
       font-style: italic;
       color: var(--muted);
-      font-size: 0.65625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.02em;
       flex: 1;
       min-width: 200px;
@@ -450,7 +452,7 @@
     }
     :host ::ng-deep .lf-popup-type {
       font-family: var(--serif);
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
@@ -467,7 +469,7 @@
     :host ::ng-deep .lf-popup-cta {
       display: inline-block;
       font-family: var(--serif);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--gold-bright);
@@ -485,7 +487,7 @@
     .back-link {
       display: inline-block;
       margin-bottom: 18px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
@@ -518,7 +520,7 @@
     .badge {
       display: inline-block;
       padding: 5px 12px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       font-weight: 800;
@@ -582,20 +584,20 @@
       margin-bottom: 4px;
     }
     .tt-type {
-      font-size: 0.5625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 8px;
     }
     .tooltip p {
-      font-size: 0.71875rem;
+      font-size: 0.75rem;
       color: var(--text);
       line-height: 1.5;
       margin: 0 0 8px;
     }
     .tt-cta {
-      font-size: 0.5625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--gold);
@@ -648,7 +650,7 @@
       color: var(--seg-color);
     }
     .seg-card p {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       color: var(--muted);
       line-height: 1.45;
       margin: 2px 0 0;
@@ -672,13 +674,13 @@
       margin-bottom: 4px;
     }
     .rift-card p {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       color: var(--text);
       line-height: 1.5;
       margin: 0 0 6px;
     }
     .rift-link {
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
@@ -717,7 +719,7 @@
     }
 
     .credit {
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       color: var(--muted);
       line-height: 1.5;
       padding-top: 12px;
@@ -800,7 +802,7 @@
       font-weight: 700;
     }
     :host ::ng-deep .lf-sector-tip p {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       color: var(--text);
       line-height: 1.5;
       margin: 0;

@@ -48,7 +48,7 @@
   /* Fond uni : l'or à 11 px tombait à 2,29:1 sur l'image du wiki et le halo de .hero-flicker (WCAG 1.4.3). */
   background: rgba(5,4,3,0.85);
   color: var(--gold);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 700;
@@ -63,7 +63,7 @@
   letter-spacing: 0.02em;
   text-shadow: 0 2px 14px rgba(0,0,0,0.85);
 }
-.hero h1 sup { font-size: 0.5em; vertical-align: super; }
+.hero h1 sup { font-size: max(0.75rem, 0.5em); vertical-align: super; }
 .lede {
   font-size: 1rem;
   color: var(--text);
@@ -85,7 +85,7 @@
 }
 .counter span {
   color: var(--muted);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -124,7 +124,7 @@
   border: 1px solid rgba(201,162,74,0.28);
   background: rgba(8,7,6,0.55);
   color: var(--text);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
@@ -147,7 +147,7 @@
 .pill-sigil { color: var(--gold); font-size: 0.875rem; }
 .pill-count {
   margin-left: 4px;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--muted);
   padding: 2px 6px;
   border: 1px solid var(--border);
@@ -197,7 +197,7 @@
 }
 .era-range {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -369,7 +369,7 @@
   background: rgba(5,4,3,0.78);
   border: 1px solid rgba(201,162,74,0.3);
   color: var(--gold-bright);
-  font-size: 0.59375rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
@@ -391,7 +391,7 @@
   color: var(--text);
 }
 .t-sources-label {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -408,7 +408,7 @@
 }
 .t-sources a {
   color: var(--gold);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-decoration: none;
   word-break: break-all;
   transition: color 0.15s;
@@ -420,7 +420,7 @@
   margin-top: 14px;
   padding: 8px 14px;
   font-family: var(--serif);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gold-bright);
@@ -466,7 +466,7 @@
   background: transparent;
   border: 1px solid var(--gold);
   color: var(--gold-bright);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
@@ -508,7 +508,7 @@
 
 .filter-group + .filter-group { margin-top: 18px; }
 .filter-label {
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
@@ -528,7 +528,7 @@
   border: 1px solid rgba(201,162,74,0.28);
   background: rgba(8,7,6,0.55);
   color: var(--text);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 700;
@@ -555,7 +555,7 @@
   background: rgba(8,7,6,0.7);
   border: 1px solid rgba(201,162,74,0.28);
   color: var(--text);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 700;
@@ -581,7 +581,7 @@
   background: transparent;
   border: 1px solid var(--gold);
   color: var(--gold-bright);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-weight: 700;
@@ -616,7 +616,7 @@
 .citation-footer {
   margin-top: 12px;
   font-style: normal;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -660,7 +660,7 @@
     margin-bottom: 20px;
     scrollbar-width: thin;
   }
-  .era-pill { padding: 7px 10px; font-size: 0.625rem; flex-shrink: 0; white-space: nowrap; }
-  .pill-label { font-size: 0.625rem; }
+  .era-pill { padding: 7px 10px; font-size: 0.75rem; flex-shrink: 0; white-space: nowrap; }
+  .pill-label { font-size: 0.75rem; }
   .era-titles h2 { font-size: 1.375rem; }
 }

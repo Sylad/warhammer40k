@@ -38,7 +38,7 @@ import { DemoStatusService } from '../../../core/services/demo-status.service';
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       font-family: var(--sans, 'Inter', sans-serif);
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.18em;
       text-transform: uppercase;
@@ -70,7 +70,7 @@ import { DemoStatusService } from '../../../core/services/demo-status.service';
     }
 
     @media (max-width: 680px) {
-      .demo-banner { padding: 6px 10px; font-size: 0.62rem; gap: 6px; }
+      .demo-banner { padding: 6px 10px; font-size: 0.75rem; gap: 6px; }
       .sub { display: none; }
     }
   `],

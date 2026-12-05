@@ -94,6 +94,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/unit-detail/unit-image-locale-l134.e2e.spec.ts'),
   // L236/t1 : carte galactique, aucun marqueur à moins de 24 px d'un autre ni étiquette superposée (390 et 1440 px).
   path.resolve(__dirname, 'src/app/features/lore-galaxy/carte-telephone-l236.e2e.spec.ts'),
+  // L236/t2 : plancher de 12 px — sur les 30 pages de la revue, aucun texte sous 12 px, coupé ou chevauché (390 et 1440 px).
+  path.resolve(__dirname, 'src/app/features/plancher-texte-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

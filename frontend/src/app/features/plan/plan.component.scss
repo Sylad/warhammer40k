@@ -4,7 +4,7 @@
 
 .plan-head { margin-bottom: 28px; }
 .plan-eyebrow {
-  margin: 0 0 8px; color: var(--gold); font-size: 0.72rem; font-weight: 700;
+  margin: 0 0 8px; color: var(--gold); font-size: 0.75rem; font-weight: 700;
   letter-spacing: 0.22em; text-transform: uppercase;
 }
 .plan-head h1 { font-size: clamp(1.7rem, 5vw + 2.6rem - 41.6px, 2.6rem); margin-bottom: 10px; overflow-wrap: anywhere; }
@@ -17,7 +17,7 @@ a:focus-visible, .plan-retry:focus-visible { outline: 2px solid var(--gold-brigh
 .plan-summary { margin-bottom: 34px; line-height: 1.6; }
 .plan-box:focus { outline: none; } // cibles de focus posées par le code (tabindex -1)
 .plan-summary-label, .plan-meta {
-  display: block; margin-bottom: 4px; color: var(--gold); font-size: 0.72rem; font-weight: 700;
+  display: block; margin-bottom: 4px; color: var(--gold); font-size: 0.75rem; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 

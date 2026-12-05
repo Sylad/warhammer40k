@@ -131,7 +131,7 @@ const TYPE_LABEL: Record<SearchResult['type'], string> = {
     }
     .cmdk-input::placeholder { color: var(--muted); }
     .cmdk-shortcut {
-      font-family: var(--serif); font-size: 0.625rem; letter-spacing: 0.18em;
+      font-family: var(--serif); font-size: 0.75rem; letter-spacing: 0.18em;
       color: var(--muted); border: 1px solid var(--border); padding: 4px 8px;
     }
     .cmdk-results {
@@ -154,7 +154,7 @@ const TYPE_LABEL: Record<SearchResult['type'], string> = {
     }
     .cmdk-item.active .cmdk-label { color: var(--gold-bright); }
     .cmdk-type {
-      font-family: var(--serif); font-size: 0.625rem; letter-spacing: 0.18em;
+      font-family: var(--serif); font-size: 0.75rem; letter-spacing: 0.18em;
       text-transform: uppercase; color: var(--gold);
     }
     .cmdk-label { font-size: 0.875rem; font-weight: 500; }
@@ -163,12 +163,12 @@ const TYPE_LABEL: Record<SearchResult['type'], string> = {
     .cmdk-footer {
       display: flex; gap: 24px; justify-content: center;
       padding: 12px; border-top: 1px solid var(--border);
-      font-size: 0.6875rem; color: var(--muted);
+      font-size: 0.75rem; color: var(--muted);
     }
     .cmdk-footer kbd {
       font-family: var(--sans); padding: 2px 6px; margin-right: 4px;
       background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-      border-radius: 2px; font-size: 0.625rem;
+      border-radius: 2px; font-size: 0.75rem;
     }
     @media (max-width: 760px) {
       .cmdk-panel { top: 60px; width: 96vw; }

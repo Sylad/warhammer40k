@@ -29,7 +29,7 @@
       text-transform: uppercase;
       margin-bottom: 14px;
     }
-    .eyebrow.small { font-size: 0.625rem; margin-bottom: 8px; }
+    .eyebrow.small { font-size: 0.75rem; margin-bottom: 8px; }
     .hero h1 {
       font-size: clamp(2rem, 5vw + 4.25rem - 68px, 4.25rem);
       line-height: 1.05;
@@ -92,14 +92,14 @@
       margin-top: 8px;
     }
     .card-foot .meta {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--gold);
     }
     .card-foot .arrow { color: var(--gold-bright); font-size: 1.125rem; }
     .badge-soon {
-      font-size: 0.5625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--muted);

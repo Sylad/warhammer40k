@@ -35,7 +35,7 @@
     }
     .eyebrow {
       font-family: 'Cinzel', serif;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.28em;
       text-transform: uppercase;
       color: var(--gold);
@@ -162,7 +162,7 @@
     .t-block { display: flex; flex-direction: column; gap: 8px; }
     .t-label {
       font-family: 'Cinzel', serif;
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
       color: rgba(232, 222, 202, 0.55);
@@ -183,7 +183,7 @@
     .select-wrap select:focus { border-color: rgba(201, 162, 74, 0.55); }
     .select-wrap select:focus-visible { outline: 2px solid var(--gold-light, #f0d276); outline-offset: 2px; }
     .select-wrap select:disabled { opacity: 0.5; cursor: not-allowed; }
-    .sort-note { font-size: 0.71875rem; line-height: 1.4; color: rgba(232, 222, 202, 0.7); }
+    .sort-note { font-size: 0.75rem; line-height: 1.4; color: rgba(232, 222, 202, 0.7); }
     .caret {
       position: absolute;
       right: 12px;
@@ -207,7 +207,7 @@
       border-radius: 50%;
       color: rgba(232, 222, 202, 0.65);
       font-family: 'Cinzel', serif;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       cursor: pointer;
       transition: all 0.18s;
     }
@@ -321,7 +321,7 @@
       margin: 0 0 14px;
       font-size: 0.8125rem;
       color: rgba(232, 222, 202, 0.8);
-      .empty-reset { padding: 6px 14px; font-size: 0.6875rem; }
+      .empty-reset { padding: 6px 14px; font-size: 0.75rem; }
     }
     .card-desc {
       font-size: 0.78125rem;
@@ -338,7 +338,7 @@
       align-items: center;
       gap: 6px;
       font-family: 'Cinzel', serif;
-      font-size: 0.65625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
@@ -371,7 +371,7 @@
       margin-top: 4px;
     }
     .badge {
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.06em;
       padding: 3px 9px;
       border-radius: 2px;
@@ -521,7 +521,7 @@
       line-height: 1;
     }
     .donut-sub {
-      font-size: 0.5625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.15em;
       text-transform: uppercase;
       color: rgba(232, 222, 202, 0.5);
@@ -632,7 +632,7 @@
     }
     .pop-count {
       color: rgba(232, 222, 202, 0.62);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
     }
 
     /* Legend */
@@ -649,7 +649,7 @@
       grid-template-columns: 100px 1fr;
       align-items: center;
       gap: 10px;
-      font-size: 0.71875rem;
+      font-size: 0.75rem;
       color: rgba(232, 222, 202, 0.7);
     }
     .legend-desc { line-height: 1.4; }

@@ -3,7 +3,7 @@
     .back-link {
       display: inline-block;
       margin-bottom: 18px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--gold);
@@ -39,7 +39,7 @@
     .badge {
       display: inline-block;
       padding: 5px 12px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       font-weight: 800;
@@ -265,7 +265,7 @@
     .daemon-tier { display: flex; gap: 14px; align-items: baseline; }
     .tier-label {
       flex: 0 0 80px;
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--muted);
@@ -330,7 +330,7 @@
       background: rgba(0, 0, 0, 0.35);
     }
     .side-title {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--god-text, var(--gold));
@@ -353,14 +353,14 @@
       text-transform: uppercase;
     }
     .primarch-legion {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 2px;
     }
     .primarch-go {
       display: inline-block;
       margin-top: 6px;
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--god-text, var(--gold));

@@ -117,7 +117,7 @@ export interface LightboxState {
     }
     .lightbox-org {
       color: var(--muted);
-      font-size: 0.625rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700;
     }
     .lightbox-sigil { color: var(--gold); font-size: 1.125rem; }
     .lightbox-title {
@@ -136,7 +136,7 @@ export interface LightboxState {
     .lightbox-desc { color: var(--text); font-size: 0.875rem; line-height: 1.7; margin: 0 0 18px; }
     .lightbox-section-title {
       color: var(--gold);
-      font-size: 0.65625rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700;
+      font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700;
       margin: 4px 0 8px;
     }
     .lightbox-thumbs {

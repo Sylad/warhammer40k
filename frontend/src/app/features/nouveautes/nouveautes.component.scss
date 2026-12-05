@@ -4,7 +4,7 @@
 
 .news-head { margin-bottom: 28px; }
 .news-eyebrow {
-  margin: 0 0 8px; color: var(--gold); font-size: 0.72rem; font-weight: 700;
+  margin: 0 0 8px; color: var(--gold); font-size: 0.75rem; font-weight: 700;
   letter-spacing: 0.22em; text-transform: uppercase;
 }
 .news-head h1 { font-size: clamp(1.7rem, 5vw + 2.6rem - 41.6px, 2.6rem); margin-bottom: 10px; overflow-wrap: anywhere; }
@@ -26,7 +26,7 @@
 .news-head-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 14px; margin-bottom: 8px; }
 .news-date {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
-  margin: 0; padding-top: 3px; color: var(--gold); font-size: 0.72rem; font-weight: 700;
+  margin: 0; padding-top: 3px; color: var(--gold); font-size: 0.75rem; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase;
   time { white-space: nowrap; }
 }
@@ -72,7 +72,7 @@
     li::marker { color: var(--gold); }
     strong { color: var(--gold-bright); font-weight: 600; }
     a { text-decoration: underline; }
-    code { font-size: 0.9em; padding: 0 4px; background: rgba(201, 162, 74, 0.1); }
+    code { font-size: max(0.75rem, 0.9em); padding: 0 4px; background: rgba(201, 162, 74, 0.1); }
     > :last-child { margin-bottom: 0; }
   }
 }

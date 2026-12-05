@@ -41,7 +41,7 @@
       font-weight: 950;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 8px; /* L236/t2 : 12 px au lieu de 11, la ligne gagne ~1,5 px (L148 : première œuvre ≤ 820 px à 390×844) */
     }
     .hero h1 {
       margin: 0 0 14px;
@@ -130,7 +130,7 @@
     }
     .stat-label {
       color: var(--muted);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       margin-top: 4px;
@@ -162,7 +162,7 @@
     .results-count {
       display: block;
       color: var(--gold);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 900;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -179,7 +179,7 @@
     }
     .see-all:hover, .reset-btn:hover, .cat-toggle:hover, .artist-row:hover, .col-row:hover, .artist-row.active, .col-row.active { color: var(--gold-bright); }
     .see-all {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 900;
       letter-spacing: 0.12em;
       transition: color 0.15s ease;
@@ -370,7 +370,7 @@
     }
     .panel-head h3 { margin: 0; }
     .reset-btn {
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       font-weight: 900;
       letter-spacing: 0.14em;
     }
@@ -384,7 +384,7 @@
     .filter-row:last-child { margin-bottom: 0; }
     .filter-row label, .search-label {
       color: var(--muted);
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -433,7 +433,7 @@
       color: var(--gold);
     }
     .ar-avatar {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 900;
       font-family: var(--serif);
       letter-spacing: 0.05em;
@@ -450,7 +450,7 @@
     }
     .ar-info small, .col-info small, .reddit-meta {
       color: var(--muted);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
     }
     .empty-mini {
       color: var(--muted);
@@ -553,9 +553,9 @@
       .hero-stats { gap: 4px; justify-self: stretch; }
       .stat-card { min-width: 0; padding: 8px 2px; }
       .page-indicator { order: 5; flex: 0 0 100%; justify-content: center; } /* L64 : sous les boutons */
-      /* 12 px dès ~390 px, où « COLLECTIONS » tient ; 10 px à 320 px (WCAG 1.4.10) ; overflow-wrap : avec l'espacement
-         de texte imposé (1.4.12) le mot se coupe au lieu de sortir du fond --panel */
-      .stat-label { font-size: clamp(0.625rem, 3.1vw + 0.75rem - 12px, 0.75rem); letter-spacing: 0; overflow-wrap: anywhere; }
+      /* L236/t2 : 12 px à toute largeur (plancher du texte, plus de réduction à 10 px à 320 px) ; overflow-wrap : avec
+         l'espacement de texte imposé (1.4.12) le mot se coupe au lieu de sortir du fond --panel */
+      .stat-label { font-size: 0.75rem; letter-spacing: 0; overflow-wrap: anywhere; }
       .hero h1 { font-size: clamp(1.75rem, 9vw + 2.5rem - 40px, 2.5rem); } /* L32 : « IMPÉRIALE » tient à 320 px */
       .search-field { flex-basis: 100%; max-width: none; } /* L32 (R1) : champ pleine largeur, « Importer » dessous */
       .art-content { padding: 14px 12px; }
@@ -598,7 +598,7 @@
     }
     .cat-row label {
       color: #c9beaa;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -622,7 +622,7 @@
     .cat-row select:focus, .cat-row input[type="text"]:focus { border-color: var(--border-strong); }
     .cat-toggle {
       align-self: flex-start;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       padding: 4px 0;
@@ -748,7 +748,7 @@
       background: rgba(201, 162, 74, 0.08);
       color: var(--gold);
       font-family: var(--serif);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -758,7 +758,7 @@
     .cat-section-count {
       color: rgba(201, 162, 74, 0.55);
       font-family: var(--sans);
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0;
     }
     .cat-section-items {
@@ -872,7 +872,7 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .import-btn { justify-self: stretch; height: 32px; font-size: 0.6875rem; }
+    .import-btn { justify-self: stretch; height: 32px; font-size: 0.75rem; }
     .import-btn:disabled { opacity: 0.5; cursor: wait; }
 
     .import-message {

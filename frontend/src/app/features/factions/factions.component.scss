@@ -36,7 +36,7 @@
     }
     .eyebrow {
       color: var(--gold);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 950;
       letter-spacing: 0.2em;
       text-transform: uppercase;
@@ -75,7 +75,7 @@
       background: rgba(0, 0, 0, 0.42);
       color: var(--text);
       padding: 0 16px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 900;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -208,7 +208,7 @@
     }
     .units-count {
       color: var(--muted);
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       letter-spacing: 0.12em;
     }
     /* L246 : faction sans fiche d'unité — phrase en casse normale, pas un compteur */
@@ -292,7 +292,7 @@
     }
     .resource-row span {
       color: var(--muted);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       line-height: 1.4;
     }
 

@@ -32,13 +32,13 @@
   .hero::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.65); pointer-events: none; }
   .btn-filtres .count {
     min-width: 1.5em; padding: 1px 6px; border-radius: 999px;
-    background: var(--gold); color: var(--bg); font-size: 0.6875rem; text-align: center;
+    background: var(--gold); color: var(--bg); font-size: 0.75rem; text-align: center;
   }
-  .btn-filtres .caret { font-size: 0.625rem; opacity: 0.8; }
+  .btn-filtres .caret { font-size: 0.75rem; opacity: 0.8; }
   /* L240 : sous le titre du panneau, au-dessus des listes (au plus ~60 px de Faction, rien à faire défiler) */
   .panel-count {
     display: none; margin: -6px 0 12px;
-    color: var(--gold); font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase;
   }
   .rappel-vide { display: none; }
   /* L220 : échec de lecture d'une source — bloc compact (le message et « Réessayer » restent dans le premier écran), séparé du suivant */
