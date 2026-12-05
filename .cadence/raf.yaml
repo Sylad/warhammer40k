@@ -2780,6 +2780,17 @@ lots:
     visible: true
     created: 2026-11-18
     started: 2026-12-05
+    tasks:
+      - { id: t1, title: "Carte galactique utilisable au téléphone (C1 de docs/ux/revue-L236.md) : cadrer sur la largeur, étiquettes au zoom où elles ne se recouvrent pas (12 px, 4,5:1), marqueurs à 24 px au moins les uns des autres, consigne valable au toucher ; garde e2e 390 et 1440", status: todo }
+      - { id: t2, title: "Plancher de 12 px pour le texte (C2) : déclarations sous 0,75rem remontées page par page, garde statique qui refuse une font-size sous 0,75rem (liste nommée)", status: todo }
+      - { id: t3, title: "Rien ne déborde à 320 px (C3) : h1 des Vaisseaux par titres-ajustes, grille de la fiche d'événement en minmax(0, 1fr) et adresses cassées ; garde e2e sur les 30 adresses", status: todo }
+      - { id: t4, title: Page « introuvable » pour les adresses inconnues (C4) au lieu du repli silencieux vers /factions ; relire npm run liens, status: todo }
+      - { id: t5, title: "Contrastes 4,5:1 (C5) : Segmenta, .ch-info, .donut-sub, .sf-type, .eyebrow de l'accueil au téléphone ; icônes ⛶ à 3:1 ; garde par pixels", status: todo }
+      - { id: t6, title: "Cibles d'au moins 24 px (C6) : liens Sources, fil d'Ariane, liens de retour, .primarch-go, .rift-link, .card-toggle, liens de crédits ; garde e2e", status: todo }
+      - { id: t7, title: "Cohérence des états et des titres (C7, C8, C11) : état vide de l'Équipement en role=status avec « Effacer les filtres », niveaux de titre sans saut, h1 de l'Empereur indisponible, libellés de retour unifiés", status: todo }
+      - { id: t8, title: "Focus et paysage (C9, C10) : anneau de 2 px de la recherche des Romans ; filtres de l'Équipement non collants sous ~500 px de haut", status: todo }
+    notes:
+      - { date: 2026-12-05, text: "05-12 : revue livrée (39348f5, docs/ux/revue-L236.md, 11 constats dont 3 majeurs) ; sous-tâches t1-t8 créées d'après ses propositions" }
   - id: L237
     title: "Fiche faction Chaos Space Marines : le sujet « Croisades Noires d'Abaddon » disparaît des liens rapides (renommé « Chronologie générale » puis retiré comme doublon par sansDoublon, faction-detail.component.ts:77 et :880) alors que la Nouveauté de L94 dit que les autres sujets restent en texte simple — revue r1 de L94"
     status: done
