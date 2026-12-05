@@ -2794,6 +2794,7 @@ lots:
       - { id: t9, title: "Garde du plancher 12 px durcie : lire var() et $var, déclarations sur deux lignes, font: en px, min() avec vw, fit-title(), gabarits .html et .ts sans styles (revue de L236/t2)", status: todo }
     notes:
       - { date: 2026-12-05, text: "05-12 : revue livrée (39348f5, docs/ux/revue-L236.md, 11 constats dont 3 majeurs) ; sous-tâches t1-t8 créées d'après ses propositions" }
+      - { date: 2026-12-05, text: "t3 revue conforme (10a6a31) : garde R1/R2 tombe à la mutation, 30 routes = app.routes.ts ; mineur : --longest-word en dur à 10 au lieu de 11 (lore-titans.component.ts:26)" }
     review: { date: 2026-12-05, verdict: "conforme t2 848483f conforme (revue opus du 05-12 : 190 déclarations à 0.75rem, 7 formes injectées refusées ; 4 trous mineurs de la garde notés : var()/$var, déclaration sur deux lignes, font: en px et min() avec vw, gabarits non lus)", commit: 848483fb33b19fc0ed0f149409ca05206bbe86fb }
     ux: { date: 2026-12-05, verdict: "conforme t2 conforme : e2e 30 pages × 390/1440 vert (aucun texte < 12 px, ni coupé, ni chevauché, ni défilement), captures 390 relues par le lead (accueil, escouade tactique, primarques)" }
   - id: L237
