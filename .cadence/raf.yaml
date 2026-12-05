@@ -2795,7 +2795,7 @@ lots:
     notes:
       - { date: 2026-12-05, text: "05-12 : revue livrée (39348f5, docs/ux/revue-L236.md, 11 constats dont 3 majeurs) ; sous-tâches t1-t8 créées d'après ses propositions" }
       - { date: 2026-12-05, text: "t3 revue conforme (10a6a31) : garde R1/R2 tombe à la mutation, 30 routes = app.routes.ts ; mineur : --longest-word en dur à 10 au lieu de 11 (lore-titans.component.ts:26)" }
-    review: { date: 2026-12-05, verdict: "conforme t2 848483f conforme (revue opus du 05-12 : 190 déclarations à 0.75rem, 7 formes injectées refusées ; 4 trous mineurs de la garde notés : var()/$var, déclaration sur deux lignes, font: en px et min() avec vw, gabarits non lus)", commit: 848483fb33b19fc0ed0f149409ca05206bbe86fb }
+    review: { date: 2026-12-05, verdict: "conforme (t3, 10a6a31) : garde R1/R2 tombe à la mutation, 30 routes = app.routes.ts, liste fusionnée avec t2 ; mineur : --longest-word en dur à 10 au lieu de 11 (lore-titans.component.ts:26)", commit: 10a6a31919870d4a1cfadf6d6ca265cc768d050e }
     ux: { date: 2026-12-05, verdict: "conforme t2 conforme : e2e 30 pages × 390/1440 vert (aucun texte < 12 px, ni coupé, ni chevauché, ni défilement), captures 390 relues par le lead (accueil, escouade tactique, primarques)" }
   - id: L237
     title: "Fiche faction Chaos Space Marines : le sujet « Croisades Noires d'Abaddon » disparaît des liens rapides (renommé « Chronologie générale » puis retiré comme doublon par sansDoublon, faction-detail.component.ts:77 et :880) alors que la Nouveauté de L94 dit que les autres sujets restent en texte simple — revue r1 de L94"
