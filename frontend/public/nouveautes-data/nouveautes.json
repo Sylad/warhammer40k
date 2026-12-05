@@ -1,7 +1,22 @@
 {
   "project": "warhammer40k",
-  "generated": "2026-12-03 15:43",
+  "generated": "2026-12-05 11:57",
   "entries": [
+    {
+      "slug": "2026-12-05-revue-d-accessibilite-de-toutes-les-pages-du-codex",
+      "title": "Revue d'accessibilité de toutes les pages du codex",
+      "date": "2026-12-05",
+      "lots": [
+        "L236"
+      ],
+      "captures": [
+        "captures/l236-carte-galaxie-telephone.png"
+      ],
+      "alts": [
+        "La carte de la galaxie au téléphone (390 px) : sous les boutons Mondes, Failles warp et Segmenta, les pastilles colorées et les noms des mondes se superposent en un bloc illisible, et un grand espace vide reste sous la carte"
+      ],
+      "html": "<p>Toutes les pages du codex ont été parcourues sur ordinateur, sur téléphone (390 et 320 px de large, et en paysage) et au clavier seul, pour vérifier qu'elles se lisent et s'utilisent sans gêne. Cette revue ne change encore rien à l'écran : elle relève, mesures à l'appui, ce qui gêne la lecture ou la navigation.</p>\n<p>Parmi les points relevés : beaucoup de petits textes de moins de 12 pixels, la carte de la galaxie dont les noms et les pastilles se chevauchent au téléphone, deux pages qui débordent sur les écrans les plus étroits, des couleurs trop peu contrastées dans la légende des Segmenta, et une adresse inconnue qui mène sans prévenir à la liste des factions.</p>\n<p>Ce qui fonctionne bien a aussi été vérifié : le lien « Aller au contenu » en premier, un focus visible à chaque étape au clavier, le menu et la visionneuse qui se ferment avec Échap, et des messages clairs quand une fiche est introuvable ou que le chargement échoue.</p>"
+    },
     {
       "slug": "2026-12-03-logo-sur-une-ligne-en-grande-police-quel-que-soit-le-navigateur",
       "title": "Logo sur une ligne en grande police, quel que soit le navigateur",
