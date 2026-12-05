@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, effect, ElementRef, OnDestroy, ViewChild, signal, inject } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, OnDestroy, ViewChild, signal, inject, untracked, afterNextRender, Injector } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -15,28 +15,13 @@ import {
   typeLabel as utilTypeLabel,
 } from './lore-galaxy.utils';
 import { HOT_ZONES, SEGMENTA, type HotZone, type Segmentum } from './lore-galaxy.data';
+import {
+  ajouterPleinEcran, cadrer, CARTE_H, CARTE_W, CIBLE, dessinerSegmenta, GroupesDeLaCarte, surActivation, tailleZone,
+  versLatLng, versPixels,
+} from './carte-leaflet';
 
-/** Dimensions réelles de l'image bundlée (galaxy-map.jpg). */
-const CARTE_W = 3740;
-const CARTE_H = 2300;
-/** Pixel de l'image (origine en haut à gauche) → latLng Leaflet (Y inversé). */
-const versLatLng = (cx: number, cy: number): L.LatLngTuple => [CARTE_H - cy, cx];
-/** latLng Leaflet → pixel de l'image, arrondi (journal de calibration). */
-const versPixels = (ll: L.LatLng): [number, number] => [Math.round(ll.lng), Math.round(CARTE_H - ll.lat)];
-
-/** Entre en plein écran sur `container`, ou en sort (préfixes WebKit compris). */
-function basculerPleinEcran(container: HTMLElement): void {
-  const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => Promise<void> };
-  const fs = document.fullscreenElement ?? doc.webkitFullscreenElement;
-  if (!fs) {
-    const el = container as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
-    const reqFull = el.requestFullscreen ?? el.webkitRequestFullscreen;
-    reqFull?.call(container);
-  } else {
-    const exitFull = document.exitFullscreen ?? doc.webkitExitFullscreen;
-    exitFull?.call(document);
-  }
-}
+/** L236/t1 : sous cette hauteur de carte (px), la bulle d'un lieu n'y tiendrait pas : fiche sous la carte. */
+const HAUTEUR_BULLE = 480;
 
 @Component({
   selector: 'app-lore-galaxy',
@@ -53,7 +38,8 @@ function basculerPleinEcran(container: HTMLElement): void {
         <p class="lede">
           Carte canonique de la Voie Lactée au M42. Cinq Segmenta administratifs depuis Terra,
           deux failles warp permanentes, et la Cicatrix Maledictum qui traverse la galaxie
-          depuis la chute de Cadia. Survolez les pastilles colorées, cliquez pour explorer le lore.
+          depuis la chute de Cadia. Touchez ou cliquez une pastille pour lire son lore ; un cercle chiffré
+          regroupe des lieux voisins : touchez-le pour zoomer dessus.
         </p>
       </div>
     </section>
@@ -75,7 +61,18 @@ function basculerPleinEcran(container: HTMLElement): void {
           </button>
         </div>
         <div #leafletMap class="leaflet-galaxy" role="region" aria-label="Carte de la galaxie"></div>
-        <div class="map-help">⊕ molette pour zoomer · clic-glissé pour déplacer · clic sur un point pour explorer</div>
+        @if (lieuChoisi(); as hz) {
+          <section #ficheLieu class="lieu-fiche" tabindex="-1" aria-labelledby="lieu-fiche-titre" [style.--hz-color]="hz.color">
+            <h2 id="lieu-fiche-titre" class="lieu-nom">{{ hz.name }}</h2>
+            <p class="lieu-type">{{ typeLabel(hz.type) }}@if (hz.category && categoryLabel(hz.category)) { · {{ categoryLabel(hz.category) }}}</p>
+            <p class="lieu-texte">{{ hz.description }}</p>
+            <div class="lieu-actions">
+              <button type="button" class="lieu-cta" (click)="goTo(hz)">{{ popupCtaLabel(hz) }}</button>
+              <button type="button" class="lieu-fermer" (click)="fermerLieu()">Fermer</button>
+            </div>
+          </section>
+        }
+        <div class="map-help">+ et − (ou pincer, molette) pour zoomer · glisser pour déplacer · toucher un point pour l'explorer</div>
 
         @if (editMode()) {
         <div class="map-calib" [class.active]="calibrationMode()">
@@ -165,8 +162,14 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('leafletMap', { static: false }) leafletMapRef?: ElementRef<HTMLDivElement>;
   private map?: L.Map;
-  private worldsLayer?: L.LayerGroup;
-  private riftsLayer?: L.LayerGroup;
+  /** L236/t1 : lieux regroupés quand ils sont trop proches à l'écran, étiquettes sans recouvrement. */
+  private groupesCarte?: GroupesDeLaCarte;
+  /** Lieu dont la bulle est ouverte sur la carte (fermée s'il rejoint un groupe). */
+  private bulleDe: string | null = null;
+  /** L236/t1 : lieu montré dans la fiche sous la carte (carte trop basse pour une bulle). */
+  readonly lieuChoisi = signal<HotZone | null>(null);
+  @ViewChild('ficheLieu') ficheLieuRef?: ElementRef<HTMLElement>;
+  private readonly injector = inject(Injector);
   private cicatrixLayer?: L.LayerGroup;
   private segmentaLayer?: L.LayerGroup;
 
@@ -259,103 +262,57 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
       console.log(`[map click] cx: ${cx}, cy: ${cy}`);
     });
 
-    this.ajouterPleinEcran(map);
+    this.fsCleanup = ajouterPleinEcran(map);
 
     // Bounds standard Leaflet : SW=[0,0] NE=[H,W]. Image overlay place l'image
     // de lat=0 (bas) à lat=H (haut). Pour utiliser des coords pixel-image-space
     // où (0,0) = top-left, on flip Y des markers : lat = H - cy_pixel.
     const bounds = L.latLngBounds([0, 0], [CARTE_H, CARTE_W]);
     L.imageOverlay(this.mapBgUrl(), bounds).addTo(map);
-    map.fitBounds(bounds);
+    cadrer(map, bounds);
     map.setMaxBounds(bounds.pad(0.4));
     map.setMinZoom(map.getBoundsZoom(bounds) - 0.5);
 
     // Layer groups for filtering
-    this.worldsLayer = L.layerGroup();
-    this.riftsLayer = L.layerGroup();
     this.cicatrixLayer = L.layerGroup();
     this.segmentaLayer = L.layerGroup();
 
-    this.dessinerSegmenta(this.segmentaLayer);
-    for (const hz of this.hotZones) {
-      this.ajouterZone(hz, map).addTo(hz.type === 'rift' ? this.riftsLayer : this.worldsLayer);
-    }
+    dessinerSegmenta(this.segmentaLayer, this.segmenta);
+    for (const hz of this.hotZones) this.ajouterZone(hz, map);
+    this.groupesCarte = new GroupesDeLaCarte(map, this.hotZones, this.markersById, {
+      visible: (hz) => (hz.type === 'rift' ? this.showRifts() : this.showWorlds()),
+      sansGroupes: () => this.calibrationMode(),
+    });
 
     // Cicatrix Maledictum déjà visible en rouge sur la nouvelle carte canon.
     // On garde la layerGroup vide pour ne pas casser le filtre, mais elle est masquée par défaut.
 
     // Apply initial layer state
     this.applyLayerState();
+    // L236/t1 : regroupement et étiquettes recalculés à chaque zoom, déplacement ou changement de taille.
+    map.on('zoomend moveend resize', () => this.rafraichir());
 
     // Force size recompute after view settled (fixes initial sizing bugs)
     setTimeout(() => map.invalidateSize(), 100);
-    setTimeout(() => { map.invalidateSize(); map.fitBounds(bounds); }, 600);
+    setTimeout(() => {
+      if (this.map !== map) return;
+      map.invalidateSize();
+      cadrer(map, bounds);
+      this.rafraichir();
+      el.dataset['cadree'] = '1';
+    }, 600);
   }
 
-  /** Bouton plein écran (API Fullscreen HTML5, sans plugin) et recalcul de la taille à chaque bascule. */
-  private ajouterPleinEcran(map: L.Map): void {
-    const FullscreenControl = L.Control.extend({
-      options: { position: 'topleft' as L.ControlPosition },
-      onAdd: () => {
-        const wrap = L.DomUtil.create('div', 'leaflet-bar leaflet-control lf-fs-control');
-        const btn = L.DomUtil.create('a', 'lf-fs-btn', wrap) as HTMLAnchorElement;
-        btn.href = '#';
-        btn.title = 'Plein écran (Esc pour quitter)';
-        btn.setAttribute('aria-label', 'Plein écran');
-        btn.setAttribute('role', 'button');
-        btn.innerHTML = '⛶';
-        L.DomEvent.disableClickPropagation(wrap);
-        L.DomEvent.on(btn, 'click', (e: Event) => {
-          L.DomEvent.preventDefault(e);
-          L.DomEvent.stop(e);
-          basculerPleinEcran(map.getContainer());
-        });
-        return wrap;
-      },
-    });
-    new FullscreenControl().addTo(map);
-
-    // Recompute Leaflet size when fullscreen toggles
-    const onFsChange = () => {
-      const container = map.getContainer();
-      const isFs = !!document.fullscreenElement;
-      container.classList.toggle('lf-is-fullscreen', isFs);
-      setTimeout(() => map.invalidateSize(), 80);
-      setTimeout(() => map.invalidateSize(), 250);
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    document.addEventListener('webkitfullscreenchange', onFsChange);
-    // Retirés au destroy — chaque visite ajoutait 2 listeners permanents
-    // fermant sur une map Leaflet morte (fuite + TypeError sur F11).
-    this.fsCleanup = () => {
-      document.removeEventListener('fullscreenchange', onFsChange);
-      document.removeEventListener('webkitfullscreenchange', onFsChange);
-    };
-  }
-
-  /** === Segmenta — polygons OpenCV (contours canon irréguliers) === */
-  private dessinerSegmenta(couche: L.LayerGroup): void {
-    // 4 outer wedges first, Solar last so it's drawn on top.
-    const renderOrder = ['obscurus', 'pacificus', 'tempestus', 'ultima', 'solar'];
-    for (const id of renderOrder) {
-      const seg = this.segmenta.find(s => s.id === id);
-      if (!seg?.polygon?.length) continue;
-      const pts: L.LatLngTuple[] = seg.polygon.map(([cx, cy]) => versLatLng(cx, cy));
-      L.polygon(pts, {
-        color: seg.color,
-        weight: 1.5,
-        opacity: 0.7,
-        fillColor: seg.color,
-        fillOpacity: id === 'solar' ? 0.45 : 0.32,
-        interactive: false,
-      }).addTo(couche);
-    }
+  /** L236/t1 : groupes et étiquettes recalculés ; la bulle d'un lieu qui rejoint un groupe se ferme. */
+  private rafraichir(): void {
+    const seuls = this.groupesCarte?.rafraichir();
+    if (seuls && this.bulleDe && !seuls.has(this.bulleDe)) this.map?.closePopup();
   }
 
   /** Marker d'une zone : pastille, glisser en calibration, popup (image du wiki, bouton vers la fiche). */
   private ajouterZone(hz: HotZone, map: L.Map): L.Marker {
-    // Bigger markers for visibility (was r*2+8, now r*3+16)
-    const size = (hz.r * 3) + 16;
+    // Pastille dessinée de r*3+16 px ; la cible cliquable fait CIBLE px, centrée (L236/t1).
+    const size = tailleZone(hz);
     const html = `
         <div class="lf-zone ${hz.type === 'rift' ? 'lf-rift' : ''}" style="--c:${hz.color}; --size:${size}px">
           <div class="lf-zone-glow"></div>
@@ -365,19 +322,39 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
     const icon = L.divIcon({
       className: 'lf-zone-icon',
       html,
-      iconSize: [size, size],
-      iconAnchor: [size / 2, size / 2],
+      iconSize: [CIBLE, CIBLE],
+      iconAnchor: [CIBLE / 2, CIBLE / 2],
     });
-    const marker = L.marker(versLatLng(hz.cx, hz.cy), { icon, riseOnHover: true, draggable: false });
+    const marker = L.marker(versLatLng(hz.cx, hz.cy), { icon, title: hz.name, riseOnHover: true, draggable: false });
+    marker.on('add', () => marker.getElement()?.setAttribute('aria-label', hz.name));
     this.markersById.set(hz.id, marker);
     marker.on('dragend', () => {
       const [cx, cy] = versPixels(marker.getLatLng());
       this.draggedCoords.set(hz.id, [cx, cy]);
       console.log(`[drag ${hz.id}] cx: ${cx}, cy: ${cy}`);
     });
-    marker.bindPopup(utilBuildPopupHtml(hz), { maxWidth: 340, className: 'lf-popup-wrapper' });
-    marker.on('popupopen', (e: L.PopupEvent) => {
-      const node = e.popup.getElement();
+    marker.on('click', () => this.ouvrirLieu(hz, map));
+    surActivation(marker, () => this.ouvrirLieu(hz, map, true));
+    return marker;
+  }
+
+  /**
+   * Un lieu touché ou cliqué : bulle Leaflet sur la carte (image du wiki, bouton vers la fiche) ; L236/t1 : quand la
+   * carte est trop basse pour la bulle (téléphone, HAUTEUR_BULLE), fiche du lieu sous la carte.
+   */
+  private ouvrirLieu(hz: HotZone, map: L.Map, clavier = false): void {
+    if (map.getSize().y < HAUTEUR_BULLE) {
+      map.closePopup();
+      this.choisirLieu(hz, clavier);
+      return;
+    }
+    this.lieuChoisi.set(null);
+    const popup = L.popup({ maxWidth: 340, className: 'lf-popup-wrapper' })
+      .setLatLng(versLatLng(hz.cx, hz.cy))
+      .setContent(utilBuildPopupHtml(hz));
+    popup.on('add', () => {
+      this.bulleDe = hz.id;
+      const node = popup.getElement();
       // Async fetch wiki image
       const imgDiv = node?.querySelector<HTMLDivElement>('.lf-popup-img');
       if (imgDiv) this.chargerImagePopup(hz, imgDiv);
@@ -389,7 +366,28 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
         map.closePopup();
       });
     });
-    return marker;
+    popup.on('remove', () => { if (this.bulleDe === hz.id) this.bulleDe = null; });
+    popup.openOn(map);
+  }
+
+  /** L236/t1 : fiche du lieu sous la carte, amenée en vue ; le focus y va (lecteurs d'écran, clavier). */
+  private choisirLieu(hz: HotZone, clavier: boolean): void {
+    this.lieuChoisi.set(hz);
+    afterNextRender(() => {
+      const el = this.ficheLieuRef?.nativeElement;
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'nearest' });
+      if (!clavier) el.blur();
+    }, { injector: this.injector });
+  }
+
+  /** L236/t1 : « Fermer » la fiche du lieu, le focus revient à son marqueur (seul ou dans un groupe). */
+  fermerLieu(): void {
+    const hz = this.lieuChoisi();
+    this.lieuChoisi.set(null);
+    if (!hz) return;
+    this.groupesCarte?.elementDe(hz.id)?.focus({ preventScroll: true });
   }
 
   private chargerImagePopup(hz: HotZone, imgDiv: HTMLDivElement): void {
@@ -427,10 +425,7 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
 
   private applyLayerState(): void {
     if (!this.map) return;
-    if (this.showWorlds()) this.worldsLayer?.addTo(this.map);
-    else this.worldsLayer?.removeFrom(this.map);
-    if (this.showRifts()) this.riftsLayer?.addTo(this.map);
-    else this.riftsLayer?.removeFrom(this.map);
+    this.rafraichir();
     if (this.showCicatrix()) this.cicatrixLayer?.addTo(this.map);
     else this.cicatrixLayer?.removeFrom(this.map);
     if (this.showSegmenta()) this.segmentaLayer?.addTo(this.map);
@@ -450,6 +445,7 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
   // React to calibration mode toggle — enable/disable dragging on all markers
   private readonly calibEffect = effect(() => {
     const on = this.calibrationMode();
+    untracked(() => this.rafraichir());
     this.markersById.forEach((m) => {
       const dh = (m as L.Marker & { dragging?: { enable: () => void; disable: () => void } }).dragging;
       if (on) dh?.enable();

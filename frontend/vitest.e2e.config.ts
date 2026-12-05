@@ -92,6 +92,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/unit-detail/unit-detail-cadre-l133.e2e.spec.ts'),
   // L134 : les images d'unité viennent du champ imageLocale de /api/units — aucun HEAD, aucun index L222, aucun 404 d'image.
   path.resolve(__dirname, 'src/app/features/unit-detail/unit-image-locale-l134.e2e.spec.ts'),
+  // L236/t1 : carte galactique, aucun marqueur à moins de 24 px d'un autre ni étiquette superposée (390 et 1440 px).
+  path.resolve(__dirname, 'src/app/features/lore-galaxy/carte-telephone-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

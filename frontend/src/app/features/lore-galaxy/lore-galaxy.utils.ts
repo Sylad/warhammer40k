@@ -189,3 +189,72 @@ export function clipToRect(poly: [number, number][], W: number, H: number): [num
   };
   return clipEdge(clipEdge(clipEdge(clipEdge(poly, 'L'), 'R'), 'T'), 'B');
 }
+
+/** L236/t1 : position d'un marqueur à l'écran (px du conteneur de la carte). */
+export interface PointCarte { id: string; x: number; y: number }
+/** Groupe de marqueurs affiché à la position de son premier membre (l'ancre). */
+export interface GroupeCarte { ids: string[]; x: number; y: number }
+
+/**
+ * L236/t1 : regroupe les marqueurs trop proches à l'écran. Les points arrivent dans l'ordre de priorité ; chacun
+ * rejoint le groupe dont l'ancre est la plus proche à moins de `distMin`, sinon ouvre le sien, ancré sur lui.
+ * Garantie : deux ancres (donc deux marqueurs affichés) sont toujours à `distMin` au moins l'une de l'autre, et
+ * l'ancre est la vraie position d'un lieu (aucun marqueur n'est déplacé sur la carte).
+ */
+export function regrouper(points: readonly PointCarte[], distMin: number): GroupeCarte[] {
+  const groupes: GroupeCarte[] = [];
+  for (const p of points) {
+    let cible: GroupeCarte | null = null;
+    let plusPres = distMin;
+    for (const g of groupes) {
+      const d = Math.hypot(g.x - p.x, g.y - p.y);
+      if (d < plusPres) { plusPres = d; cible = g; }
+    }
+    if (cible) cible.ids.push(p.id);
+    else groupes.push({ ids: [p.id], x: p.x, y: p.y });
+  }
+  return groupes;
+}
+
+/** Rectangle à l'écran : coin haut-gauche, largeur, hauteur. */
+export interface Boite { x: number; y: number; w: number; h: number }
+
+/** Deux boîtes se recouvrent-elles (bords qui se touchent exclus) ? */
+export function seRecouvrent(a: Boite, b: Boite): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/**
+ * L236/t1 : étiquettes affichées, par ordre de priorité. Chaque candidate propose ses places dans l'ordre de
+ * préférence (au-dessus, dessous, à droite, à gauche de sa pastille) ; la première qui tient dans `cadre` sans
+ * recouvrir une étiquette déjà retenue ni un obstacle (cible d'un autre marqueur, bouton de la carte) est gardée,
+ * sinon l'étiquette est masquée. Rend l'indice de la place retenue, par identifiant.
+ */
+export function etiquettesPlacees(
+  candidates: readonly { id: string; places: readonly Boite[] }[],
+  obstacles: readonly { id: string; boite: Boite }[],
+  cadre: Boite,
+): Map<string, number> {
+  const retenues: Boite[] = [];
+  const places = new Map<string, number>();
+  for (const c of candidates) {
+    const i = c.places.findIndex((b) => {
+      const dedans = b.x >= cadre.x && b.y >= cadre.y && b.x + b.w <= cadre.x + cadre.w && b.y + b.h <= cadre.y + cadre.h;
+      return dedans
+        && !retenues.some((r) => seRecouvrent(r, b))
+        && !obstacles.some((o) => o.id !== c.id && seRecouvrent(o.boite, b));
+    });
+    if (i < 0) continue;
+    retenues.push(c.places[i]);
+    places.set(c.id, i);
+  }
+  return places;
+}
+
+/** L236/t1 : ordre de priorité des lieux (failles d'abord, puis les plus grosses pastilles ; ordre des données sinon). */
+export function parPriorite<T extends Pick<HotZoneLite, 'type' | 'r'>>(zones: readonly T[]): T[] {
+  return zones
+    .map((z, i) => ({ z, i }))
+    .sort((a, b) => (Number(b.z.type === 'rift') - Number(a.z.type === 'rift')) || (b.z.r - a.z.r) || (a.i - b.i))
+    .map(({ z }) => z);
+}

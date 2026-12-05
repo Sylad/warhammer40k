@@ -3,7 +3,10 @@
     /* === Leaflet galaxy === */
     .leaflet-galaxy {
       width: 100%;
-      height: clamp(520px, 75vh, 900px);
+      /* L236/t1 : le rapport de l'image (3740×2300) — la carte occupe toute la largeur, sans vide dessous au téléphone. */
+      aspect-ratio: 3740 / 2300;
+      height: auto;
+      max-height: clamp(520px, 75vh, 900px);
       background: #04030a;
       border: 1px solid var(--border-strong);
       box-shadow: var(--shadow);
@@ -50,11 +53,51 @@
     .map-help {
       margin-top: 10px;
       font-family: var(--serif);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.12em;
       color: var(--muted);
       text-align: center;
     }
+    /* L236/t1 : fiche du lieu sous la carte (carte trop basse pour une bulle, au téléphone) */
+    .lieu-fiche {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--hz-color);
+      background: rgba(11, 9, 7, 0.95);
+      scroll-margin: 96px 0 16px;
+      &:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+    }
+    .lieu-nom {
+      margin: 0 0 4px;
+      font-size: 1.125rem;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+    }
+    .lieu-type {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .lieu-texte { margin: 0 0 12px; font-size: 0.875rem; line-height: 1.6; color: var(--text); }
+    .lieu-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lieu-cta, .lieu-fermer {
+      min-height: 44px;
+      padding: 0 14px;
+      font-family: var(--serif);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      cursor: pointer;
+      &:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+    }
+    .lieu-cta { color: var(--gold-bright); border: 1px solid var(--gold); }
+    .lieu-fermer { color: var(--text); border: 1px solid var(--border-strong); }
+    .lieu-cta:hover, .lieu-fermer:hover { background: rgba(201, 162, 74, 0.12); }
     .map-filters {
       display: flex;
       gap: 8px;
@@ -233,15 +276,47 @@
     }
 
     /* Hot zone markers — bigger, more visible */
-    :host ::ng-deep .lf-zone-icon {
+    /* L236/t1 : la cible (32 px, ronde) est l'icône Leaflet ; la pastille dessinée la déborde sans capter le pointeur. */
+    :host ::ng-deep .lf-zone-icon,
+    :host ::ng-deep .lf-groupe-icon {
       background: transparent !important;
       border: none !important;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    :host ::ng-deep .lf-zone-icon:focus-visible,
+    :host ::ng-deep .lf-groupe-icon:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
     }
     :host ::ng-deep .lf-zone {
-      position: relative;
+      position: absolute;
+      left: 50%;
+      top: 50%;
       width: var(--size);
       height: var(--size);
-      cursor: pointer;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    :host ::ng-deep .lf-groupe {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: rgba(5, 4, 3, 0.92);
+      box-shadow: 0 0 10px rgba(201, 162, 74, 0.55);
+      color: var(--gold-bright);
+      font-family: var(--serif);
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    :host ::ng-deep .lf-groupe-icon:hover .lf-groupe {
+      background: rgba(40, 30, 12, 0.95);
     }
     :host ::ng-deep .lf-zone-glow {
       position: absolute; inset: -50%;
@@ -269,10 +344,10 @@
       0%, 100% { transform: scale(1); box-shadow: 0 0 12px var(--c); }
       50% { transform: scale(1.15); box-shadow: 0 0 24px var(--c); }
     }
-    :host ::ng-deep .lf-zone:hover .lf-zone-core {
+    :host ::ng-deep .lf-zone-icon:hover .lf-zone-core {
       transform: scale(1.25);
     }
-    :host ::ng-deep .lf-zone:hover .lf-zone-glow {
+    :host ::ng-deep .lf-zone-icon:hover .lf-zone-glow {
       opacity: 0.7;
     }
     :host ::ng-deep .lf-zone-label {
@@ -281,13 +356,20 @@
       left: 50%;
       transform: translateX(-50%);
       font-family: var(--serif);
-      font-size: 0.625rem;
-      letter-spacing: 0.09375rem;
+      /* L236/t1 : 12 px au moins, sur un fond sombre (contraste ≥ 4,5:1 quel que soit le fond de la carte). */
+      font-size: 0.75rem;
+      line-height: 1.25;
+      letter-spacing: 0.04em;
       color: #fff;
+      background: rgba(5, 4, 3, 0.86);
+      padding: 1px 5px;
       white-space: nowrap;
-      text-shadow: 0 0 6px #000, 0 0 3px #000;
       pointer-events: none;
     }
+    :host ::ng-deep .lf-label-cachee { visibility: hidden; }
+    :host ::ng-deep .lf-zone-label[data-place='bas'] { bottom: auto; top: calc(100% + 4px); }
+    :host ::ng-deep .lf-zone-label[data-place='droite'] { bottom: auto; top: 50%; left: calc(100% + 4px); transform: translateY(-50%); }
+    :host ::ng-deep .lf-zone-label[data-place='gauche'] { bottom: auto; top: 50%; left: auto; right: calc(100% + 4px); transform: translateY(-50%); }
 
     /* Cicatrix Maledictum label */
     :host ::ng-deep .lf-cicatrix-label-wrap {
