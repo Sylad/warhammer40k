@@ -3241,6 +3241,12 @@ lots:
     started: 2026-12-04
     review: { date: 2026-12-04, verdict: "conforme (tmp/lead/wh-L286-claude.md) : liens-lib JSON identique sur 9 870 liens mutés, densite-lib identique à 1440/390, SEGMENTA même md5, ngAfterViewInit/ngOnDestroy inchangés, 131 tests ciblés verts. Mineurs en note : scripts/apply_polygons.py vise encore lore-galaxy.component.ts ; sampleArc/clipToRect sans appelant hors tests. Base du cliquet abaissée.", commit: e2282250eb7d64a7d80ee365cae4155dbc626c5f }
     finished: 2026-12-04
+  - id: L287
+    title: "Titres de vignettes coupés par une ellipse sans texte complet à l'écran : galerie d'unités (/units/sm-calgar .art-thumb-title, title = crédit de l'image) et « Vidéos récentes » (/videos .rr-title) — QA de L236/t2 en prod, 05-12"
+    status: todo
+    estimate: 0.25
+    visible: true
+    created: 2026-12-05
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
