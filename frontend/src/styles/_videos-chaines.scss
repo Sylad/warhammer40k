@@ -71,6 +71,8 @@
     overflow-wrap: break-word;
   }
   .ch-info .ext { color: var(--gold); }
+  /* L236/t5 (C5) : sur le panneau du héros, posé sur l'image, --muted tombait à 3,4:1 ; teinte plus claire, ≥ 4,5:1 sur image blanche. */
+  .hero-panel .ch-info > span { color: #b3ab9c; }
   .channel-mini:focus-visible, .channel-card:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

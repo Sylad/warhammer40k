@@ -310,15 +310,14 @@
       z-index: 2;
       width: 1.625rem; height: 1.625rem;
       display: flex; align-items: center; justify-content: center;
-      background: rgba(8,7,6,0.7);
+      /* L236/t5 (1.4.11) : seule marque de l'agrandissement, ≥ 3:1 au repos (1,03:1 avant, or terni à 55 %) */
+      background: rgba(8,7,6,0.85);
       border: 1px solid rgba(201,162,74,0.32);
-      color: var(--gold-soft);
+      color: var(--gold);
       font-size: 0.8125rem;
-      opacity: 0.55;
-      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      transition: color 0.15s, border-color 0.15s;
     }
     .figure-card:hover .figure-zoom {
-      opacity: 1;
       color: var(--gold-bright);
       border-color: var(--gold);
     }

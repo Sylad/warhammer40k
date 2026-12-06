@@ -100,6 +100,9 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/redistribution-320-l236.e2e.spec.ts'),
   // L236/t4 : une adresse inconnue montre « Page introuvable » (plus de repli vers /factions) ; 30 adresses connues, 320 px.
   path.resolve(__dirname, 'src/app/features/page-introuvable/page-introuvable-l236.e2e.spec.ts'),
+  // L236/t5 : contrastes de C5 mesurés par pixels (Segmenta, chaînes, « terminé », types de chapitre, sur-titre de
+  // l'accueil ≥ 4,5:1 ; icônes ⛶ ≥ 3:1), images du wiki remplacées par du blanc (390 et 1440 px).
+  path.resolve(__dirname, 'src/app/features/contrastes-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

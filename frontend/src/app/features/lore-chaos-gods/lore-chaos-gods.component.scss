@@ -299,11 +299,8 @@
       position: absolute;
       top: 8px; right: 10px;
       color: var(--god-text, var(--gold-soft));
-      font-size: 0.75rem;
-      opacity: 0.5;
-      transition: opacity 0.15s;
+      font-size: 0.75rem; /* L236/t5 (1.4.11) : pleine opacité au repos, ≥ 3:1 (2,3:1 à 50 % avant) */
     }
-    .notable-card:hover .notable-zoom { opacity: 1; }
     .notable-name {
       color: var(--god-text, var(--gold));
       font-family: var(--serif);

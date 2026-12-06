@@ -705,7 +705,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "outline": "none",
   },
   ".sf-type": {
-    "background": "rgba(201, 162, 74, 0.1)",
+    "background": "linear-gradient(rgba(201, 162, 74, 0.1), rgba(201, 162, 74, 0.1)), rgba(8, 7, 6, 0.85)",
     "border": "1px solid rgba(201, 162, 74, 0.35)",
     "color": "var(--gold)",
     "display": "inline-block",

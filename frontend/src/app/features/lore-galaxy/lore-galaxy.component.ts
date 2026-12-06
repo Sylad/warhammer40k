@@ -15,6 +15,7 @@ import {
   typeLabel as utilTypeLabel,
 } from './lore-galaxy.utils';
 import { HOT_ZONES, SEGMENTA, type HotZone, type Segmentum } from './lore-galaxy.data';
+import { teinteLisible } from '../../core/utils/teinte-lisible';
 import {
   ajouterPleinEcran, cadrer, CARTE_H, CARTE_W, CIBLE, dessinerSegmenta, GroupesDeLaCarte, surActivation, tailleZone,
   versLatLng, versPixels,
@@ -95,7 +96,7 @@ const HAUTEUR_BULLE = 480;
         <h3>Les 5 Segmenta</h3>
         <div class="seg-grid">
           @for (seg of segmenta; track seg.id) {
-            <div class="seg-card" [style.--seg-color]="seg.color">
+            <div class="seg-card" [style.--seg-color]="seg.color" [style.--seg-text]="lisible(seg.color)">
               <div class="seg-dot"></div>
               <div>
                 <div class="seg-name">{{ seg.name }}</div>
@@ -185,6 +186,8 @@ export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {
   private readonly draggedCoords = new Map<string, [number, number]>();
 
   readonly segmenta: Segmentum[] = SEGMENTA;
+  /** L236/t5 (C5) : nom d'un Segmentum dans sa teinte éclaircie jusqu'à 4,5:1 ; la couleur d'origine reste à la pastille et à la carte. */
+  lisible(couleur: string): string { return teinteLisible(couleur); }
 
   readonly hotZones: HotZone[] = HOT_ZONES;
 

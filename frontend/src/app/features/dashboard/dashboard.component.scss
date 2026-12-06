@@ -404,6 +404,8 @@
        rognaient le titre, le chapeau et la citation jusqu'à 390 px. */
     @media (max-width: 760px) {
       .hero { padding: 48px 22px 32px; }
+      /* L236/t5 (C5) : au téléphone, le sur-titre passe sur la lueur dorée de l'image (3:1) ; voile sombre dessous. */
+      .eyebrow { display: inline-block; padding: 3px 8px; background: rgba(5, 4, 3, 0.78); }
       /* L80 (Nielsen 8) : la barre répétait les nombres des cartes sur 392 px ; citation comprise, elle disparaît. */
       .stats-bar { display: none; }
       .shortcut-sub { display: block; }

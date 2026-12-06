@@ -67,6 +67,7 @@ app-main-layout.contenu-1100 #contenu app-dashboard {
 }
 app-main-layout.contenu-760 #contenu app-dashboard {
   .hero { padding: 48px 22px 32px; }
+  .eyebrow { display: inline-block; padding: 3px 8px; background: rgba(5, 4, 3, 0.78); }
   .stats-bar { display: none; }
   .shortcut-sub { display: block; }
 }

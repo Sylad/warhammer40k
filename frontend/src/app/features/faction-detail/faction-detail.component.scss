@@ -304,7 +304,8 @@
       text-transform: uppercase;
       margin-bottom: 6px;
       border: 1px solid rgba(201, 162, 74, 0.35);
-      background: rgba(201, 162, 74, 0.1);
+      /* L236/t5 (C5) : voile sombre sous l'or (2,9 à 4,7:1 sur image claire avant) */
+      background: linear-gradient(rgba(201, 162, 74, 0.1), rgba(201, 162, 74, 0.1)), rgba(8, 7, 6, 0.85);
       padding: 2px 8px;
     }
     .sf-content h3 {

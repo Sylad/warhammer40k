@@ -647,7 +647,7 @@
       font-size: 0.75rem;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--seg-color);
+      color: var(--seg-text, var(--seg-color)); /* L236/t5 : teinte lisible (Obscurus 2,9:1 avant) */
     }
     .seg-card p {
       font-size: 0.75rem;
