@@ -103,6 +103,8 @@ const E2E_FICHIERS = [
   // L236/t5 : contrastes de C5 mesurés par pixels (Segmenta, chaînes, « terminé », types de chapitre, sur-titre de
   // l'accueil ≥ 4,5:1 ; icônes ⛶ ≥ 3:1), images du wiki remplacées par du blanc (390 et 1440 px).
   path.resolve(__dirname, 'src/app/features/contrastes-l236.e2e.spec.ts'),
+  // L236/t6 : cibles d'au moins 24 × 24 px (hors liens en ligne) sur les 30 pages de la revue, à 1440, 390 et 320 px.
+  path.resolve(__dirname, 'src/app/features/cibles-24-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

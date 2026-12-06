@@ -47,12 +47,14 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "color": "#8af0bc",
   },
   ".back-btn": {
+    "align-items": "center",
     "color": "var(--gold)",
-    "display": "inline-block",
+    "display": "inline-flex",
     "font-size": "12px",
     "font-weight": "900",
     "letter-spacing": "0.18em",
     "margin-bottom": "18px",
+    "min-height": "24px",
     "text-decoration": "none",
     "transition": "opacity 0.2s",
   },
@@ -132,10 +134,13 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "gap": "14px",
   },
   ".bible-hero-links a": {
+    "align-items": "center",
     "color": "var(--gold)",
+    "display": "inline-flex",
     "font-family": "var(--serif)",
     "font-size": "12px",
     "letter-spacing": "0.14em",
+    "min-height": "24px",
     "text-decoration": "none",
   },
   ".bible-hero-links a:hover": {
@@ -3859,7 +3864,14 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "top": "var(--anchor-offset)",
   },
   ".sources-list a": {
+    "box-sizing": "border-box",
+    "display": "inline-block",
+    "min-height": "24px",
     "overflow-wrap": "anywhere",
+    "padding-block": "2px",
+  },
+  ".sources-list li + li": {
+    "margin-top": "4px",
   },
   ".sp": {
     "background": "rgba(11, 9, 7, 0.85)",

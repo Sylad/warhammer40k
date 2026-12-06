@@ -216,6 +216,8 @@
     /* L238 r1 (Nielsen 4) : l'or souligné est réservé aux liens ; un nom qui n'est pas un lien est en texte clair. */
     .credit-nom { font-family: var(--serif); color: var(--text); letter-spacing: 0.04em; }
     .credit-nom a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+    /* L236/t6 (C6) : seul dans sa cellule, le lien est une cible d'au moins 24 px de haut (19 px avant) */
+    .credit-nom a { display: inline-block; min-height: 24px; padding-block: 2px; box-sizing: border-box; }
     .credit-nom a:hover { color: var(--gold-bright); }
     .credit-usage { color: var(--text); }
     .credit-droits { color: var(--muted); }

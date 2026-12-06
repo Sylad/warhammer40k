@@ -158,6 +158,9 @@
 .bible-text { white-space: pre-line; }
 /* L236/t3 (C3) : une adresse (« warhammer40k.fandom.com → ») se coupe plutôt que de sortir du panneau à 320 px */
 .sources-list a { overflow-wrap: anywhere; }
+/* L236/t6 (C6) : liens empilés de 20 px de haut — cible d'au moins 24 px, et un écart entre deux liens */
+.sources-list a { display: inline-block; min-height: 24px; padding-block: 2px; box-sizing: border-box; }
+.sources-list li + li { margin-top: 4px; }
 
 /* Tags de la fiche chronologie (L211) : une pastille par tag, même style que .t-tag de la liste (lore-timeline). */
 .tags {

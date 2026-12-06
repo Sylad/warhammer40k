@@ -4,7 +4,10 @@
 
     /* BACK */
     .back-btn {
-      display: inline-block;
+      /* L236/t6 : cible d'au moins 24 px de haut */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       color: var(--gold);
       font-size: 0.75rem;
       font-weight: 900;
@@ -808,6 +811,10 @@
       flex-wrap: wrap;
     }
     .bible-hero-links a {
+      /* L236/t6 : cible d'au moins 24 px de haut */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       font-family: var(--serif);
       font-size: 0.75rem;
       letter-spacing: 0.14em;

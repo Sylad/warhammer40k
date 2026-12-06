@@ -485,7 +485,10 @@
     /* === End Leaflet === */
 
     .back-link {
-      display: inline-block;
+      /* L236/t6 : cible d'au moins 24 px de haut */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       margin-bottom: 18px;
       font-size: 0.75rem;
       letter-spacing: 0.18em;
@@ -680,6 +683,10 @@
       margin: 0 0 6px;
     }
     .rift-link {
+      /* L236/t6 (C6) : 12 px de haut à 320 px — cible d'au moins 24 px */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       font-size: 0.75rem;
       letter-spacing: 0.18em;
       text-transform: uppercase;

@@ -36,7 +36,8 @@ import { toSafeSignal } from '../../safe-signal';
   styles: [`
     :host { display: block; }
     .bc {
-      padding: 10px 34px;
+      /* L236/t6 : 10 px avant ; les liens prennent 24 px de haut (15 px de texte) — la barre garde sa hauteur */
+      padding: 5.5px 34px;
       font-size: 0.75rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -59,6 +60,10 @@ import { toSafeSignal } from '../../safe-signal';
     /* Revue UX L39 (WCAG 1.4.1) : un lien se reconnaît sans la couleur — souligné au repos ;
        survol / focus : trait épaissi et texte clair, jamais l'aspect de l'élément courant. */
     .bc-link {
+      /* L236/t6 (C6) : cible d'au moins 24 px de haut (15 px avant) */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       color: var(--gold);
       text-decoration: underline 1px;
       text-underline-offset: 3px;

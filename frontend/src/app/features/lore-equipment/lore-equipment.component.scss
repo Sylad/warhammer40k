@@ -1,7 +1,10 @@
     :host { display: block; padding-bottom: 60px; }
 
     .back-link {
-      display: inline-block;
+      /* L236/t6 : cible d'au moins 24 px de haut */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       margin: 16px 0 24px;
       color: var(--gold);
       font-size: 0.75rem;
@@ -202,6 +205,10 @@
       font: inherit;
       color: inherit;
       letter-spacing: inherit;
+      /* L236/t6 (C6) : cible d'au moins 24 px de haut (21,6 px avant) */
+      display: inline-block;
+      min-height: 24px;
+      box-sizing: border-box;
     }
     .card-vo { color: #bdb5a4; font-size: 0.75rem; font-style: italic; margin-bottom: 8px; letter-spacing: 0.04em; } /* 6,2:1 sur #333333, le fond le plus clair sous le voile ; --muted y faisait 3,5:1 (L15) */
     .card-desc { color: var(--text); font-size: 0.8125rem; line-height: 1.55; margin: 4px 0 12px; flex: 1; }

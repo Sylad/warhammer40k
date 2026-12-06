@@ -1,7 +1,10 @@
     :host { display: block; }
 
     .back-link {
-      display: inline-block;
+      /* L236/t6 : cible d'au moins 24 px de haut */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       margin-bottom: 18px;
       font-size: 0.75rem;
       letter-spacing: 0.18em;
@@ -355,7 +358,10 @@
       margin-top: 2px;
     }
     .primarch-go {
-      display: inline-block;
+      /* L236/t6 (C6) : cible d'au moins 24 px de haut (15 px avant) */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       margin-top: 6px;
       font-size: 0.75rem;
       letter-spacing: 0.16em;

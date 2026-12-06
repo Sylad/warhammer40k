@@ -7,7 +7,10 @@
       padding: 24px 0 64px;
     }
     .back-link {
-      display: inline-block;
+      /* L236/t6 : cible d'au moins 24 px de haut */
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
       margin-bottom: 18px;
       color: var(--gold);
       font-size: 0.75rem;
@@ -230,6 +233,13 @@
       font-size: 0.875rem;
     }
     dl dd a { color: var(--gold-bright); }
+    /* L236/t6 : liens seuls dans leur ligne (Informations clés du bandeau et de la colonne) : cible ≥ 24 px de haut ;
+       dans le bandeau, chaque valeur prend la même hauteur que le lien du Primarque (valeurs alignées). */
+    .ki-val, dl dd a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+    }
     .quick-link {
       display: block;
       padding: 8px 0;
