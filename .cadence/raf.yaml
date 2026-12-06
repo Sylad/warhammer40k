@@ -2789,7 +2789,7 @@ lots:
       - { id: t2, title: "Plancher de 12 px pour le texte (C2) : déclarations sous 0,75rem remontées page par page, garde statique qui refuse une font-size sous 0,75rem (liste nommée)", status: done }
       - { id: t3, title: "Rien ne déborde à 320 px (C3) : h1 des Vaisseaux par titres-ajustes, grille de la fiche d'événement en minmax(0, 1fr) et adresses cassées ; garde e2e sur les 30 adresses", status: done }
       - { id: t4, title: Page « introuvable » pour les adresses inconnues (C4) au lieu du repli silencieux vers /factions ; relire npm run liens, status: done }
-      - { id: t5, title: "Contrastes 4,5:1 (C5) : Segmenta, .ch-info, .donut-sub, .sf-type, .eyebrow de l'accueil au téléphone ; icônes ⛶ à 3:1 ; garde par pixels", status: todo }
+      - { id: t5, title: "Contrastes 4,5:1 (C5) : Segmenta, .ch-info, .donut-sub, .sf-type, .eyebrow de l'accueil au téléphone ; icônes ⛶ à 3:1 ; garde par pixels", status: done }
       - { id: t6, title: "Cibles d'au moins 24 px (C6) : liens Sources, fil d'Ariane, liens de retour, .primarch-go, .rift-link, .card-toggle, liens de crédits ; garde e2e", status: todo }
       - { id: t7, title: "Cohérence des états et des titres (C7, C8, C11) : état vide de l'Équipement en role=status avec « Effacer les filtres », niveaux de titre sans saut, h1 de l'Empereur indisponible, libellés de retour unifiés", status: todo }
       - { id: t8, title: "Focus et paysage (C9, C10) : anneau de 2 px de la recherche des Romans ; filtres de l'Équipement non collants sous ~500 px de haut", status: todo }
@@ -2798,6 +2798,8 @@ lots:
       - { date: 2026-12-05, text: "05-12 : revue livrée (39348f5, docs/ux/revue-L236.md, 11 constats dont 3 majeurs) ; sous-tâches t1-t8 créées d'après ses propositions" }
       - { date: 2026-12-05, text: "t3 revue conforme (10a6a31) : garde R1/R2 tombe à la mutation, 30 routes = app.routes.ts ; mineur : --longest-word en dur à 10 au lieu de 11 (lore-titans.component.ts:26)" }
       - { date: 2026-12-06, text: "06-12 17 h 15 QA prod 2570251 (t1-t4) : conforme, 19/19 pages à 1440 et 390 (3 à 320) ; page introuvable sur 3 adresses inventées, aucune vraie page ne tombe dessus. Mineur : span.nav-caret « ▾ » à 10,4 px à 1440 (à couvrir par t9). L263 semble réglé par t3 (ships 342 → 320, timeline 355 → 320) : à vérifier puis clore." }
+      - { date: 2026-12-06, text: "t5 : revue de code conforme (06-12 17 h 51) — garde contrastes-l236.e2e.spec.ts par pixels rendus, seuils WCAG 4,5/3, rouge sur l'ancien code (Segmenta 2,88-4,33), verte après ; chaque élément de C5 couvert à 1440 et 390. Revue UX en cours." }
+      - { date: 2026-12-06, text: "t5 revue UX conforme (06-12 17 h 55, tmp/ux-L236-t5/rapport.md) : axe 0 violation sur 8 pages ; pire pixel sur vraies images Segmenta 6,23 (2,89), .ch-info 5,39, sur-titre accueil 7,59, ⛶ 6,23-6,46. Hors lot, lisibles à l'œil : sur-titre /subfactions/ultramarines p10 1,65, .hero-sub space-marines à 390 p10 1,97." }
     review: { date: 2026-12-06, verdict: "t4 conforme — route joker dernière, 30 routes de la revue intactes (P3), titre « Page introuvable », h1 unique dans main, role=alert ; 57 unitaires + 8 e2e verts. Mineurs : assertion du fil d'Ariane conditionnelle (e2e:73), README muet sur la page.", commit: d588b28674e86b32a866ffcea9098c25493690bb }
     ux: { date: 2026-12-05, verdict: "conforme t2 conforme : e2e 30 pages × 390/1440 vert (aucun texte < 12 px, ni coupé, ni chevauché, ni défilement), captures 390 relues par le lead (accueil, escouade tactique, primarques)" }
   - id: L237
