@@ -2797,6 +2797,7 @@ lots:
     notes:
       - { date: 2026-12-05, text: "05-12 : revue livrée (39348f5, docs/ux/revue-L236.md, 11 constats dont 3 majeurs) ; sous-tâches t1-t8 créées d'après ses propositions" }
       - { date: 2026-12-05, text: "t3 revue conforme (10a6a31) : garde R1/R2 tombe à la mutation, 30 routes = app.routes.ts ; mineur : --longest-word en dur à 10 au lieu de 11 (lore-titans.component.ts:26)" }
+      - { date: 2026-12-06, text: "06-12 17 h 15 QA prod 2570251 (t1-t4) : conforme, 19/19 pages à 1440 et 390 (3 à 320) ; page introuvable sur 3 adresses inventées, aucune vraie page ne tombe dessus. Mineur : span.nav-caret « ▾ » à 10,4 px à 1440 (à couvrir par t9). L263 semble réglé par t3 (ships 342 → 320, timeline 355 → 320) : à vérifier puis clore." }
     review: { date: 2026-12-06, verdict: "t4 conforme — route joker dernière, 30 routes de la revue intactes (P3), titre « Page introuvable », h1 unique dans main, role=alert ; 57 unitaires + 8 e2e verts. Mineurs : assertion du fil d'Ariane conditionnelle (e2e:73), README muet sur la page.", commit: d588b28674e86b32a866ffcea9098c25493690bb }
     ux: { date: 2026-12-05, verdict: "conforme t2 conforme : e2e 30 pages × 390/1440 vert (aucun texte < 12 px, ni coupé, ni chevauché, ni défilement), captures 390 relues par le lead (accueil, escouade tactique, primarques)" }
   - id: L237
@@ -3072,6 +3073,8 @@ lots:
     status: todo
     estimate: 1
     created: 2026-11-25
+    notes:
+      - { date: 2026-12-06, text: "06-12 : la QA prod de L236/t3 ne mesure plus de débordement à 320 px sur /lore/ships et /lore/timeline/war-in-heaven — à confirmer et clore." }
   - id: L264
     title: "Failles connues (D-32 du registre parent) : corriger les failles critiques et hautes des dépendances relevées le 25-11 (Dependabot 2 critiques 2 hautes ; npm audit backend 0/2, frontend 2/2, rien en production), production d'abord ; npm audit fix sans --force, toute montée majeure une par une avec ses tests ; les alertes Dependabot ouvertes du dépôt comme liste de contrôle. Mesure : 0 critique, hautes en baisse au relevé suivant (scripts/releve-securite.py)"
     status: done
