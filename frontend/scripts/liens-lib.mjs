@@ -458,7 +458,7 @@ function causeRoute(l, ctx) {
   }
   const path = l.target.split(/[?#]/)[0];
   const r = ctx.isPage(path);
-  if (!r) return `aucune route ne sert « ${path} » (le routeur renvoie vers /factions)`;
+  if (!r) return `aucune route ne sert « ${path} » (le routeur afficherait la page introuvable)`;
   if (l.dynamic && l.file) return causeRouteConstruite(l, r, ctx);
   return l.dynamic ? null : causeIdentifiant(l, r, path, ctx);
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // L39 — parcours de l'application EN MARCHE (ng serve + backend locaux) : suit une fois chaque lien
-// interne depuis « / », relève les destinations introuvables (redirection « ** » vers /factions,
+// interne depuis « / », relève les destinations introuvables (route « ** » : page introuvable, L236/t4,
 // appel d'API en erreur, page restée vide), les ancres absentes, les images locales en échec, les
 // erreurs de console, et mesure la densité (hauteur en écrans, liens, titres) d'une page par gabarit.
 //
@@ -27,7 +27,7 @@ const routes = readRoutes();
 const origin = new URL(BASE).origin;
 
 /**
- * Problèmes relevés par un parcours : pages servies par la redirection « ** », appels d'API en
+ * Problèmes relevés par un parcours : pages servies par la route « ** » (page introuvable) ou redirigées, appels d'API en
  * erreur, pages restées en chargement, images en échec, erreurs de console, ancres absentes
  * (sur la page cible, ou sur la page même pour une ancre interceptée par un (click)), ancres nues
  * sans gestionnaire (« #x » résolu en « /#x » par <base href="/">), fichiers liés en erreur.

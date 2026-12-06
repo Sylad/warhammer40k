@@ -68,7 +68,9 @@ const TABLE: [string, string][] = [
   ['/nouveautes', 'Nouveautés'],
   ['/plan', 'Plan de travail'],
   ['/about', 'À propos'],
-  ['/une-adresse-inconnue', 'Factions'],
+  // L236/t4 : adresse inconnue → « Page introuvable » (avant : repli silencieux, titre « Factions »).
+  ['/une-adresse-inconnue', 'Page introuvable'],
+  ['/lore/inconnu/x/y', 'Page introuvable'],
 ];
 
 describe('titre de document par route (L36)', () => {
@@ -104,6 +106,18 @@ describe('titre de document par route (L36)', () => {
     await router.navigateByUrl('/factions/orks');
     expect(title.getTitle()).toBe('Faction' + S);
     expect(pages.entityName()).toBeNull();
+  });
+
+  it('adresse inconnue (L236/t4) : l’adresse reste, nom « Page introuvable » annoncé, puis effacé sur une vraie page', async () => {
+    const { router, pages, title } = await boot();
+    await router.navigateByUrl('/factions');
+    await router.navigateByUrl('/nimporte-quoi');
+    expect(router.url).toBe('/nimporte-quoi');
+    expect(pages.entityName()).toBe('Page introuvable');
+    expect(pages.announcement().trim()).toBe('Page introuvable');
+    await router.navigateByUrl('/romans');
+    expect(pages.entityName()).toBeNull();
+    expect(title.getTitle()).toBe('Romans' + S);
   });
 
   it('fiche introuvable : « Unité introuvable »', async () => {

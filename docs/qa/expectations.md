@@ -75,7 +75,7 @@ Ajouté par L137 (QA prod du 17-10, après L5 et L136) : 38 séries Black Librar
 - api: /api/series (38 séries), /api/wiki-image?q= (couvertures)
 
 ## /videos
-Complété par L246 (QA prod du 22-11, L76). Le seed compte 16 vidéos et 6 chaînes ; la prod sert en plus les ajouts de l'utilisateur gardés sur le volume (28 vidéos et 20 chaînes le 22-11), d'où des minimums plutôt que des comptes exacts. Les chaînes n'ont pas de page à elles : **/chaines n'est pas une route** (repli SPA vers /factions, h1 « Factions ») et aucun lien de l'application n'y mène (L246) ; elles se voient ici.
+Complété par L246 (QA prod du 22-11, L76). Le seed compte 16 vidéos et 6 chaînes ; la prod sert en plus les ajouts de l'utilisateur gardés sur le volume (28 vidéos et 20 chaînes le 22-11), d'où des minimums plutôt que des comptes exacts. Les chaînes n'ont pas de page à elles : **/chaines n'est pas une route** (page introuvable depuis L236/t4 : h1 « Page introuvable », l'adresse reste) et aucun lien de l'application n'y mène (L246) ; elles se voient ici.
 - shows: le h1 « Archives Cinématiques »
 - shows: des cartes vidéo (`article[data-testid="carte-video"]`), au moins une, chacune avec un titre lié (`h3.video-title a`) : au premier affichage, au plus 3 dans « Incontournables » et 9 dans « Toutes les vidéos » (12 en tout le 22-11), le reste derrière les boutons « Charger plus … »
 - shows: le panneau « Chaînes prioritaires » du bandeau : un lien par chaîne (`a.channel-mini`, nouvel onglet, L141), au moins « Le Librarium » et « Imperial Iterator » (chaînes `priority: true` du seed) — au-dessus de 760 px seulement : au téléphone, le bandeau est réduit et ce panneau masqué (L140)
@@ -219,6 +219,10 @@ Complété par L235 (QA prod du 17-11, L68).
 
 ## /plan
 - shows: les sections du plan publié (en cours, prévu, récemment livré)
+
+## /une-adresse-inconnue
+- shows: h1 « Page introuvable », l'adresse reste dans la barre d'adresse, titre d'onglet « Page introuvable — Warhammer 40 000 », message en alerte qui cite l'adresse, liens « Retour à l'accueil » (/) et « Voir les factions » (/factions) (L236/t4)
+- never: un renvoi vers /factions ou une autre page sans message
 
 ## /about
 Complété par L235 (QA prod du 17-11, L68).

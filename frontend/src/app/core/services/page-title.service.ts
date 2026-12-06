@@ -103,6 +103,10 @@ export class PageTitleStrategy extends TitleStrategy {
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
     this.pages.navigated(snapshot.url, this.buildTitle(snapshot) ?? null);
+    // L236/t4 : route `**` (adresse inconnue) — « Page introuvable » dès la navigation, sans attendre de données.
+    let route = snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    if (route.data['introuvable']) this.pages.setNotFound();
   }
 }
 

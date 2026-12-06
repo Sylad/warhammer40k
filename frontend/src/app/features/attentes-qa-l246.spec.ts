@@ -71,7 +71,7 @@ describe('L246 — attendus QA de /videos', () => {
   it('/chaines n’est pas une route et aucun lien interne n’y mène', () => {
     const routes = lire('frontend/src/app/app.routes.ts');
     expect(routes).not.toMatch(/path: 'chaines'/);
-    expect(routes).toContain("{ path: '**', redirectTo: 'factions' }");
+    expect(routes).toMatch(/path: '\*\*',[^}]*introuvable: true/); // L236/t4 : page introuvable, plus de repli
     expect(s).toContain('/chaines n\'est pas une route');
   });
 });

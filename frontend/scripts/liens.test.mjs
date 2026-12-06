@@ -30,7 +30,7 @@ describe('vérificateur de liens (cas fabriqués)', () => {
   const page = (body) => tmpFile('x.component.ts', body);
   const check = (links) => checkInternal(links, { routes, data, news: { entries: [] } }).map((b) => b.cause);
 
-  it('route inconnue → cassé (le routeur renverrait vers /factions)', () => {
+  it('route inconnue → cassé (le routeur afficherait la page introuvable)', () => {
     expect(check([{ cls: 'route', target: '/units', source: 's' }])[0]).toMatch(/aucune route/);
     expect(check([{ cls: 'route', target: '/lore/titans', source: 's' }])).toEqual([]);
   });

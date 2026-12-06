@@ -29,7 +29,7 @@ Endpoints clés :
 
 ## Frontend features (12 pages)
 
-`dashboard` (/), `factions` (/factions), `faction-detail` (/factions/:id), `unit-detail` (/units/:id), `subfaction-detail` (/subfactions/:id), `series` (/romans), `videos` (/videos), `jeux-video` (/jeux-video), `gallery` (/gallery), `nouveautes` (/nouveautes), `plan` (/plan, « Plan de travail »), `about` (/about). Redirect `/galerie` → `/gallery`.
+`dashboard` (/), `factions` (/factions), `faction-detail` (/factions/:id), `unit-detail` (/units/:id), `subfaction-detail` (/subfactions/:id), `series` (/romans), `videos` (/videos), `jeux-video` (/jeux-video), `gallery` (/gallery), `nouveautes` (/nouveautes), `plan` (/plan, « Plan de travail »), `about` (/about). Redirect `/galerie` → `/gallery`. Adresse inconnue (`**`, L236/t4) : `page-introuvable` (h1 « Page introuvable », adresse gardée, titre posé par `PageTitleStrategy` via `data.introuvable`, liens accueil et factions ; garde `page-introuvable-l236.e2e.spec.ts`).
 
 Titre de page (L36, `core/services/page-title.service.ts`) : « <page> — Warhammer 40 000 ». Page
 fixe : libellé du fil d'Ariane (`STATIC_LABELS`) ; fiche : `title:` de sa route (« Faction »…) en
@@ -303,7 +303,7 @@ Audit outillé de TOUS les liens (rapport du 2026-10-02 : `docs/liens/audit-2026
 
 - `npm run liens` (statique, sans réseau) : inventaire (gabarits, code, données d'amorçage, carte
   galactique) et vérification des liens internes — route servie par `app.routes.ts` (sinon le
-  `**` renvoie en silence vers /factions), identifiant présent dans `backend/seed`, ancre posée par
+  `**` montre la page « Page introuvable » depuis L236/t4, `features/page-introuvable/`), identifiant présent dans `backend/seed`, ancre posée par
   la page cible, **pas d'ancre nue** `href="#x"`, avec ou sans `(click)` (avec `<base href="/">` elle mène à
   l'accueil au clic du milieu, au Ctrl+clic et à « copier l'adresse » : utiliser l'attribut `sectionAnchor`
   de `shared/section-anchor.directive.ts` pour une section de la page courante — l'audit le vérifie sur

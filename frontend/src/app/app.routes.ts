@@ -176,7 +176,15 @@ export const routes: Routes = [
         loadComponent: () => import('./features/about/about.component')
           .then(m => m.AboutComponent)
       },
-      { path: '**', redirectTo: 'factions' },
+      // L236/t4 : une adresse inconnue garde son adresse et dit « Page introuvable » (plus de repli
+      // silencieux vers /factions). `introuvable` : titre du document posé par PageTitleStrategy.
+      {
+        path: '**',
+        title: 'Page',
+        data: { introuvable: true },
+        loadComponent: () => import('./features/page-introuvable/page-introuvable.component')
+          .then(m => m.PageIntrouvableComponent)
+      },
     ],
   },
 ];

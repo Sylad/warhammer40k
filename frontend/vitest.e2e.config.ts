@@ -98,6 +98,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/plancher-texte-l236.e2e.spec.ts'),
   // L236/t3 : rien ne déborde à 320 px — sur les 30 pages de la revue, ni défilement horizontal ni texte hors de son conteneur.
   path.resolve(__dirname, 'src/app/features/redistribution-320-l236.e2e.spec.ts'),
+  // L236/t4 : une adresse inconnue montre « Page introuvable » (plus de repli vers /factions) ; 30 adresses connues, 320 px.
+  path.resolve(__dirname, 'src/app/features/page-introuvable/page-introuvable-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {
