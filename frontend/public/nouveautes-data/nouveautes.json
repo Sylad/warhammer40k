@@ -3,6 +3,21 @@
   "generated": "2026-12-07 08:27",
   "entries": [
     {
+      "slug": "2026-12-07-liens-et-boutons-plus-faciles-a-toucher",
+      "title": "Liens et boutons plus faciles à toucher",
+      "date": "2026-12-07",
+      "lots": [
+        "L236"
+      ],
+      "captures": [
+        "captures/L236-t6-cibles-galaxie-390.png"
+      ],
+      "alts": [
+        "La section « Failles warp » de la carte de la galaxie au téléphone (390 px) : trois cartes, Œil de la Terreur, Maelstrom et Cicatrix Maledictum, chacune avec sa description et son lien doré « Voir lore → », assez haut pour être touché sans viser"
+      ],
+      "html": "<p>Plusieurs petits liens du codex étaient difficiles à toucher au téléphone : le fil d’Ariane en haut des pages, les liens de retour, les sources d’un événement de la chronologie, les crédits des images, les liens « Voir lore → » des failles warp sur la carte de la galaxie, le bouton qui déplie une carte.</p>\n<p>Chacun offre maintenant une zone d’au moins 24 pixels de haut et de large, sur téléphone comme sur ordinateur, sans rien changer à la mise en page. Seuls les liens placés au milieu d’une phrase gardent la hauteur de leur ligne de texte.</p>"
+    },
+    {
       "slug": "2026-12-07-videos-le-prologue-de-the-lord-inquisitor-par-son-auteur-a-la-une",
       "title": "Vidéos : le prologue de The Lord Inquisitor par son auteur, à la une",
       "date": "2026-12-07",

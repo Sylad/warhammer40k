@@ -6,7 +6,8 @@
 // fiches de sous-faction à 17 px. Sur les 30 adresses de la revue (ROUTES_L236), à 1440, 390 et 320 px :
 //   T1 — chaque cible visible (lien, bouton, champ, `summary`, rôle interactif, `tabindex` ≥ 0) mesure au moins
 //        24 × 24 px (boîte de bordure, `getBoundingClientRect`). Seule exception : le lien EN LIGNE dans une phrase
-//        (`display: inline` et du texte autour de lui dans le même bloc : exception « en ligne » de 2.5.8) ;
+//        (`display: inline` et une lettre, un chiffre ou une ponctuation de phrase hors du lien sur SA ligne : exception « en ligne » de 2.5.8 ;
+//        L236/t10 : du texte ailleurs dans le bloc ne dispense pas, cf. `.rift-link` seul sous le <p> de `.rift-card`) ;
 //   T2 — la page ne défile pas en largeur (les cibles agrandies ne poussent rien hors de la page).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
@@ -40,6 +41,36 @@ async function mesurer(page: Page): Promise<Mesure> {
     const nom = (e: Element) => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : ''}`;
     const html = document.documentElement;
     const SELECTEUR = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=radio], [role=tab], [role=checkbox], [tabindex]:not([tabindex="-1"])';
+    /** Texte de phrase : lettre, chiffre ou ponctuation de phrase (le point qui suit un lien renvoyé à la ligne en
+     *  fait encore une phrase) ; pas les séparateurs décoratifs (·, ›, →, |) d'une rangée de liens. */
+    const PHRASE = /[\p{L}\p{N}.,;:!?…«»()]/u;
+    /** Vrai si un caractère de phrase hors du lien est rendu sur la même ligne que lui : chevauchement
+     *  vertical d'au moins la moitié de la plus petite des deux hauteurs (deux lignes voisines ne se recouvrent pas
+     *  autant, même avec un interligne serré). */
+    const partageSaLigne = (lien: HTMLElement, rl: DOMRect): boolean => {
+      let bloc: Element | null = lien.parentElement;
+      while (bloc && getComputedStyle(bloc).display.startsWith('inline')) bloc = bloc.parentElement;
+      if (!bloc) return false;
+      const memeLigne = (t: DOMRect) =>
+        t.width > 0 && t.height > 0 &&
+        Math.min(t.bottom, rl.bottom) - Math.max(t.top, rl.top) >= Math.min(t.height, rl.height) / 2;
+      const marche = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+        if (lien.contains(n)) continue;
+        const texte = n.textContent ?? '';
+        if (!PHRASE.test(texte)) continue;
+        range.selectNodeContents(n);
+        if (![...range.getClientRects()].some(memeLigne)) continue;
+        for (let i = 0; i < texte.length; i++) {
+          if (!PHRASE.test(texte[i])) continue;
+          range.setStart(n, i);
+          range.setEnd(n, i + 1);
+          if (memeLigne(range.getBoundingClientRect())) return true;
+        }
+      }
+      return false;
+    };
     const petites = new Map<string, number>();
     let cibles = 0;
     for (const el of document.querySelectorAll<HTMLElement>(SELECTEUR)) {
@@ -47,8 +78,18 @@ async function mesurer(page: Page): Promise<Mesure> {
       if ((el as HTMLButtonElement).disabled) continue;
       const s = getComputedStyle(el);
       if (s.visibility !== 'visible' || s.display === 'none' || s.pointerEvents === 'none') continue;
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
+      // lien étiré (L159, `.card-name-link::after { position: absolute; inset: 0 }`) : la cible est la boîte du
+      // pseudo-élément, posée sur l'ancêtre positionné, pas la boîte du texte du lien
+      const apres = getComputedStyle(el, '::after');
+      const porteur = el.offsetParent;
+      if (apres.content !== 'none' && apres.position === 'absolute' && porteur) {
+        const p = porteur.getBoundingClientRect();
+        const px = (v: string) => (v.endsWith('px') ? parseFloat(v) : NaN);
+        const [h, d, b, g] = [apres.top, apres.right, apres.bottom, apres.left].map(px);
+        if (![h, d, b, g].some(Number.isNaN)) r = new DOMRect(p.left + g, p.top + h, p.width - g - d, p.height - h - b);
+      }
       // hors de l'écran (lien d'évitement au repos) : pas une cible tant qu'il n'est pas visible
       if (r.right <= 0 || r.bottom <= -window.scrollY) continue;
       let cache = false;
@@ -59,13 +100,10 @@ async function mesurer(page: Page): Promise<Mesure> {
       if (cache) continue;
       cibles++;
       if (r.width >= minimum - 0.01 && r.height >= minimum - 0.01) continue;
-      // exception « en ligne » : un lien qui fait partie d'une phrase (du texte autour de lui dans son bloc)
-      if (s.display === 'inline') {
-        let bloc: Element | null = el.parentElement;
-        while (bloc && getComputedStyle(bloc).display.startsWith('inline')) bloc = bloc.parentElement;
-        const autour = (bloc?.textContent ?? '').replace(el.textContent ?? '', '');
-        if (/[\p{L}\p{N}]/u.test(autour)) continue;
-      }
+      // exception « en ligne » (L236/t10) : un lien qui fait partie d'une phrase — une lettre ou un chiffre hors du
+      // lien partage SA boîte de ligne. Du texte ailleurs dans le bloc (paragraphe au-dessus, titre) ne suffit pas :
+      // un lien seul sur sa ligne sous un <p> est une cible comme une autre.
+      if (s.display === 'inline' && partageSaLigne(el, r)) continue;
       const texte = (el.getAttribute('aria-label') ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 30);
       const cle = `${nom(el)} « ${texte} » ${Math.round(r.width * 10) / 10}×${Math.round(r.height * 10) / 10}`;
       petites.set(cle, (petites.get(cle) ?? 0) + 1);
