@@ -23,9 +23,15 @@ export class WarhammerService {
   private readonly http = inject(HttpClient);
   private readonly base = environment.apiUrl;
 
+  /**
+   * L265 (même défaut que subFactions$ avant L119) : listes lues en `take(1)` par les compteurs de l'accueil, puis
+   * par leurs pages. Sans `refCount` : le `take(1)` se désabonne à la valeur, avant la fin de la réponse HTTP, et
+   * avec `refCount: true` le cache était jeté — la page suivante retéléchargeait la liste. Une erreur n'est pas
+   * gardée (`shareReplay` se réinitialise sur erreur, « Réessayer » redemande).
+   */
   readonly factions$: Observable<Faction[]> = this.http
     .get<Faction[]>(`${this.base}/factions`)
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
   getFaction(id: string): Observable<Faction> {
     return this.http.get<Faction>(`${this.base}/factions/${id}`);
@@ -74,9 +80,10 @@ export class WarhammerService {
     );
   }
 
+  /** L265 : lu en `take(1)` par l'accueil, sans `refCount` (voir factions$). */
   readonly series$: Observable<Serie[]> = this.http
     .get<Serie[]>(`${this.base}/series`)
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
   getSerie(id: string): Observable<Serie> {
     return this.http.get<Serie>(`${this.base}/series/${id}`);
@@ -89,16 +96,22 @@ export class WarhammerService {
   }
 
   private readonly videosRefresh$ = new BehaviorSubject<void>(undefined);
+  /**
+   * L265 : flux rafraîchissable (`refreshVideos`), qui ne se termine jamais — avec `refCount: true` chaque page
+   * quittée (et le `take(1)` de l'accueil) jetait le cache, et revenir retéléchargeait la liste. Sans `refCount`,
+   * une requête par visite et par rafraîchissement ; une erreur n'est pas gardée.
+   */
   readonly videos$: Observable<Video[]> = this.videosRefresh$.pipe(
     switchMap(() => this.http.get<Video[]>(`${this.base}/videos`)),
-    shareReplay({ bufferSize: 1, refCount: true }),
+    shareReplay({ bufferSize: 1, refCount: false }),
   );
 
   refreshVideos(): void { this.videosRefresh$.next(); }
 
+  /** L265 : lu en `take(1)` par l'accueil, sans `refCount` (voir factions$). */
   readonly images$: Observable<string[]> = this.http
     .get<string[]>(`${this.base}/images`)
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
   imageUrl(filename: string): string {
     if (filename.startsWith('imported/')) {
@@ -169,22 +182,29 @@ export class WarhammerService {
 
   // === Channels (YouTube) ===
   private readonly channelsRefresh$ = new BehaviorSubject<void>(undefined);
+  /**
+   * L265 : flux rafraîchissable (`refreshChannels`), qui ne se termine jamais — avec `refCount: true` chaque page
+   * quittée jetait le cache, et revenir retéléchargeait la liste. Sans `refCount`,
+   * une requête par visite et par rafraîchissement ; une erreur n'est pas gardée.
+   */
   readonly channels$: Observable<Channel[]> = this.channelsRefresh$.pipe(
     switchMap(() => this.http.get<Channel[]>(`${this.base}/channels`)),
-    shareReplay({ bufferSize: 1, refCount: true }),
+    shareReplay({ bufferSize: 1, refCount: false }),
   );
 
+  /** L265 : sans `refCount`, comme channels$. */
   readonly channelsPriority$: Observable<Channel[]> = this.channelsRefresh$.pipe(
     switchMap(() => this.http.get<Channel[]>(`${this.base}/channels?priority=true`)),
-    shareReplay({ bufferSize: 1, refCount: true }),
+    shareReplay({ bufferSize: 1, refCount: false }),
   );
 
   refreshChannels(): void { this.channelsRefresh$.next(); }
 
   // === Artworks (Galerie) ===
+  /** L265 : lu en `take(1)` par l'accueil, sans `refCount` (voir factions$). */
   readonly artworks$: Observable<Artwork[]> = this.http
     .get<Artwork[]>(`${this.base}/artworks`)
-    .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
   artworksByCategory(category: string): Observable<Artwork[]> {
     return this.http.get<Artwork[]>(`${this.base}/artworks?category=${encodeURIComponent(category)}`);

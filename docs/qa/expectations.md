@@ -18,6 +18,7 @@ libellés en capitales).
 - api: /api/artworks
 - api: /api/images
 - api: /api/subfactions au plus une fois par visite
+- api: /api/factions, /api/series, /api/videos, /api/artworks et /api/images au plus une fois par visite : l'accueil puis /romans, /videos, /gallery ou une fiche faction ne les redemandent pas, revenir sur /videos non plus (L265)
 
 ## /factions
 - shows: 17 cartes de faction, chacune avec son icône ou le symbole de repli de la faction
