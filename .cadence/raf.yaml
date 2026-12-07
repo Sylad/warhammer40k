@@ -3035,9 +3035,12 @@ lots:
     finished: 2026-11-24
   - id: L257
     title: "La suite Vitest écrit des captures du test L21 (l21-*.png) dans frontend/undefined/ : chemin de sortie non défini dans le test (vu au run L256 le 24-11)"
-    status: todo
+    status: done
     estimate: 0.1
     created: 2026-11-24
+    review: { date: 2026-12-07, verdict: "conforme : garde de test de 15 lignes dans dossier-sortie.spec.ts, lue par le lead ; vitest ciblé vert (3/3)", commit: db543c2a90922a06b35f0d5a012b9f64c4fdfe89 }
+    started: 2026-12-07
+    finished: 2026-12-07
   - id: L258
     title: "README.md:172/174 : artefacts e2e-junit-<partie> et e2e en job matriciel séparé (2 parties, table e2e-durees.json) au lieu de l'étape unique ; reporter les durées réelles du premier run CI dans e2e-durees.json (suites de L256)"
     status: todo
