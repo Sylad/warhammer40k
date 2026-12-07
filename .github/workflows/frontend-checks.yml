@@ -72,7 +72,7 @@ jobs:
   # (489 et 487 s) ; L219 r2 : search-hint.e2e.spec.ts (~424 s : dix balayages de 320 à 1800 px) rejoint la liste,
   # texte-200-l250 passe à ~87 s (R4) : deux parties auraient fait ~800 s chacune (×1,12 de 15 min). Désormais TROIS
   # jobs (matrice [1, 2, 3], E2E_PARTIE k/3) : 532, 532 et 530 s d'après la table (×1,7 de 15 min) ; L282 : texte-200-l250
-  # passe à ~152 s (3e cas R4, R5) → 554, 553 et 552 s (×1,62). CI attendue
+  # passe à ~152 s (3e cas R4, R5) → 554, 553 et 552 s (×1,62) ; table du 07-12 : 597, 598 et 598 s (×1,51). CI attendue
   # ~12 min de bout en bout (npm ci, build, Chromium, puis ~9 min d'e2e), en parallèle du job de contrôles.
   e2e:
     name: Acceptation de bout en bout, partie ${{ matrix.partie }}/3
@@ -144,8 +144,8 @@ jobs:
       # L166 : durée de chaque cas (junit), charge du runner et journal horodaté de chaque appel Playwright
       # (DEBUG=pw:api : clic, onglet ouvert, waitForEvent) conservés, échec compris, pour qu'un rouge
       # aléatoire qui revient laisse de quoi distinguer clic manqué, onglet absent et onglet en retard.
-      # L256 / L219 r2 / L282 : partie la plus longue estimée à 554 s (~9,2 min) d'après scripts/e2e-durees.json, trois
-      # parties ; 15 min = ×1,62. ci-frontend-checks.test.mjs recalcule ce rapport depuis la table : un nouvel e2e qui le fait passer
+      # L256 / L219 r2 / L282 : partie la plus longue estimée à 598 s (~10 min, table du 07-12) d'après scripts/e2e-durees.json, trois
+      # parties ; 15 min = ×1,51 (la CI a pris 0,82 à 0,86 fois la table au premier run, L258). ci-frontend-checks.test.mjs recalcule ce rapport depuis la table : un nouvel e2e qui le fait passer
       # sous ×1,5 rend le test rouge → relever ce délai ou ajouter une partie (matrice et E2E_PARTIE ensemble). Durées réelles de
       # chaque partie : artefacts e2e-junit-<partie>, à reporter dans la table.
       - name: Acceptation de bout en bout (application construite, Chromium)

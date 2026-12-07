@@ -1,5 +1,23 @@
 {
-  "mesure": "Secondes par fichier, moyenne de deux mesures du 24-11 sur Big-Blue (32 cœurs, charge de 19 à 88 : autres runs en cours) — npm run test:e2e entier (924 s), puis chaque partie seule (1026 s) — d’après le rapport junit. Somme 976 s. Le runner GitHub (4 cœurs) donnait des durées voisines : 11 min avant L253 pour 701 s mesurées ici. À remettre à jour depuis les artefacts e2e-junit-<partie> de la CI.",
+  "mesure": "Secondes par fichier, moyenne de deux mesures du 24-11 sur Big-Blue (32 cœurs, charge de 19 à 88 : autres runs en cours) — npm run test:e2e entier (924 s), puis chaque partie seule (1026 s) — d’après le rapport junit. Somme 976 s. Le runner GitHub (4 cœurs) donnait des durées voisines : 11 min avant L253 pour 701 s mesurées ici. Valeurs par fichier : celles de Big-Blue (les rapports junit de la CI, artefacts e2e-junit-<partie>, n’ont pas encore été relevés fichier par fichier) ; durées réelles de la CI par partie dans « ci », à comparer à ce que la table prévoit pour le même partage.",
+  "ci": [
+    {
+      "run": "premier run de la répartition en deux parties (L256), 24-11",
+      "sha": "df6ca7f",
+      "parties": 2,
+      "secondesParPartie": [
+        420,
+        399
+      ],
+      "prevuParLaTable": [
+        489,
+        487
+      ],
+      "testsEtBuild": 217,
+      "runComplet": "7 min 3 s (contre ~14 min avant, D-33)",
+      "lecture": "la CI a pris 0,82 à 0,86 fois ce que prévoit la table : celle-ci surestime, la marge ×1,5 du délai de l’étape e2e (ci-frontend-checks.test.mjs R4) est donc prudente"
+    }
+  ],
   "secondes": {
     "src/app/features/filtres-defilement-l239.e2e.spec.ts": 30,
     "src/app/layout/main-layout/ancres.e2e.spec.ts": 110,
