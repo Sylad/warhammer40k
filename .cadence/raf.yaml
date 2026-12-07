@@ -2797,7 +2797,7 @@ lots:
       - { id: t7, title: "Cohérence des états et des titres (C7, C8, C11) : état vide de l'Équipement en role=status avec « Effacer les filtres », niveaux de titre sans saut, h1 de l'Empereur indisponible, libellés de retour unifiés", status: todo }
       - { id: t8, title: "Focus et paysage (C9, C10) : anneau de 2 px de la recherche des Romans ; filtres de l'Équipement non collants sous ~500 px de haut", status: todo }
       - { id: t9, title: "Garde du plancher 12 px durcie : lire var() et $var, déclarations sur deux lignes, font: en px, min() avec vw, fit-title(), gabarits .html et .ts sans styles (revue de L236/t2)", status: todo }
-      - { id: t10, title: "t6 : l'exception « lien en ligne » de cibles-24-l236.e2e.spec.ts dispense .rift-link (lien seul sous un <p> de .rift-card) — la garde reste verte si on retire sa correction ; ne dispenser que si du texte partage sa boîte de ligne ; repartir de la branche dark-blue/L236_t6", status: todo }
+      - { id: t10, title: "t6 : l'exception « lien en ligne » de cibles-24-l236.e2e.spec.ts dispense .rift-link (lien seul sous un <p> de .rift-card) — la garde reste verte si on retire sa correction ; ne dispenser que si du texte partage sa boîte de ligne ; repartir de la branche dark-blue/L236_t6", status: done }
     notes:
       - { date: 2026-12-05, text: "05-12 : revue livrée (39348f5, docs/ux/revue-L236.md, 11 constats dont 3 majeurs) ; sous-tâches t1-t8 créées d'après ses propositions" }
       - { date: 2026-12-05, text: "t3 revue conforme (10a6a31) : garde R1/R2 tombe à la mutation, 30 routes = app.routes.ts ; mineur : --longest-word en dur à 10 au lieu de 11 (lore-titans.component.ts:26)" }
