@@ -3043,11 +3043,14 @@ lots:
     finished: 2026-12-07
   - id: L258
     title: "README.md:172/174 : artefacts e2e-junit-<partie> et e2e en job matriciel séparé (2 parties, table e2e-durees.json) au lieu de l'étape unique ; reporter les durées réelles du premier run CI dans e2e-durees.json (suites de L256)"
-    status: todo
+    status: done
     estimate: 0.1
     created: 2026-11-24
     notes:
       - { date: 2026-11-24, text: "Premier vrai run CI de la répartition (df6ca7f, 24-11) : partie 1/2 420 s, partie 2/2 399 s, tests+build 217 s ; run complet 7 min 3 s contre ~14 min avant (D-33)" }
+    review: { date: 2026-12-07, verdict: "conforme : doc et commentaires du workflow seuls ; table e2e-durees.json relue par ci-frontend-checks et e2e-parties (verts)", commit: daed796ce1cd915fd8b20fc84875d53e77f31765 }
+    started: 2026-12-07
+    finished: 2026-12-07
   - id: L259
     title: "/lore/concepts à 320 et 390 px : le h1 « CONCEPTS » se coupe sans trait (« CONCE|PTS ») — forcé à 1,1 × le plus grand nom de concept (« Le Warp », 64 px) ; la garde texte-200-reflux-l253 ne le voit pas (relevé du run L255, 24-11, déjà présent avant)"
     status: done
