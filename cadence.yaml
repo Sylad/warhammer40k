@@ -94,3 +94,11 @@ analyse:
     command: npx tsc --noEmit --pretty false -p tsconfig.app.json
     format: tsc
     configs: [frontend/tsconfig.json, frontend/tsconfig.app.json]
+  # L261 : tsconfig.app.json ne suit que le graphe de main.ts — un *.spec.ts, src/testing ou un .ts non importé n'y est
+  # jamais compilé. tsconfig.spec.json couvre tout src/**/*.ts et les vitest.*.config.ts (types node, dom.iterable de
+  # jsdom). L'existant (TS4111 surtout) est figé dans .cadence/analyse/tsc-frontend-tests.json.
+  - name: tsc-frontend-tests
+    dir: frontend
+    command: npx tsc --noEmit --pretty false -p tsconfig.spec.json
+    format: tsc
+    configs: [frontend/tsconfig.json, frontend/tsconfig.spec.json]

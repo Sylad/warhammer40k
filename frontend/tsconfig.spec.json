@@ -1,8 +1,13 @@
+/* L261 : vérification de types de tout ce que tsconfig.app.json ne compile pas (tests *.spec.ts, src/testing,
+   .ts non importés par main.ts, configs Vitest). Pas d'émission : lu par `tsc --noEmit` (outil tsc-frontend-tests
+   de cadence.yaml). Vitest en globals: false (chaque test importe de 'vitest') : seuls les types de Node ; dom.iterable
+   pour les NodeList parcourues sous jsdom. */
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
-    "types": ["jasmine"]
+    "lib": ["ES2022", "dom", "dom.iterable"],
+    "types": ["node"]
   },
-  "include": ["src/**/*.spec.ts", "src/**/*.d.ts"]
+  "include": ["src/**/*.ts", "*.config.ts"]
 }

@@ -133,6 +133,12 @@
   2 = aucune erreur tsc, deux `@ts-expect-error` de fichiers de test (breadcrumb.utils.spec.ts, densite-pilotes-l40.e2e.spec.ts)
   comptés comme directives (cadence lit tous les fichiers suivis sous `dir`, pas seulement ceux du tsconfig). Retirer un
   de ces commentaires fait baisser la base. Temps ajouté à la porte ≈ 12 s.
+- L261 : cinquième outil `tsc-frontend-tests` (`tsconfig.spec.json`, ex-config jasmine inutilisée) — `tsconfig.app.json` ne
+  suit que le graphe de `main.ts` : une erreur de type dans un `*.spec.ts`, `src/testing` ou un `.ts` non importé passait
+  (sonde du 07-12 : `tsc-frontend` vert, `tsc-frontend-tests` rouge). Couvre `src/**/*.ts` + `vitest.*.config.ts`, types
+  `node`, `dom.iterable` (NodeList de jsdom). Base figée le 07-12 : 71 (47 TS4111 `process.env.X` / index, 6 TS7016 des
+  `.mjs` importés par les configs, le reste éparpillé dans les tests). `allowJs` écarté : il typait les `.mjs` mais rendait
+  inutiles les `@ts-expect-error` existants. Temps ≈ 4 s.
 
 ## Images d'unité — `imageLocale` de bout en bout (L134, suite de revue)
 
