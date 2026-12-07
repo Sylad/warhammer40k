@@ -2793,7 +2793,7 @@ lots:
       - { id: t3, title: "Rien ne déborde à 320 px (C3) : h1 des Vaisseaux par titres-ajustes, grille de la fiche d'événement en minmax(0, 1fr) et adresses cassées ; garde e2e sur les 30 adresses", status: done }
       - { id: t4, title: Page « introuvable » pour les adresses inconnues (C4) au lieu du repli silencieux vers /factions ; relire npm run liens, status: done }
       - { id: t5, title: "Contrastes 4,5:1 (C5) : Segmenta, .ch-info, .donut-sub, .sf-type, .eyebrow de l'accueil au téléphone ; icônes ⛶ à 3:1 ; garde par pixels", status: done }
-      - { id: t6, title: "Cibles d'au moins 24 px (C6) : liens Sources, fil d'Ariane, liens de retour, .primarch-go, .rift-link, .card-toggle, liens de crédits ; garde e2e", status: todo }
+      - { id: t6, title: "Cibles d'au moins 24 px (C6) : liens Sources, fil d'Ariane, liens de retour, .primarch-go, .rift-link, .card-toggle, liens de crédits ; garde e2e", status: done }
       - { id: t7, title: "Cohérence des états et des titres (C7, C8, C11) : état vide de l'Équipement en role=status avec « Effacer les filtres », niveaux de titre sans saut, h1 de l'Empereur indisponible, libellés de retour unifiés", status: todo }
       - { id: t8, title: "Focus et paysage (C9, C10) : anneau de 2 px de la recherche des Romans ; filtres de l'Équipement non collants sous ~500 px de haut", status: todo }
       - { id: t9, title: "Garde du plancher 12 px durcie : lire var() et $var, déclarations sur deux lignes, font: en px, min() avec vw, fit-title(), gabarits .html et .ts sans styles (revue de L236/t2)", status: todo }
