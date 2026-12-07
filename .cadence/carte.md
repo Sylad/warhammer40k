@@ -158,6 +158,8 @@
 - Loupe du bouton de recherche : SVG de 1,25rem (cercle + manche), plus le glyphe ⌕. `search-hint.e2e.spec.ts` mesure le
   TRACÉ (boîtes des `circle`/`path`, ≥ 70 % de 1,25rem) et la cible (≥ 24 × 24, 44 de haut sous 84em). Ce fichier est
   désormais dans `E2E_FICHIERS` (~424 s) : la CI passe à trois parties e2e (`E2E_PARTIE=k/3`, matrice [1, 2, 3]).
+  L260 : son balayage px par px est dans `search-hint-balayage.ts`, un fichier `search-hint-balayage-<config>.e2e.spec.ts`
+  par configuration (web, bloquees, police-18, police-20, mac) ; la CI est à six parties (`k/6`).
 - Nouveau seuil `barre-serree` (34em / 34rem, `seuils-barre.ts` + media query + `:host(.barre-serree)`) : marges et écarts
   de la barre resserrés de 31 à 34em (polices bloquées + « 9+ », le bouton Menu mangeait la marge droite de 496 à 513 px).
   En texte plus grand, interlettrage du logo à 0,06em sous 34rem (sauf étroite) : à 200 % et « 9+ », le logo tient sur une

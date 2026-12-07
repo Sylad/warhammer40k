@@ -24,6 +24,11 @@ const E2E_FICHIERS = [
   // L46/L219 : bouton de recherche (raccourci, loupe dessinée et cible mesurées) et barre balayée px par px de 320 à
   // 1800 px (polices 16/18/20, polices bloquées, Mac, avec et sans « 9+ ») ; ne tournait nulle part depuis L46.
   path.resolve(__dirname, 'src/app/layout/main-layout/search-hint.e2e.spec.ts'),
+  // L260 : le balayage px par px de la barre, une configuration par fichier (search-hint-balayage.ts) — ~424 s d'un
+  // seul fichier ne se partageaient pas entre les jobs de la CI. Liste tenue par ci-frontend-checks.test.mjs (L260 R2).
+  ...['web', 'bloquees', 'police-18', 'police-20', 'mac'].map((cle) =>
+    path.resolve(__dirname, `src/app/layout/main-layout/search-hint-balayage-${cle}.e2e.spec.ts`),
+  ),
   // L250 : texte de la page à 200 % — ni défilement horizontal ni lien de l'en-tête inatteignable (/, /gallery, fiche unité).
   path.resolve(__dirname, 'src/app/layout/main-layout/texte-200-l250.e2e.spec.ts'),
   // L283 : la fleur de lys de la barre centrée sur les capitales du titre (≤ 1 px), logo réduit et repli compris.

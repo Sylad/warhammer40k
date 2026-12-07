@@ -47,9 +47,11 @@ jobs:
       - name: Plan publié à jour (sinon cd frontend && npm run plan, puis commiter plan.json)
         run: node scripts/plan-data.mjs --check
 
+      # L260 : les e2e (navigateur, dist) ne tournent que dans le job `e2e` ; ici ils se sautaient (dist absent avant le
+      # build) mais chaque fichier était quand même chargé. Même commande que la porte de cadence (orchestrate.test).
       - name: Tests Vitest
         timeout-minutes: 8
-        run: npx vitest run
+        run: npx vitest run --exclude '**/*.e2e.spec.ts'
 
       - name: Build (avec vérification de fuite du plan)
         timeout-minutes: 5
@@ -74,16 +76,20 @@ jobs:
   # jobs (matrice [1, 2, 3], E2E_PARTIE k/3) : 532, 532 et 530 s d'après la table (×1,7 de 15 min) ; L282 : texte-200-l250
   # passe à ~152 s (3e cas R4, R5) → 554, 553 et 552 s (×1,62) ; table du 07-12 : 597, 598 et 598 s (×1,51). CI attendue
   # ~12 min de bout en bout (npm ci, build, Chromium, puis ~9 min d'e2e), en parallèle du job de contrôles.
+  # L260 (D-33, cible ≤ 7 min par livraison) : table remesurée au repos le 07-12 (869 s, durées locales ; la CI vaut
+  # budget.facteurCi = 1,6 fois la table), search-hint.e2e.spec.ts coupé en six fichiers, SIX parties (148 à 149 s de
+  # table chacune) : 120 s d'installation estimée + 1,6 × 149 = ~6 min par job. ci-frontend-checks.test.mjs (L260) refuse
+  # une partie qui ferait dépasser 7 min à son job : ajouter alors une partie (matrice et E2E_PARTIE ensemble).
   e2e:
-    name: Acceptation de bout en bout, partie ${{ matrix.partie }}/3
+    name: Acceptation de bout en bout, partie ${{ matrix.partie }}/6
     runs-on: ubuntu-latest
     strategy:
-      # les trois parties vont au bout : un rouge dans l'une n'annule pas les autres (chaque artefact e2e-junit reste).
+      # les parties vont au bout : un rouge dans l'une n'annule pas les autres (chaque artefact e2e-junit reste).
       fail-fast: false
       matrix:
-        partie: [1, 2, 3]
-    # Somme des timeouts d'étape d'un même passage : build 5 + Chromium 5 (l'une ou l'autre installation) + e2e 15 = 25.
-    timeout-minutes: 30
+        partie: [1, 2, 3, 4, 5, 6]
+    # Somme des timeouts d'étape d'un même passage : build 5 + Chromium 5 (l'une ou l'autre installation) + e2e 10 = 20.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: frontend
@@ -144,15 +150,15 @@ jobs:
       # L166 : durée de chaque cas (junit), charge du runner et journal horodaté de chaque appel Playwright
       # (DEBUG=pw:api : clic, onglet ouvert, waitForEvent) conservés, échec compris, pour qu'un rouge
       # aléatoire qui revient laisse de quoi distinguer clic manqué, onglet absent et onglet en retard.
-      # L256 / L219 r2 / L282 : partie la plus longue estimée à 598 s (~10 min, table du 07-12) d'après scripts/e2e-durees.json, trois
-      # parties ; 15 min = ×1,51 (la CI a pris 0,82 à 0,86 fois la table au premier run, L258). ci-frontend-checks.test.mjs recalcule ce rapport depuis la table : un nouvel e2e qui le fait passer
-      # sous ×1,5 rend le test rouge → relever ce délai ou ajouter une partie (matrice et E2E_PARTIE ensemble). Durées réelles de
-      # chaque partie : artefacts e2e-junit-<partie>, à reporter dans la table.
+      # L260 : partie la plus longue 149 s de table (scripts/e2e-durees.json, six parties), ~240 s attendues en CI
+      # (× budget.facteurCi) ; 10 min = ×2,5 de cette attente, la garde (ci-frontend-checks.test.mjs, L256 R4) en exige ×1,5.
+      # Un nouvel e2e qui la fait passer sous ×1,5 ou qui fait dépasser 7 min au job (L260) rend le test rouge. Durées
+      # réelles de chaque partie : artefacts e2e-junit-<partie>, à reporter dans la table (et facteurCi à recaler).
       - name: Acceptation de bout en bout (application construite, Chromium)
-        timeout-minutes: 15
+        timeout-minutes: 10
         shell: bash
         env:
-          E2E_PARTIE: ${{ matrix.partie }}/3
+          E2E_PARTIE: ${{ matrix.partie }}/6
         run: |
           nproc; uptime
           # charge échantillonnée toutes les 2 s pendant les e2e : l'uptime d'avant le lancement ne mesure que le build

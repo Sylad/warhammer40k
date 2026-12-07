@@ -11,6 +11,8 @@ import e2eConfig from '../vitest.e2e.config.ts';
 import { dureesMesurees, partager } from './e2e-parties.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
+const frontend = fileURLToPath(new URL('..', import.meta.url));
+const budget = JSON.parse(readFileSync(new URL('./e2e-durees.json', import.meta.url), 'utf8')).budget;
 const WORKFLOW = `${root}/.github/workflows/frontend-checks.yml`;
 
 describe('workflow frontend-checks.yml', () => {
@@ -159,9 +161,53 @@ describe('workflow frontend-checks.yml', () => {
       expect(art.with.name).toMatch(/\$\{\{ matrix\.partie \}\}/);
     });
 
-    it('R4 — le timeout de l’étape e2e vaut au moins ×1,5 la partie la plus longue d’après les durées mesurées', () => {
-      const plusLongue = Math.max(...partager(e2eConfig.test.include, parties.length, dureesMesurees(), fileURLToPath(new URL('..', import.meta.url))).map((p) => p.secondes));
-      expect(e2e['timeout-minutes'] * 60).toBeGreaterThanOrEqual(plusLongue * 1.5);
+    it('R4 — le timeout de l’étape e2e vaut au moins ×1,5 la partie la plus longue attendue en CI (table × facteurCi, L260)', () => {
+      const plusLongue = Math.max(...partager(e2eConfig.test.include, parties.length, dureesMesurees(), frontend).map((p) => p.secondes));
+      expect(e2e['timeout-minutes'] * 60).toBeGreaterThanOrEqual(plusLongue * budget.facteurCi * 1.5);
+    });
+  });
+
+  // L260 (D-33 de cadence, étude du 25-11 §5 P7) — 12 à 15 min d'attente de CI par livraison ; cible ≤ 7 min. Les jobs
+  // tournent en parallèle : la CI dure ce que dure le plus long, estimé depuis scripts/e2e-durees.json (budget).
+  describe('budget de durée de la CI (L260)', () => {
+    const e2e = steps.find((s) => /test:e2e/.test(String(s.run ?? '')));
+    const job = jobDe(e2e);
+    const parties = job.strategy.matrix.partie;
+    const { cibleSecondes, facteurCi, surcoutJobSecondes } = budget;
+
+    it('R1 — le job e2e le plus long tient dans la cible : installation + facteurCi × la plus longue partie (durées de la table)', () => {
+      expect(cibleSecondes).toBeLessThanOrEqual(7 * 60);
+      // Garde-fous des constantes : un facteur sous 1 ou une installation gratuite feraient passer n'importe quoi.
+      expect(facteurCi).toBeGreaterThanOrEqual(1);
+      expect(surcoutJobSecondes).toBeGreaterThanOrEqual(60);
+      const secondes = partager(e2eConfig.test.include, parties.length, dureesMesurees(), frontend).map((p) => p.secondes);
+      const pire = surcoutJobSecondes + facteurCi * Math.max(...secondes);
+      expect(pire, `job e2e estimé à ${Math.round(pire)} s (parties : ${secondes.join(', ')} s de table) : ajouter une partie à la matrice`).toBeLessThanOrEqual(cibleSecondes);
+    });
+
+    it('R2 — aucun fichier e2e ne dépasse à lui seul la cible (sinon aucun partage ne suffit : le couper, comme search-hint-balayage)', () => {
+      const durees = dureesMesurees();
+      const trop = Object.entries(durees).filter(([, s]) => surcoutJobSecondes + facteurCi * s > cibleSecondes);
+      expect(trop).toEqual([]);
+      // chaque configuration du balayage de la barre a son fichier, joué par la liste des e2e
+      const helper = readFileSync(`${frontend}/src/app/layout/main-layout/search-hint-balayage.ts`, 'utf8');
+      const table = helper.slice(helper.indexOf('CONFIGS_BALAYAGE = {'), helper.indexOf('} as const'));
+      const cles = [...table.matchAll(/^\s+'?([\w-]+)'?: \{/gm)].map((m) => m[1]);
+      expect(cles.length).toBeGreaterThanOrEqual(5);
+      const inclus = e2eConfig.test.include.map((f) => f.split(/[\\/]/).pop());
+      for (const cle of cles) {
+        const nom = `search-hint-balayage-${cle}.e2e.spec.ts`;
+        expect(inclus, nom).toContain(nom);
+        expect(readFileSync(`${frontend}/src/app/layout/main-layout/${nom}`, 'utf8')).toContain(`balayerLaBarre('${cle}')`);
+      }
+    });
+
+    it('R3 — le job de contrôles (tests Vitest + build) tient aussi dans la cible au dernier relevé de la CI, et ne joue pas les e2e', () => {
+      const releve = JSON.parse(readFileSync(`${frontend}/scripts/e2e-durees.json`, 'utf8')).ci.at(-1);
+      expect(releve.testsEtBuild).toBeLessThanOrEqual(cibleSecondes);
+      const vitest = steps.find((s) => /npx vitest run/.test(String(s.run ?? '')));
+      expect(jobDe(vitest)).not.toBe(job);
+      expect(vitest.run).toContain(`--exclude '**/*.e2e.spec.ts'`);
     });
   });
 
