@@ -21,7 +21,7 @@ describe('videoForFaction (L42)', () => {
     expect(videoForFaction(videos, names('orks', 'Orks'))?.id).toBe('helsreach');
   });
   it('Inquisition, Astra Militarum : leurs vidéos étiquetées', () => {
-    expect(videoForFaction(videos, names('inquisition', 'Inquisition'))?.id).toMatch(/^lord-inquisitor/);
+    expect(videoForFaction(videos, names('inquisition', 'Inquisition'))?.id).toBe('lord-inquisitor-prologue'); // L251 : l'œuvre de l'auteur, à la une
     expect(videoForFaction(videos, names('astra-militarum', 'Astra Militarum'))?.id).toBe('imperial-iterator-fallen-crown');
   });
   it('étiquette d’une sous-faction de la faction (« Blood Angels » → Space Marines), à la une d’abord', () => {
