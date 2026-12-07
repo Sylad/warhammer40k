@@ -211,6 +211,33 @@ describe('workflow frontend-checks.yml', () => {
     });
   });
 
+  // L260 (revue de code) — le README annonçait encore job e2e 30 min / e2e 15 après le passage à 25 / 10.
+  it('L260 — les « Timeouts actuels » du README sont ceux du workflow', () => {
+    const readme = readFileSync(`${root}/README.md`, 'utf8');
+    const m = readme.match(
+      /Timeouts actuels : job de contrôles (\d+) min \(Vitest (\d+), build (\d+), nginx (\d+)\) ; job e2e (\d+) min \(build (\d+), Chromium (\d+), e2e (\d+),/,
+    );
+    expect(m, 'phrase « Timeouts actuels : … » introuvable ou reformulée dans README.md').not.toBeNull();
+    const lu = m.slice(1).map(Number);
+    const t = (re, job) => (job ?? steps).find((s) => re.test(String(s.run ?? '')))['timeout-minutes'];
+    const vitest = steps.find((s) => /npx vitest run/.test(String(s.run ?? '')));
+    const e2e = steps.find((s) => /test:e2e/.test(String(s.run ?? '')));
+    const controles = jobDe(vitest);
+    const jobE2e = jobDe(e2e);
+    const installs = jobE2e.steps.filter((s) => /playwright-core install/.test(String(s.run ?? ''))).map((s) => s['timeout-minutes']);
+    expect(new Set(installs).size, 'les deux installations de Chromium n’ont plus le même timeout : préciser le README').toBe(1);
+    expect(lu).toEqual([
+      controles['timeout-minutes'],
+      vitest['timeout-minutes'],
+      t(/npm run build/, controles.steps),
+      t(/test-nginx-cache\.sh/, controles.steps),
+      jobE2e['timeout-minutes'],
+      t(/npm run build/, jobE2e.steps),
+      installs[0],
+      e2e['timeout-minutes'],
+    ]);
+  });
+
   // L52 — la preuve de nginx.conf sur un vrai nginx n'était jouée qu'à la main.
   it('L52 — scripts/test-nginx-cache.sh est joué APRÈS le build (il sert dist) et à la racine du dépôt', () => {
     const at = steps.findIndex((s) => /scripts\/test-nginx-cache\.sh/.test(String(s.run ?? '')));
