@@ -3093,11 +3093,14 @@ lots:
     finished: 2026-11-25
   - id: L263
     title: Défilement horizontal à 320 px au texte normal sur /lore/timeline/war-in-heaven (+35 px, article.panel déborde) et /lore/ships (+22 px) — échec WCAG 1.4.10, vu par la revue UX de L262 le 25-11
-    status: todo
+    status: done
     estimate: 1
     created: 2026-11-25
     notes:
       - { date: 2026-12-06, text: "06-12 : la QA prod de L236/t3 ne mesure plus de débordement à 320 px sur /lore/ships et /lore/timeline/war-in-heaven — à confirmer et clore." }
+      - { date: 2026-12-07, text: "07-12 15 h 33 : mesuré en prod (Chromium, page chargée + 2,5 s) — scrollWidth = clientWidth à 320 et 390 px sur /lore/timeline/war-in-heaven et /lore/ships : plus de débordement (corrigé par L236/t3). Clos sans commit." }
+    started: 2026-12-07
+    finished: 2026-12-07
   - id: L264
     title: "Failles connues (D-32 du registre parent) : corriger les failles critiques et hautes des dépendances relevées le 25-11 (Dependabot 2 critiques 2 hautes ; npm audit backend 0/2, frontend 2/2, rien en production), production d'abord ; npm audit fix sans --force, toute montée majeure une par une avec ses tests ; les alertes Dependabot ouvertes du dépôt comme liste de contrôle. Mesure : 0 critique, hautes en baisse au relevé suivant (scripts/releve-securite.py)"
     status: done
