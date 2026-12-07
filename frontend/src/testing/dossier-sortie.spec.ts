@@ -34,11 +34,24 @@ describe('dossier de sortie des captures (L226)', () => {
 
   it('aucun chemin ne prend une variable d\'environnement sans repli', () => {
     // `${process.env.X}` ou `${process.env['X']}` seul dans un gabarit : « undefined » si X manque.
-    const sansRepli = /\$\{\s*process\.env(?:\.\w+|\[\s*['"]\w+['"]\s*\])\s*\}/;
+    // L257 : de même pour la concaténation (`process.env.X + '/x.png'`, `'a/' + process.env.X`)
+    // et `String(process.env.X)`, qui donnent aussi « undefined/… » quand X manque.
+    const env = String.raw`process\.env(?:\.\w+|\[\s*['"]\w+['"]\s*\])`;
+    const sansRepli = new RegExp(String.raw`\$\{\s*${env}\s*\}|${env}\s*\+|\+\s*${env}|String\(\s*${env}\s*\)`);
+    for (const fautif of [
+      'path: `${process.env.TMPDIR}/x.png`', "path: `${process.env['TMPDIR']}/x.png`",
+      "process.env.TMPDIR + '/x.png'", "'out/' + process.env['CAPTURES']", 'join(String(process.env.TMPDIR), n)',
+      "'out/' + process.env.TMPDIR ?? 'x'", // + passe avant ?? : « out/undefined »
+    ]) expect(sansRepli.test(fautif), fautif).toBe(true);
+    for (const sain of [
+      'join(process.env.TMPDIR ?? tmpdir(), n)', "'out/' + (process.env.TMPDIR ?? 'x')",
+      "const C = process.env['CAPTURES_DIR'] ? resolve(process.env['CAPTURES_DIR']) : null;",
+    ]) expect(sansRepli.test(sain), sain).toBe(false);
     const fautifs = [
       ...fichiers(join(FRONTEND, 'src'), /\.(ts|mjs)$/),
       ...fichiers(join(FRONTEND, 'scripts'), /\.(ts|mjs|js)$/),
-    ].flatMap(f => readFileSync(f, 'utf8').split('\n')
+    ].filter(f => f !== __filename) // ses propres exemples fautifs, ci-dessus
+      .flatMap(f => readFileSync(f, 'utf8').split('\n')
       .map((ligne, i) => (!/^\s*(\/\/|\*)/.test(ligne) && sansRepli.test(ligne) ? `${relative(FRONTEND, f)}:${i + 1}` : null))
       .filter((x): x is string => x !== null));
     expect(fautifs).toEqual([]);
