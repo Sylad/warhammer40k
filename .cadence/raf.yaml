@@ -3037,6 +3037,7 @@ lots:
     title: "La suite Vitest écrit des captures du test L21 (l21-*.png) dans frontend/undefined/ : chemin de sortie non défini dans le test (vu au run L256 le 24-11)"
     status: done
     estimate: 0.1
+    delivered: { date: 2026-12-07, sha: 848ea2a32f0308d675141672d1315c08a4ebd185 }
     created: 2026-11-24
     review: { date: 2026-12-07, verdict: "conforme : garde de test de 15 lignes dans dossier-sortie.spec.ts, lue par le lead ; vitest ciblé vert (3/3)", commit: db543c2a90922a06b35f0d5a012b9f64c4fdfe89 }
     started: 2026-12-07
@@ -3045,6 +3046,7 @@ lots:
     title: "README.md:172/174 : artefacts e2e-junit-<partie> et e2e en job matriciel séparé (2 parties, table e2e-durees.json) au lieu de l'étape unique ; reporter les durées réelles du premier run CI dans e2e-durees.json (suites de L256)"
     status: done
     estimate: 0.1
+    delivered: { date: 2026-12-07, sha: 848ea2a32f0308d675141672d1315c08a4ebd185 }
     created: 2026-11-24
     notes:
       - { date: 2026-11-24, text: "Premier vrai run CI de la répartition (df6ca7f, 24-11) : partie 1/2 420 s, partie 2/2 399 s, tests+build 217 s ; run complet 7 min 3 s contre ~14 min avant (D-33)" }
@@ -3071,6 +3073,7 @@ lots:
     title: "CI : tests navigateur à part (projet vitest séparé ou job parallèle) et budget de durée tenu par un test — attente de CI 12 à 15 min par livraison (42 en 10 jours), cible ≤ 7 min (D-33 de cadence, étude 2026-11-25 §5 P7). Mesure : étape ci des livraisons, médiane"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-07, sha: 848ea2a32f0308d675141672d1315c08a4ebd185 }
     created: 2026-11-25
     review: { date: 2026-12-07, verdict: "conforme (r2, 7d3a328) : README d'accord avec le workflow (25/10), gardé par un test ; 27/27 verts (ci-frontend-checks, e2e-parties). Reste à mesurer : durée réelle des 6 parties au 1er run CI, recaler surcoutJobSecondes et facteurCi.", commit: 7d3a32841736efeec0ae2ff698921a8e05785fb1 }
     started: 2026-12-07
@@ -3079,6 +3082,7 @@ lots:
     title: "Analyse D-31 : tsc-frontend ne lit que tsconfig.app.json (graphe de main.ts) — une erreur TS dans un .ts non importé ou un *.spec.ts passe ; ajouter un tsc sur les tests (tsconfig.spec.json vise jasmine, TS2688 à régler) avec base figée (revue L254, 25-11)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-07, sha: 848ea2a32f0308d675141672d1315c08a4ebd185 }
     created: 2026-11-25
     review: { date: 2026-12-07, verdict: "conforme (02ff618) : tsc-frontend-tests couvre specs, .ts non importés et configs vitest ; erreur neuve rouge même dans un fichier à erreurs gelées (TS4111 7→8) ; tsc-frontend seul ne la voyait pas ; 3,7 s. Note : l'analyse n'est jouée par aucun workflow CI (5 outils, depuis L254) → lot à part.", commit: 02ff61826f49d5d6fe212c17735bd4c8bb7fd23e }
     started: 2026-12-07
@@ -3117,6 +3121,7 @@ lots:
     title: "Accueil : factions$, series$ et les autres flux lus en take(1) ont le même shareReplay refCount:true que subFactions$ avant L119 — vérifier s'ils sont téléchargés plusieurs fois par visite et corriger de la même façon (vu au run L119 du 26-11)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-07, sha: 848ea2a32f0308d675141672d1315c08a4ebd185 }
     created: 2026-11-26
     review: { date: 2026-12-07, verdict: "conforme Revue du lead (agent) : 6b5cf8c, refCount:false sur 7 flux, 26/26 tests ciblés ; rien de bloquant", commit: 6b5cf8c6818cc4b4213c49821795607267d8d321 }
     started: 2026-12-07
