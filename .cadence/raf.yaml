@@ -2971,6 +2971,7 @@ lots:
     status: done
     estimate: 1
     visible: true
+    delivered: { date: 2026-12-07, sha: 754673bdeae8594de929fa43000afc69d5665995 }
     created: 2026-11-23
     started: 2026-12-07
     review: { date: 2026-12-07, verdict: "conforme (revue Opus 07-12, 00f0ac3) : 0 constat ; seed videos.json prologue LrlGBHGckGs (oEmbed : Erasmus Brosdau) à la une et incontournable, ré-upload Actual Hammer retiré de la une ; tests l251 3/3 et faction-media 11/11 verts, rouges au retour arrière ; nouveauté et capture lues", commit: 00f0ac3933a150ab9b578748f0f69a4b0ddbd096 }
