@@ -3077,9 +3077,12 @@ lots:
     finished: 2026-12-07
   - id: L261
     title: "Analyse D-31 : tsc-frontend ne lit que tsconfig.app.json (graphe de main.ts) — une erreur TS dans un .ts non importé ou un *.spec.ts passe ; ajouter un tsc sur les tests (tsconfig.spec.json vise jasmine, TS2688 à régler) avec base figée (revue L254, 25-11)"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-11-25
+    review: { date: 2026-12-07, verdict: "conforme (02ff618) : tsc-frontend-tests couvre specs, .ts non importés et configs vitest ; erreur neuve rouge même dans un fichier à erreurs gelées (TS4111 7→8) ; tsc-frontend seul ne la voyait pas ; 3,7 s. Note : l'analyse n'est jouée par aucun workflow CI (5 outils, depuis L254) → lot à part.", commit: 02ff61826f49d5d6fe212c17735bd4c8bb7fd23e }
+    started: 2026-12-07
+    finished: 2026-12-07
   - id: L262
     title: "Texte à 200 % : mots coupés au milieu sur les pages de lore autres que /lore/concepts — /lore/civilians à 320 px h1 « Civils / Impér / iaux » et 13 h2 coupés (Adept/us…), 7 à 390 px ; /lore 6 h2 coupés à 320, 3 à 390 ; h2 figés à 35,2 px (QA prod de L259, 25-11, rapport scratchpad warhammer-L259-qa2.md). Attendu : aucun mot coupé dans h1/h2/h3 de toutes les pages /lore* à 320 et 390 px en 200 %, par une règle commune (pas page par page), et la garde texte-200 étendue à toutes ces pages"
     status: done
@@ -3284,6 +3287,11 @@ lots:
     status: todo
     estimate: 1
     created: 2026-12-06
+  - id: L289
+    title: "CI : jouer cadence analyse (5 outils, dont tsc-frontend-tests de L261) dans frontend-checks.yml, recette docs/analyse.md de cadence (npx cadence analyse --contre <commit avant le push>) — aujourd'hui un commit poussé hors cadence run peut ajouter une erreur de type dans un spec sans que rien ne rougisse (revue L261, 07-12). Mesure : une erreur de type neuve dans un spec rend la CI rouge"
+    status: todo
+    estimate: 1
+    created: 2026-12-07
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
