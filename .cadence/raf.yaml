@@ -2968,10 +2968,14 @@ lots:
     finished: 2026-11-23
   - id: L251
     title: "Vidéos : mettre « à la une » et « incontournable » le prologue officiel de The Lord Inquisitor (chaîne d'Erasmus Brosdau) au lieu du ré-upload 4K d'Actual Hammer (décision du lead, réversible : l'œuvre de l'auteur prime ; relevé du run L249)"
-    status: todo
+    status: done
     estimate: 1
     visible: true
     created: 2026-11-23
+    started: 2026-12-07
+    review: { date: 2026-12-07, verdict: "conforme (revue Opus 07-12, 00f0ac3) : 0 constat ; seed videos.json prologue LrlGBHGckGs (oEmbed : Erasmus Brosdau) à la une et incontournable, ré-upload Actual Hammer retiré de la une ; tests l251 3/3 et faction-media 11/11 verts, rouges au retour arrière ; nouveauté et capture lues", commit: 00f0ac3933a150ab9b578748f0f69a4b0ddbd096 }
+    ux: { date: 2026-12-07, verdict: "conforme (lead, 07-12) : changement de donnée seul, aucune mise en page touchée ; capture 1440 lue (carte « The Lord Inquisitor — Prologue », Erasmus Brosdau, 9:42) ; QA prod après livraison" }
+    finished: 2026-12-07
   - id: L252
     title: "Liens morts units.json : inq-vindicare/eversor/callidus.sourceFaction ont le texte de la source collé à l'URL (L247) ; et npm run liens:externes plante dans un worktree (sortie par défaut ../../../tmp absente) — relevés du run L249"
     status: done
