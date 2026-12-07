@@ -3069,10 +3069,12 @@ lots:
     finished: 2026-11-25
   - id: L260
     title: "CI : tests navigateur à part (projet vitest séparé ou job parallèle) et budget de durée tenu par un test — attente de CI 12 à 15 min par livraison (42 en 10 jours), cible ≤ 7 min (D-33 de cadence, étude 2026-11-25 §5 P7). Mesure : étape ci des livraisons, médiane"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-11-25
-    review: { date: 2026-12-07, verdict: "non conforme : 1 majeur — README.md:172 donne encore les timeouts e2e 30/15 min, le workflow est à 25/10 ; mineur : recalibrer surcoutJobSecondes et facteurCi au 1er run à six parties. Couverture search-hint gardée, 6 parties cohérentes, 33/33 tests verts.", commit: 8fee54f85dbbecdebf58695a2d30eaedc8e77590 }
+    review: { date: 2026-12-07, verdict: "conforme (r2, 7d3a328) : README d'accord avec le workflow (25/10), gardé par un test ; 27/27 verts (ci-frontend-checks, e2e-parties). Reste à mesurer : durée réelle des 6 parties au 1er run CI, recaler surcoutJobSecondes et facteurCi.", commit: 7d3a32841736efeec0ae2ff698921a8e05785fb1 }
+    started: 2026-12-07
+    finished: 2026-12-07
   - id: L261
     title: "Analyse D-31 : tsc-frontend ne lit que tsconfig.app.json (graphe de main.ts) — une erreur TS dans un .ts non importé ou un *.spec.ts passe ; ajouter un tsc sur les tests (tsconfig.spec.json vise jasmine, TS2688 à régler) avec base figée (revue L254, 25-11)"
     status: todo
