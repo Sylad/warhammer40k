@@ -3130,6 +3130,7 @@ lots:
     title: "Fiche d'écran unit-detail-datasheet invalide : cadence spec check échoue (tests non nommés « R4 — … » comme elle l'attend, depuis 4e285d7 L161) ; mesure : spec check rc 0 (vu au run L119 du 26-11)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-08, sha: cf48ae9b9113e56fe4ccd635eb625681883cf799 }
     created: 2026-11-26
     review: { date: 2026-12-08, verdict: conforme — revue auto 9cedf1e (.cadence/revues/warhammer40k-L266.md), commit: 9cedf1ec4f17a430bbc4100f720f4a4c4458d9fb }
     started: 2026-12-08
@@ -3138,6 +3139,7 @@ lots:
     title: "Barre de défilement sous Firefox : styles.scss:167-170 ne règle que ::-webkit-scrollbar, Firefox garde la barre système ; ajouter scrollbar-color/scrollbar-width (piste de modern-web-guidance, étude L68 de claude-code-codex du 01-12)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-08, sha: cf48ae9b9113e56fe4ccd635eb625681883cf799 }
     created: 2026-12-01
     review: { date: 2026-12-08, verdict: "conforme revue auto 08-12 : .cadence/revues/warhammer40k-L267.md (mineur : regex du test ignore :hover et styles en ligne)", commit: 37d7f402bf3e77d428bfce06c46725ecb334d8d0 }
     started: 2026-12-08
@@ -3147,6 +3149,7 @@ lots:
     status: done
     estimate: 1
     visible: true
+    delivered: { date: 2026-12-08, sha: cf48ae9b9113e56fe4ccd635eb625681883cf799 }
     created: 2026-12-01
     review: { date: 2026-12-08, verdict: "conforme — revue auto 2b541da (.cadence/revues/warhammer40k-L268.md), contrastes recalculés 6,7:1 et 4,9:1", commit: 2b541da3aaf3317e2be72ca1f1f84e44cfdd0501 }
     ux: { date: 2026-12-08, verdict: "conforme (lead) — capture 1440 : chapeau lisible sur fond clair, voile sans contrôle recouvert ; garde contrastes-l236.e2e mesure chapeau, sur-titre et titre sur image blanche à 1440 et 390 (WCAG 1.4.3)" }
@@ -3157,6 +3160,7 @@ lots:
     status: done
     estimate: 1
     visible: true
+    delivered: { date: 2026-12-08, sha: cf48ae9b9113e56fe4ccd635eb625681883cf799 }
     created: 2026-12-01
     review: { date: 2026-12-08, verdict: conforme — revue auto 600238f (.cadence/revues/warhammer40k-L269.md), commit: 600238fe36f58c409e8f31b57d64c8c085e44256 }
     ux: { date: 2026-12-08, verdict: "conforme (lead) — capture 390 px : puce Lore pressée, en-tête des résultats entier sans saut ; garde videos-sauts-l269.e2e (390 reduce/no-preference, 1440) ; WCAG 2.4.3 tenu (focus au premier ajout sans centrage)" }
@@ -3178,6 +3182,7 @@ lots:
     title: "Attendus QA : /api/units?factionId=adeptus-custodes répond 200 vide sur /factions/adeptus-custodes — données manquantes ou « may be empty » à poser dans docs/qa/expectations.md (QA L141, 01-12)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-08, sha: cf48ae9b9113e56fe4ccd635eb625681883cf799 }
     created: 2026-12-01
     review: { date: 2026-12-08, verdict: "conforme revue auto 08-12 13 h 03 : .cadence/revues/warhammer40k-L271.md", commit: e6501b5987f164239f8d9a4d8fb5a0d12e5da124 }
     started: 2026-12-08
