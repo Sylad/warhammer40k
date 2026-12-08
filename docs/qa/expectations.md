@@ -48,10 +48,15 @@ Visiter space-marines.
 - 404 (visiter /factions/n-existe-pas) : à la place de la fiche, le message d'absence (h1 « Faction introuvable » + lien « Toutes les factions » vers /factions, pas de Réessayer) ; `/api/factions/n-existe-pas` répond 404 et l'erreur 404 qu'il laisse dans la console est permise, comme pour /subfactions (QA prod 17-11, L233)
 
 ## /subfactions/:id
-Visiter un lien de la fiche faction.
-- shows: le nom de la sous-faction en titre ; ses sections ; la liste des successeurs peut être vide
+Visiter ultramarines (`/subfactions/ultramarines`), puis novamarines (`/subfactions/novamarines`), un de ses successeurs ; ou un lien de la fiche faction. Précisé par L285 (QA du 04-12 : la fiche n'avait pas d'id à visiter).
+- shows: le h1 « Ultramarines » (titre de l'onglet « Ultramarines — Warhammer 40 000 »), jamais le titre générique « Sous-faction » ni « introuvable »
+- shows: les panneaux h2 Histoire & Lore, État Actuel · M42, Batailles Notables (4 : Calth Underworld War, Bataille de Macragge, Indomitus Crusade, Bataille de Vigilus), Unités notables, Chapitres successeurs (26 liens vers /subfactions/<id>, dont « Novamarines »)
+- shows: la colonne « Informations clés » : Type « Chapitre », Primarque (lien « Roboute Guilliman → » vers /lore/primarchs/guilliman), Monde-mère « Macragge », Fondation, Faction parente (lien « Space Marines » vers /factions/space-marines) ; « Liens rapides » : « ← Toutes les sous-factions de Space Marines » vers /factions/space-marines et « Toutes les factions » vers /factions
+- shows: sur novamarines (sans successeur) : « Successeur de » avec le lien « Ultramarines » vers /subfactions/ultramarines, et aucun panneau « Chapitres successeurs » ni « Successeurs » (la liste des successeurs peut être vide : pas de panneau, pas de compteur « 0 »)
+- never: « Chargement… » sans fin ; un message d'erreur pour une sous-faction du seed
 - 404 (visiter /subfactions/n-existe-pas) : h1 « Sous-faction introuvable » + lien « Toutes les factions » vers /factions, pas de Réessayer ; une erreur 404 dans la console est permise
-- 500 ou backend absent : h1 « Sous-faction indisponible » + bouton Réessayer, jamais « introuvable »
+- 500 ou backend absent : h1 « Sous-faction indisponible » + bouton Réessayer, jamais « introuvable » ; le titre de l'onglet reste alors « Sous-faction — Warhammer 40 000 »
+- api: /api/subfactions/ultramarines (un objet), /api/factions/space-marines, /api/subfactions/ultramarines/successors (26 sous-factions), /api/wiki-image?q= (bandeau et vignettes des unités notables) ; sur novamarines, /api/subfactions/ultramarines (le parent) et /api/subfactions/novamarines/successors (`[]`, 200 : ce n'est pas une erreur)
 
 ## /units/:id
 Visiter sm-calgar, ou un lien de la fiche faction.
@@ -159,21 +164,33 @@ Ajouté par L199 (QA prod du 23-10, après L13, L197 et L198) : 15 concepts, 76 
 - api: /api/lore/primarchs, /api/wiki-image?q= (une image par carte)
 
 ## /lore/primarchs/:id
-Visiter lion-eljonson.
-- shows: le nom du primarque en titre
+Visiter lion-eljonson (`/lore/primarchs/lion-eljonson`), ou une carte de /lore/primarchs. Précisé par L285 (QA du 04-12 : seul le titre était attendu).
+- shows: le h1 « Lion El'Jonson » (titre de l'onglet « Lion El'Jonson — Warhammer 40 000 »), jamais le titre générique « Primarque » ni « introuvable »
+- shows: la barre d'ancres « Sommaire de la page » (`.anchor-nav`, aria-label) : Description, Personnalité, Origines, Grande Croisade, Hérésie, Destin, Héritage, Timeline, Autres citations (et Iconographie quand des images sont arrivées du wiki)
+- shows: les panneaux h2 Description, Personnalité, Origines & Monde Natal, Grande Croisade, Hérésie d'Horus, Destin, Héritage, Chronologie · Batailles Notables (5 batailles), Autres citations (1 citation : les 3 autres sont dans le récit)
+- shows: la colonne « Données vitales » (Légion « Dark Angels ») ; le bloc « Légion » avec le lien « Voir la Légion … » vers /subfactions/dark-angels ; « Primarques liés » : Horus Lupercal, Roboute Guilliman, Sanguinius, liens vers /lore/primarchs/<id> ; les liens « ← RETOUR AUX PRIMARQUES » et « RETOUR LISTE PRIMARQUES » vers /lore/primarchs et « LE TRÔNE D'OR → » vers /lore/emperor
+- shows: la barre d'ancres (`.anchor-nav`) collée juste sous l'en-tête, après défilement comme au chargement : son haut à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; la colonne latérale collante sous elle (son haut ≥ le bas de `.anchor-nav`) ; un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre (sauf les dernières sections quand la fin de page est atteinte) (L103, L89)
+- never: une section cible cachée derrière l'en-tête ou la barre après un clic d'ancre ; une barre d'ancres à top 0
+- never: « Chargement… » sans fin ; un message d'erreur pour un primarque du seed
+- 404 (visiter /lore/primarchs/n-existe-pas) : h1 « Primarque introuvable » + lien « Tous les Primarques » vers /lore/primarchs, pas de Réessayer ; l'erreur 404 de `/api/lore/primarchs/n-existe-pas` dans la console est permise
+- 500 ou backend absent : h1 « Primarque indisponible » + bouton Réessayer, jamais « introuvable » ; le titre de l'onglet reste alors « Primarque — Warhammer 40 000 »
+- api: /api/lore/primarchs/lion-eljonson (un objet), /api/lore/primarchs/horus, /api/lore/primarchs/guilliman, /api/lore/primarchs/sanguinius (primarques liés), /api/subfactions/dark-angels, /api/wiki-image?q= (bandeau et images des sections)
 
 ## /lore/equipment
 - shows: 69 équipements
 - shows: 5 filtres de type « Tous · 69 », « Armes à distance · 26 », « Armes de mêlée · 16 », « Armures · 15 », « Reliques · 12 » : boutons type="button" avec aria-pressed, « Tous » seul à true au chargement ; puis la liste « Filtrer par faction » (« Toutes les factions » au départ) et le champ « Rechercher dans l'arsenal » (L235, 17-11)
 - api: /api/lore/equipment, /api/factions, /api/wiki-image?q= (une image par carte)
 
-## Fiches de lore (/lore/ships/:id, /lore/saints/:id, /lore/titans/:id, /lore/equipment/:id)
-Ajouté par L103 (QA prod du 11-10). Visiter phalanx (vaisseau), saint-celestine (saint), warhound-titan (titan), boltgun-astartes (équipement), ou le lien d'une carte de la liste. Les quatre fiches partagent la barre d'ancres (`.anchor-nav`, `_anchor-nav.scss`, L89) : mêmes attendus.
-- shows: le nom de l'entité en titre de la fiche (h1 et titre de l'onglet « <nom> — Warhammer 40 000 »), pas le titre générique de la route (« Vaisseau », « Saint », « Titan », « Équipement ») ni « introuvable »
-- shows: la barre d'ancres collée juste sous l'en-tête, après défilement comme au chargement : le haut de `.anchor-nav` à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; elle ne passe jamais derrière l'en-tête
-- shows: la colonne latérale collante (quand la fiche en a une) sous la barre d'ancres, après défilement : son haut est supérieur ou égal au bas de `.anchor-nav`, elle ne recouvre pas la barre
-- shows: un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre d'ancres (ni masqué derrière elle, ni loin dessous) ; excepté pour les dernières sections quand la fin de page est atteinte et que la section ne peut plus monter (défilement au maximum)
+## /lore/equipment/:id
+Visiter boltgun-astartes (`/lore/equipment/boltgun-astartes`), ou une carte de /lore/equipment. Ajouté par L103 (QA prod du 11-10), en section propre depuis L285 (QA du 04-12).
+- shows: le h1 « Bolter Astartes » (titre de l'onglet « Bolter Astartes — Warhammer 40 000 »), jamais le titre générique « Équipement » ni « introuvable »
+- shows: la barre d'ancres : Description, Histoire, Spécifications, Porteurs notables, Citation
+- shows: les panneaux h2 Description, Histoire & Lore, Spécifications, Porteurs / Variantes Notables (3), Citation ; la colonne « Données » et « Factions liées » (Space Marines vers /factions/space-marines, Chaos Space Marines vers /factions/chaos-space-marines) ; les liens « ← RETOUR À L'ARSENAL » et « VOIR TOUT L'ARSENAL » vers /lore/equipment
+- shows: la barre d'ancres (`.anchor-nav`) collée juste sous l'en-tête, après défilement comme au chargement : son haut à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; la colonne latérale collante sous elle (son haut ≥ le bas de `.anchor-nav`) ; un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre (sauf les dernières sections quand la fin de page est atteinte) (L103, L89)
 - never: une section cible cachée derrière l'en-tête ou la barre après un clic d'ancre ; une barre d'ancres à top 0
+- 404 (visiter /lore/equipment/n-existe-pas) : h1 « Équipement introuvable » + lien « Tout l’équipement » vers /lore/equipment, pas de Réessayer ; l'erreur 404 de `/api/lore/equipment/n-existe-pas` dans la console est permise
+- 500 ou backend absent : h1 « Équipement indisponible » + bouton Réessayer, jamais « introuvable » ; le titre de l'onglet reste alors « Équipement — Warhammer 40 000 »
+- api: /api/lore/equipment/boltgun-astartes (un objet), /api/factions (noms des factions liées), /api/wiki-image?q= (image du bandeau)
 
 ## /lore/galaxy
 - shows: un h1 « La Galaxie »
@@ -190,7 +207,7 @@ Ajouté par L103 (QA prod du 11-10). Visiter phalanx (vaisseau), saint-celestine
 - api: /api/timeline-events (35 événements), /api/wiki-image?q= (une image par événement, plus le bandeau)
 
 ## /lore/timeline/:id
-Ajouté par L235 (QA prod du 17-11 : la page n'avait pas été parcourue, faute d'id). Visiter siege-of-terra, ou déplier une carte de /lore/timeline et suivre « Lire la fiche complète → » (le seul lien vers une fiche, visible seulement dans une carte dépliée).
+Visiter siege-of-terra (`/lore/timeline/siege-of-terra`), ou déplier une carte de /lore/timeline et suivre « Lire la fiche complète → » (le seul lien vers une fiche, visible seulement dans une carte dépliée). Ajouté par L235 (QA prod du 17-11 : la page n'avait pas été parcourue, faute d'id).
 - shows: le h1 « Le Siège de Terra » (titre de l'onglet « Le Siège de Terra — Warhammer 40 000 »), l'ère « Hérésie d'Horus » et la date 014.M31 dans le bandeau
 - shows: les panneaux h2 Récit Complet, Tags (5), Sources (2) en liens externes ; la colonne « Données » (Ère, Date) ; les liens « ← RETOUR À LA CHRONOLOGIE » et « RETOUR CHRONOLOGIE » vers /lore/timeline
 - never: « Chargement de l'événement... » sans fin ; le titre générique de la route ou « introuvable » pour un id du seed
@@ -203,10 +220,32 @@ Ajouté par L235 (QA prod du 17-11 : la page n'avait pas été parcourue, faute 
 - api: /api/lore/ships, /api/wiki-image?q= (une image par carte)
 - never: un vaisseau dont l'image n'est pas celle de son sujet, ou partagée avec un autre vaisseau : les 15 cartes ont 15 images distinctes (Indomitable Will et Or'es Tash'var affichaient le même Battleship, Khaine une bataille de Nurgle, Warp Skull un croiseur loyaliste, Remembrance « Pathos.jpg » — L212)
 
+## /lore/ships/:id
+Visiter phalanx (`/lore/ships/phalanx`), ou une carte de /lore/ships. Ajouté par L103 (QA prod du 11-10), en section propre depuis L285 (QA du 04-12).
+- shows: le h1 « Phalanx » (titre de l'onglet « Phalanx — Warhammer 40 000 »), jamais le titre générique « Vaisseau » ni « introuvable »
+- shows: la barre d'ancres « Sections de la fiche » : Description, Histoire, Spécifications, Batailles (et Iconographie quand des images sont arrivées du wiki)
+- shows: les panneaux h2 Description, Histoire Complète, Spécifications (5), Batailles Notables (4) ; la colonne « Données vitales » et « Liens » (« Faction · Space Marines » vers /factions/space-marines, « Primarque associé » vers /lore/primarchs/rogal-dorn) ; les liens « ← RETOUR AUX VAISSEAUX » et « VOIR TOUS LES VAISSEAUX » vers /lore/ships
+- shows: la barre d'ancres (`.anchor-nav`) collée juste sous l'en-tête, après défilement comme au chargement : son haut à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; la colonne latérale collante sous elle (son haut ≥ le bas de `.anchor-nav`) ; un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre (sauf les dernières sections quand la fin de page est atteinte) (L103, L89)
+- never: une section cible cachée derrière l'en-tête ou la barre après un clic d'ancre ; une barre d'ancres à top 0
+- 404 (visiter /lore/ships/n-existe-pas) : h1 « Vaisseau introuvable » + lien « Tous les vaisseaux » vers /lore/ships, pas de Réessayer ; l'erreur 404 de `/api/lore/ships/n-existe-pas` dans la console est permise
+- 500 ou backend absent : h1 « Vaisseau indisponible » + bouton Réessayer, jamais « introuvable » ; le titre de l'onglet reste alors « Vaisseau — Warhammer 40 000 »
+- api: /api/lore/ships/phalanx (un objet), /api/factions (lien de faction), /api/wiki-image?q= (bandeau et iconographie)
+
 ## /lore/titans
 - shows: 10 titans
 - shows: 4 filtres (groupe « Filtrer par catégorie ») « Tous · 10 », « Titans », « Chevaliers », « Walkers » : boutons type="button" avec aria-pressed, « Tous » seul à true au chargement ; chaque carte avec son image (L235, 17-11)
 - api: /api/lore/god-machines, /api/wiki-image?q= (une image par carte)
+
+## /lore/titans/:id
+Visiter warhound-titan (`/lore/titans/warhound-titan`), ou une carte de /lore/titans. Ajouté par L103 (QA prod du 11-10), en section propre depuis L285 (QA du 04-12).
+- shows: le h1 « Titan Warhound » (titre de l'onglet « Titan Warhound — Warhammer 40 000 »), jamais le titre générique « Machine » ni « introuvable »
+- shows: la barre d'ancres « Sections de la fiche » : Description, Histoire, Spécifications, Exemples (et Iconographie quand des images sont arrivées du wiki)
+- shows: les panneaux h2 Description, Histoire & Doctrine, Spécifications (5), Exemples Notables (2) ; la colonne « Données techniques » et « Liens » (« Faction · Adeptus Mechanicus » vers /factions/adeptus-mechanicus) ; les liens « ← RETOUR AUX DIEUX-MACHINES » et « VOIR TOUS LES DIEUX-MACHINES » vers /lore/titans
+- shows: la barre d'ancres (`.anchor-nav`) collée juste sous l'en-tête, après défilement comme au chargement : son haut à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; la colonne latérale collante sous elle (son haut ≥ le bas de `.anchor-nav`) ; un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre (sauf les dernières sections quand la fin de page est atteinte) (L103, L89)
+- never: une section cible cachée derrière l'en-tête ou la barre après un clic d'ancre ; une barre d'ancres à top 0
+- 404 (visiter /lore/titans/n-existe-pas) : h1 « Machine introuvable » + lien « Toutes les machines » vers /lore/titans, pas de Réessayer ; l'erreur 404 de `/api/lore/god-machines/n-existe-pas` dans la console est permise
+- 500 ou backend absent : h1 « Machine indisponible » + bouton Réessayer, jamais « introuvable » ; le titre de l'onglet reste alors « Machine — Warhammer 40 000 »
+- api: /api/lore/god-machines/warhound-titan (un objet), /api/factions (lien de faction), /api/wiki-image?q= (bandeau et iconographie)
 
 ## /lore/saints
 - shows: 8 saints
@@ -214,6 +253,18 @@ Ajouté par L235 (QA prod du 17-11 : la page n'avait pas été parcourue, faute 
 - api: /api/lore/saints, /api/wiki-image?q= (une image par carte)
 - shows: 8 images distinctes, pageTitle = sujet (L214 : Drusus → « Calixis Sector », Sanguinaire → « Blood Angels », jamais « Drusus Shrine World » ni « Sanguinary Priest »)
 - shows: sur la fiche d'un saint (ex. saint-celestine, saint-sanguinaire), Iconographie sans vignette en double ni de celle du haut de page (L215), chaque vignette venant d'une page de `galleryPages` ; la visionneuse (⛶ d'une carte) lance au plus autant d'appels /api/wiki-image que de `galleryPages`, jamais « … Imperial saint »
+
+## /lore/saints/:id
+Visiter saint-celestine (`/lore/saints/saint-celestine`), ou une carte de /lore/saints. Ajouté par L103 (QA prod du 11-10), en section propre depuis L285 (QA du 04-12).
+- shows: le h1 « Sainte Célestine » (titre de l'onglet « Sainte Célestine — Warhammer 40 000 »), jamais le titre générique « Saint » ni « introuvable »
+- shows: la barre d'ancres « Sections de la fiche » : Description, Histoire, Miracles, Batailles, Citations (et Iconographie quand des images sont arrivées du wiki)
+- shows: les panneaux h2 Description, Histoire & Hagiographie, Miracles & Pouvoirs (4), Batailles & Apparitions (4), Citations (2) ; la colonne « Données vitales » ; les liens « ← RETOUR AUX SAINTS » et « VOIR TOUS LES SAINTS » vers /lore/saints
+- shows: Iconographie sans vignette en double ni celle du haut de page, chaque vignette venant d'une des 3 pages de `galleryPages` (L215)
+- shows: la barre d'ancres (`.anchor-nav`) collée juste sous l'en-tête, après défilement comme au chargement : son haut à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; la colonne latérale collante sous elle (son haut ≥ le bas de `.anchor-nav`) ; un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre (sauf les dernières sections quand la fin de page est atteinte) (L103, L89)
+- never: une section cible cachée derrière l'en-tête ou la barre après un clic d'ancre ; une barre d'ancres à top 0
+- 404 (visiter /lore/saints/n-existe-pas) : h1 « Saint introuvable » + lien « Tous les saints » vers /lore/saints, pas de Réessayer ; l'erreur 404 de `/api/lore/saints/n-existe-pas` dans la console est permise
+- 500 ou backend absent : h1 « Saint indisponible » + bouton Réessayer, jamais « introuvable » ; le titre de l'onglet reste alors « Saint — Warhammer 40 000 »
+- api: /api/lore/saints/saint-celestine (un objet), /api/wiki-image?q= (bandeau, puis au plus une requête par page de `galleryPages`)
 
 ## /nouveautes
 Complété par L235 (QA prod du 17-11, L68).
