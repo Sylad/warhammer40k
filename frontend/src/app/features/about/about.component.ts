@@ -279,7 +279,7 @@ export class AboutComponent {
       group: 'Backend',
       ico: '⚒',
       items: [
-        'NestJS 11 + TypeScript 6',
+        'NestJS 11 + TypeScript 5',
         'Stockage JSON local (factions/units/series/videos)',
         'Anthropic SDK — claude-sonnet-4-6',
         'Image proxy wiki (Wikipedia FR/EN async)',

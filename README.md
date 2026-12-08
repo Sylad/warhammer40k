@@ -103,7 +103,7 @@ En amont du code, [ChatGPT](https://chat.openai.com) a aidé à générer les pr
 | Couche | Tech |
 |---|---|
 | Frontend | Angular 22 standalone components + Material M3 (legacy en retrait) + tokens CSS custom + Cinzel/Inter |
-| Backend | NestJS 11 + TypeScript 6 + Anthropic SDK |
+| Backend | NestJS 11 + TypeScript 5 + Anthropic SDK |
 | Storage | JSON local (pas de DB) |
 | Sources externes | Wikipedia Fandom EN (wiki-image proxy), Reddit JSON public, 40k.gallery |
 | Build | Docker multi-stage (node:22-alpine → nginx:alpine) |
