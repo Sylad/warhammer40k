@@ -3209,6 +3209,7 @@ lots:
     status: todo
     estimate: 1
     created: 2026-12-02
+    review: { date: 2026-12-08, verdict: "conforme (revue auto du moteur, ~/projects/developpeur/.cadence/revues/warhammer40k-L274.md ; 2 mineurs)", commit: 548a71dc6f281880c7b768c7c352eb6b5dd70ff4 }
   - id: L275
     title: "Test e2e ancres /plan#<lot> rouge depuis que tous les lots publics sont done (02-12) : il prend en repli plan.lots[0], un lot livré il y a plus de 30 jours que /plan n'affiche plus → attente de l'ancre jusqu'au délai (2 échecs sur 479, porte de 3d3ff5c rouge). Choisir un lot que la page affiche vraiment (en cours, prévu, sinon le dernier livré de moins de 30 jours ; aucun : le cas est dit, pas un délai)"
     status: done
