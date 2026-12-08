@@ -3327,6 +3327,12 @@ lots:
     status: todo
     estimate: 1
     created: 2026-12-07
+  - id: L290
+    title: "Vidéos : « Charger plus d'incontournables » fait défiler la page sans geste (247 px à 1280, 157 px à 390), « Charger plus de chaînes » déplace le bouton (209/317 px), et après « Charger plus de vidéos » le focus reste sur le bouton repoussé hors écran (haut 1455 px pour 900) — QA du 08-12 après cf48ae9 ; mettre aussi à jour docs/qa/expectations.md (38 œuvres, plus 39)"
+    status: todo
+    estimate: 1
+    visible: true
+    created: 2026-12-08
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
