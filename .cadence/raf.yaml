@@ -3313,9 +3313,12 @@ lots:
     finished: 2026-12-04
   - id: L285
     title: "docs/qa/expectations.md : ajouter les fiches /subfactions/:id, /lore/primarchs/:id, /lore/timeline/:id et les fiches ships, saints, titans, equipment (absentes, vu à la QA de L234 le 04-12)"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-12-04
+    review: { date: 2026-12-08, verdict: "conforme revue auto 19 h 36 : 35 tests verts, attendus QA conformes aux gabarits ; docs et tests seuls, rien à déployer", commit: c37de3249a74b403948ddb11e173a9ad96f95369 }
+    started: 2026-12-08
+    finished: 2026-12-08
   - id: L286
     title: "Passe qualité de décembre 2026 (D-31 du registre parent) : lancer cadence analyse, prendre les 2 ou 3 fichiers qui portent le plus de messages (complexité, doublons, code mort, longueur, bonnes pratiques), les nettoyer sans changer le comportement (tests verts avant et après), puis abaisser la base du cliquet (cadence analyse --ecrire) pour figer le gain. Mesure : le total du projet dans qualite/releve.csv baisse en S50 par rapport à S49, aucune règle ne remonte"
     status: done
