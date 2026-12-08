@@ -263,7 +263,7 @@ export interface Artwork {
   source?: string;
   /** L146 : page du fichier de l'image — lien « Page du fichier » du crédit de la visionneuse (L147). */
   sourceFichier?: string;
-  /** Hors de la galerie seulement : depuis L147 la galerie montre `image`, jamais une recherche wiki. */
+  /** Plus lu par aucune page : la galerie (L147) et la « Galerie liée » de la fiche unité (L274) montrent `image`. */
   wikiQuery?: string;
   isLocal?: boolean;
 }

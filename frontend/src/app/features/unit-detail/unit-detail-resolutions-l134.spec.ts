@@ -17,7 +17,8 @@ const UNITS: Record<string, unknown> = {
   r2: { id: 'r2', factionId: 'sm', nom: 'R2', type: 'Infanterie', role: 'r', description: 'd', imageLocale: null, wikiQuery: 'Wiki R2' },
   r3: { id: 'r3', factionId: 'sm', nom: 'R3', type: 'Infanterie', role: 'r', description: 'd', imageLocale: null, wikiQuery: 'Wiki R3' },
 };
-const ARTS = [1, 2, 3, 4].map(i => ({ id: `a${i}`, faction: 'sm', title: `Œuvre ${i}`, wikiQuery: `Art ${i}` }));
+// L274 : les œuvres montrent leur `image` du seed ; leur `wikiQuery` n'est plus jamais demandé.
+const ARTS = [1, 2, 3, 4].map(i => ({ id: `a${i}`, faction: 'sm', title: `Œuvre ${i}`, image: `https://static.wikia.nocookie.net/a${i}.jpg`, wikiQuery: `Art ${i}` }));
 
 describe('fiche unité — une résolution d\'image par carte et par visite (L134)', () => {
   const realFetch = globalThis.fetch;
@@ -50,12 +51,13 @@ describe('fiche unité — une résolution d\'image par carte et par visite (L13
 
     expect(fetched).toEqual([]);
     const compte = (q: string) => wiki.filter(x => x === q).length;
-    for (const q of ['Art 1', 'Art 2', 'Art 3', 'Art 4', 'Wiki R2', 'Wiki R3', 'Var 1', 'Var 2']) expect(compte(q), q).toBe(1);
+    for (const q of ['Art 1', 'Art 2', 'Art 3', 'Art 4']) expect(compte(q), q).toBe(0);
+    for (const q of ['Wiki R2', 'Wiki R3', 'Var 1', 'Var 2']) expect(compte(q), q).toBe(1);
     expect(compte('Tactiques')).toBe(0); // fiche locale : jamais le wiki pour le héros
     expect(c.heroImage()).toBe('/api/images/datasheets/u');
     expect(c.relatedImages().get('r1')).toBe('/api/images/portraits/r1');
     expect(c.relatedImages().get('r3')).toBe('https://w/Wiki%20R3.jpg');
-    expect(c.artworkImageCache().size).toBe(4);
+    for (const a of ARTS) expect(c.artworkBg(a as never)).toBe(`url('${a.image}')`);
     expect(c.variantImages().size).toBe(2);
   });
 });

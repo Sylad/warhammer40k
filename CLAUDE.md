@@ -225,7 +225,7 @@ Images locales d'unités, dans l'image Docker (`backend/public/`, copié en enti
 
 ## Imagerie galerie : image-meta.json + import workflow
 
-**Œuvres du seed (L147)** : carte et visionneuse montrent `image` (image vérifiée par L146), jamais une recherche wiki d'après `wikiQuery` ou le titre ; artiste = `artist` du seed (nommé par la source, sinon « Games Workshop ») ; « Source ↗ » → `source`, lien « Page du fichier » du crédit → `sourceFichier`. Plus de `likes` (inventés) ni de tri « Populaires » : ordre du catalogue, titre, artiste. Image perso sans titre saisi : nom du fichier rendu lisible (`titreDepuisFichier`), jamais « Œuvre #N ». Garde : `gallery-oeuvres-seed-l147.spec.ts` (les 34 œuvres du seed).
+**Œuvres du seed (L147)** : carte et visionneuse montrent `image` (image vérifiée par L146), jamais une recherche wiki d'après `wikiQuery` ou le titre ; artiste = `artist` du seed (nommé par la source, sinon « Games Workshop ») ; « Source ↗ » → `source`, lien « Page du fichier » du crédit → `sourceFichier`. Plus de `likes` (inventés) ni de tri « Populaires » : ordre du catalogue, titre, artiste. Image perso sans titre saisi : nom du fichier rendu lisible (`titreDepuisFichier`), jamais « Œuvre #N ». Garde : `gallery-oeuvres-seed-l147.spec.ts` (les 34 œuvres du seed). La « Galerie liée » de la fiche unité fait de même (L274) : vignette = `image` du seed, aucune recherche wiki pour une œuvre ; garde `unit-detail-galerie-liee-l274.spec.ts` (chaque faction du seed).
 
 Avant d'ajouter manuellement une image à la galerie, vérifier `image-meta.json` (`data/image-meta.json` : PVC en prod, `backend/data/` en local) — c'est le store des catégorisations user (1468 fichiers user + imports). Endpoints :
 

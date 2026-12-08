@@ -8,6 +8,7 @@ import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
 import { Faction, Unit, UnitType, Artwork, Video } from '../../core/models/models';
 import { longestWord } from '../../shared/longest-word';
+import { isImageUrl } from '../../shared/media-thumb';
 import { UnitDatasheetDialogComponent } from './unit-datasheet-dialog.component';
 import { LoadErrorComponent } from '../../shared/components/load-error/load-error.component';
 import { retryAll, toSafeSignal } from '../../shared/safe-signal';
@@ -396,8 +397,6 @@ export class UnitDetailComponent {
   // Catalog artworks (shared replay) — utilisé par la sidebar "Galerie liée"
   // pour proposer les œuvres de la même faction que l'unit courant.
   protected readonly allArtworks = toSafeSignal(this.service.artworks$, [] as Artwork[]);
-  // Cache des URLs résolues via wiki pour les artworks de la sidebar.
-  readonly artworkImageCache = signal(new Map<string, string>());
 
   protected readonly retryAll = retryAll;
   // Vidéos du codex : aucune n'est rattachée à une unité, seul un tag (nom de l'unité ou de la
@@ -512,23 +511,6 @@ export class UnitDetailComponent {
       }));
     });
 
-    // Sidebar "Galerie liée" : lazy-résolution des wikiQuery du catalog
-    effect(() => {
-      const arts = this.factionArtworks();
-      untracked(() => arts.forEach(a => {
-        if (!a.wikiQuery || this.artworkImageCache().has(a.id) || this.imgInflight.has(`a:${a.id}`)) return;
-        this.imgInflight.add(`a:${a.id}`);
-        this.service.getWikiImage(a.wikiQuery).subscribe({
-          next: r => {
-            if (r.imageUrl) {
-              this.artworkImageCache.update(m => new Map(m).set(a.id, r.imageUrl!));
-            }
-          },
-          error: () => {},
-        });
-      }));
-    });
-
     effect(() => {
       const u = this.unit();
       if (!u?.variants?.length) return;
@@ -633,8 +615,9 @@ export class UnitDetailComponent {
     return `linear-gradient(135deg, ${f?.couleurThematique ?? '#1a3a6e'}aa, #050403)`;
   }
 
+  /** L274 : l'image vérifiée du seed (L146), comme la galerie (L147) — jamais une recherche wiki. */
   artworkBg(a: Artwork): string {
-    const url = this.artworkImageCache().get(a.id);
+    const url = a.isLocal ? this.service.imageUrl(a.image) : isImageUrl(a.image) ? a.image : null;
     if (url) return `url('${url}')`;
     const f = this.faction();
     return `linear-gradient(135deg, ${f?.couleurThematique ?? '#1a3a6e'}aa, #050403)`;
