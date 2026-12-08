@@ -935,7 +935,9 @@
     {
       "id": "L273",
       "title": "Vidéos : « Charger plus » laisse la page en place",
-      "status": "todo"
+      "status": "done",
+      "started": "2026-12-08",
+      "finished": "2026-12-08"
     },
     {
       "id": "L281",
