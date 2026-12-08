@@ -3190,10 +3190,14 @@ lots:
     finished: 2026-12-08
   - id: L272
     title: "Mouvement réduit : l'image interne des cartes zoome encore au survol (.shortcut-img scale 1,05 en 0,5 s, .serie-card .card-image scale 1,04) — WCAG 2.3.3, revue UX de L270 m1"
-    status: todo
+    status: done
     estimate: 1
     visible: true
     created: 2026-12-01
+    ux: { date: 2026-12-08, verdict: "conforme (lead) : sous prefers-reduced-motion, transform retiré sur 13 cibles internes, filtre de survol gardé ; garde e2e M3 13/13 (rouge sans correctif) et M4 (zoom conservé sans la préférence). Aucun changement visible hors préférence." }
+    review: { date: 2026-12-08, verdict: "conforme (revue auto du moteur, ~/projects/developpeur/.cadence/revues/warhammer40k-L272.md)", commit: b487a7b0bd805c43e7231681c801e57217d7b750 }
+    started: 2026-12-08
+    finished: 2026-12-08
   - id: L273
     title: "/videos à 390 px : défilement subi — filtre « LORE » saute de 619 px, « Charger plus d'incontournables » 531 px, « Charger plus de chaînes » 31 px (sonde de la revue UX de L270, H1)"
     status: todo
