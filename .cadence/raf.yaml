@@ -3150,10 +3150,14 @@ lots:
     created: 2026-12-01
   - id: L269
     title: "Vidéos à 390 px : la puce LORE fait sauter la page de 619 px ; « Charger plus » défile de 531 px (focus voulu ? revue UX L141 H2)"
-    status: todo
+    status: done
     estimate: 1
     visible: true
     created: 2026-12-01
+    review: { date: 2026-12-08, verdict: conforme — revue auto 600238f (.cadence/revues/warhammer40k-L269.md), commit: 600238fe36f58c409e8f31b57d64c8c085e44256 }
+    ux: { date: 2026-12-08, verdict: "conforme (lead) — capture 390 px : puce Lore pressée, en-tête des résultats entier sans saut ; garde videos-sauts-l269.e2e (390 reduce/no-preference, 1440) ; WCAG 2.4.3 tenu (focus au premier ajout sans centrage)" }
+    started: 2026-12-08
+    finished: 2026-12-08
   - id: L270
     title: "En-tête : badge « 9+ » à 4,25:1 (seuil 4,5:1, toutes les pages) et cartes de chaîne qui montent au survol malgré prefers-reduced-motion (revue UX L141 H3, m1)"
     status: done

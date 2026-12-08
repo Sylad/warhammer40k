@@ -912,7 +912,9 @@
     {
       "id": "L269",
       "title": "Vidéos : les filtres et « Charger plus » ne font plus sauter la page",
-      "status": "todo"
+      "status": "done",
+      "started": "2026-12-08",
+      "finished": "2026-12-08"
     },
     {
       "id": "L270",
