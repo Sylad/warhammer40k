@@ -9,7 +9,7 @@ import type { Video, Channel } from '../../core/models/models';
 import { PinService } from '../../core/services/pin.service';
 import { toSafeSignal } from '../../shared/safe-signal';
 import { avantFiltre } from '../../core/utils/resultats-en-vue';
-import { focusAuPlusPres } from '../../core/utils/focus-au-plus-pres';
+import { couperAncrage, focusSurPlace } from '../../core/utils/focus-au-plus-pres';
 
 type FilterKey = 'all' | 'lore' | 'animation' | 'official' | 'FR' | 'EN' | 'short' | 'long';
 type SortKey = 'recommended' | 'duration' | 'channel' | 'recent';
@@ -677,24 +677,24 @@ export class VideosComponent {
   }
 
   loadMoreFeatured(): void {
-    this.revealMore(this.featuredLimit, VideosComponent.PAGE_FEATURED, this.featuredVideos().length, '.featured-grid .card-link');
+    this.revealMore(this.featuredLimit, VideosComponent.PAGE_FEATURED, '.featured-grid .card-link', '.video-card');
   }
   loadMoreChannels(): void {
-    this.revealMore(this.channelsLimit, this.pageChannels, this.channels().length, '.channel-grid .channel-card');
+    this.revealMore(this.channelsLimit, this.pageChannels, '.channel-grid .channel-card');
   }
   loadMoreAll(): void {
-    this.revealMore(this.allLimit, VideosComponent.PAGE_ALL, this.filteredVideos().length, '[data-testid="liste-videos"] .card-link');
+    this.revealMore(this.allLimit, VideosComponent.PAGE_ALL, '[data-testid="liste-videos"] .card-link', '.video-card');
   }
 
   /**
-   * « Charger plus » : si le bouton disparaît (plus rien à charger), le focus va sur le premier élément ajouté (WCAG 2.4.3).
-   * L269 : sans le recentrer (focus() seul faisait défiler de 506 à 531 px à 390 px) — défilement minimal pour qu'il soit entier.
+   * « Charger plus » : focus sur le premier ajout (WCAG 2.4.3 ; resté sur le bouton repoussé, il sortirait de la fenêtre).
+   * L269 : jamais recentré. L273 : aucun défilement — la carte ajoutée prend la place du bouton (`focusSurPlace`), et
+   * l'ancrage de Chromium, coupé le temps du rendu, ne déplace plus la page (183 px bouton juste sous la barre).
    */
-  private revealMore(limit: WritableSignal<number>, page: number, total: number, selector: string): void {
-    const before = limit();
+  private revealMore(limit: WritableSignal<number>, page: number, selector: string, carte?: string): void {
+    const before = limit(), rendreAncrage = couperAncrage();
     limit.set(before + page);
-    if (before + page < total) return;
-    afterNextRender(() => focusAuPlusPres(this.host.nativeElement.querySelectorAll<HTMLElement>(selector)[before]), { injector: this.injector });
+    afterNextRender(() => { focusSurPlace(this.host.nativeElement.querySelectorAll<HTMLElement>(selector)[before], carte); rendreAncrage(); }, { injector: this.injector });
   }
 
   /** R2/R4/R7 : (re)charge la liste ; après un échec le flux est mort, d'où une nouvelle souscription. */

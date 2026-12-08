@@ -3,6 +3,21 @@
   "generated": "2026-12-08 13:11",
   "entries": [
     {
+      "slug": "2026-12-08-videos-charger-plus-laisse-la-page-en-place",
+      "title": "Vidéos : « Charger plus » laisse la page en place",
+      "date": "2026-12-08",
+      "lots": [
+        "L273"
+      ],
+      "captures": [
+        "captures/l273-videos-charger-plus-telephone.png"
+      ],
+      "alts": [
+        "Vidéos à 390 px de large, juste après « Charger plus de vidéos » : la page n'a pas bougé, la vidéo ajoutée « Hammer and Bolter — anthologie officielle » occupe la place du bouton, entourée d'un contour doré"
+      ],
+      "html": "<p>Sur téléphone, « Charger plus d'incontournables », « Charger plus de chaînes » et « Charger plus de vidéos » faisaient encore défiler la page après l'appui, de quelques pixels à près d'un quart d'écran, et davantage quand le bouton était tout en haut de l'écran.</p>\n<p>Désormais, la page ne bouge plus : la première vidéo ou chaîne ajoutée apparaît à la place du bouton, entourée du contour doré qui montre qu'elle est sélectionnée, et la suite se lit en faisant défiler soi-même. Quand il reste encore des vidéos à afficher, le bouton suivant est juste après les nouveaux ajouts. Les filtres « Lore », « Animations »… gardent leur comportement : la page ne bouge que des quelques pixels qui manquent pour voir le nombre de résultats.</p>"
+    },
+    {
       "slug": "2026-12-08-mouvement-reduit-les-images-des-cartes-ne-grossissent-plus-au-survol",
       "title": "Mouvement réduit : les images des cartes ne grossissent plus au survol",
       "date": "2026-12-08",

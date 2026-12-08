@@ -8,8 +8,12 @@
 //   S1 — puce de la barre (dans l'en-tête des résultats) cliquée sous le pointeur : la page défile au plus de ce qui
 //        manquait pour que l'en-tête soit entier dans la fenêtre (rien s'il l'était), l'en-tête est ensuite entier, le
 //        focus reste sur la puce, cochée ;
-//   S2 — « Charger plus » qui disparaît : focus sur le premier ajout, entier dans la fenêtre sous la barre ; la page ne
-//        défile que du nécessaire (si elle a défilé, l'élément touche le bas de la fenêtre), jamais de recentrage.
+//   S2 — (L273, revue UX de L270, H1 : « Charger plus » défilait encore de 31 px pour les chaînes, de 155 à 171 px pour
+//        les incontournables et les vidéos, de 183 px bouton juste sous la barre par l'ancrage de Chromium) chaque
+//        « Charger plus » de la page, bouton au bas de la fenêtre (2 px), au milieu, ou juste sous la barre du haut :
+//        la page ne défile PAS (scrollY à ±1 px, aussi pendant un éventuel glissé), le focus est sur le premier ajout,
+//        dont la carte (qui dessine le focus, :focus-within) prend la place du bouton : au moins 24 px d'elle en vue sous
+//        la barre ; l'ancrage de défilement est rendu ensuite.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
@@ -123,34 +127,60 @@ describe.skipIf(!built || !chromium)('Vidéos : ni puce ni « Charger plus » ne
     });
   }
 
-  // S2 — chaque « Charger plus » de la page, au bas de l'écran (10 px) et au milieu
+  // S2 (L273) — chaque « Charger plus » de la page : au bas de l'écran (2 px), au milieu, juste sous la barre du haut
   const BOUTONS = [
-    ['incontournables', '.featured-grid ~ .load-more-row .load-more', '.featured-grid .card-link'],
-    ['chaînes', '.channel-grid ~ .load-more-row .load-more', '.channel-grid .channel-card'],
-    ['vidéos', '[data-testid="liste-videos"] .load-more-row .load-more', '[data-testid="liste-videos"] .card-link'],
+    ["d'incontournables", '.featured-grid ~ .load-more-row .load-more', '.featured-grid .card-link'],
+    ['de chaînes', '.channel-grid ~ .load-more-row .load-more', '.channel-grid .channel-card'],
+    ['de vidéos', '[data-testid="liste-videos"] .load-more-row .load-more', '[data-testid="liste-videos"] .card-link'],
   ] as const;
   for (const [width, motion] of [[390, 'reduce'], [390, 'no-preference'], [1440, 'reduce']] as const) {
     for (const [nom, bouton, items] of BOUTONS) {
-      for (const bas of [10, 300]) {
-        it(`S2 — ${width} px (${motion}) : « Charger plus de ${nom} » à ${bas} px du bas → focus sur le premier ajout, sans recentrer`, async () => {
+      for (const bas of [2, 300, 'haut'] as const) {
+        it(`S2 (L273) — ${width} px (${motion}) : « Charger plus ${nom} » ${bas === 'haut' ? 'sous la barre' : `à ${bas} px du bas`} → aucun défilement, focus sur le premier ajout en vue`, async () => {
           const page = await ouvrir(width, motion);
           try {
             const btn = page.locator(bouton);
-            if (!(await btn.count())) return; // tout tient déjà sans bouton à cette largeur
-            await placer(page, bouton, bas);
+            if (!(await btn.count())) return; // tout tient déjà sans bouton à cette largeur (chaînes au bureau)
+            if (bas === 'haut') {
+              await page.evaluate((s) => {
+                const r = document.querySelector(s)!.getBoundingClientRect();
+                const m = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+                window.scrollBy({ top: r.top - m - 2, behavior: 'instant' });
+              }, bouton);
+            } else await placer(page, bouton, bas);
             const avant = await etat(page);
             const n = await page.locator(items).count();
             const box = (await btn.boundingBox())!;
+            // scrollY relevé à chaque image pendant 1 s après le clic : ni saut ni glissé, même passager
+            const trace = page.evaluate(async () => {
+              const ys: number[] = [];
+              const fin = performance.now() + 1000;
+              while (performance.now() < fin) {
+                ys.push(Math.round(scrollY));
+                await new Promise((r) => requestAnimationFrame(() => r(null)));
+              }
+              return ys;
+            });
             await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+            const ys = await trace;
             await repos(page, motion);
-            const apres = await etat(page);
-            const ctx = `${nom} : scrollY ${avant.y} → ${apres.y}, focus « ${apres.texte} » ${Math.round(apres.focusHaut)}–${Math.round(apres.focusBas)} (fenêtre ${apres.fenetre}, barre ${apres.marge})`;
-            if (await btn.count()) return; // il en reste : le bouton garde le focus (cas hors de la revue)
-            const premier = page.locator(items).nth(n);
-            expect(await premier.evaluate((e) => e === document.activeElement), ctx).toBe(true);
-            expect(apres.focusHaut, ctx).toBeGreaterThanOrEqual(apres.marge - 1);
-            expect(apres.focusBas, ctx).toBeLessThanOrEqual(apres.fenetre + 1);
-            if (Math.abs(apres.y - avant.y) > 1) expect(Math.abs(apres.focusBas - apres.fenetre), `défilement plus grand que nécessaire : ${ctx}`).toBeLessThanOrEqual(2);
+            const apres = await page.evaluate((sel) => {
+              const a = document.activeElement as HTMLElement;
+              const c = (a.closest('.video-card') ?? a).getBoundingClientRect();
+              const marge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+              return {
+                y: Math.round(scrollY), carteHaut: c.top, carteBas: c.bottom,
+                enVue: Math.min(c.bottom, innerHeight) - Math.max(c.top, marge),
+                ancrage: document.documentElement.style.overflowAnchor,
+                index: [...document.querySelectorAll(sel)].indexOf(a),
+              };
+            }, items);
+            const ctx = `${nom} : bouton ${Math.round(box.y)}–${Math.round(box.y + box.height)}, scrollY ${avant.y} → ${apres.y} (trace ${Math.min(...ys)}–${Math.max(...ys)}), carte focalisée ${Math.round(apres.carteHaut)}–${Math.round(apres.carteBas)} (fenêtre ${avant.fenetre}, barre ${avant.marge})`;
+            expect(Math.abs(apres.y - avant.y), ctx).toBeLessThanOrEqual(1);
+            expect(Math.max(...ys.map((y) => Math.abs(y - avant.y))), ctx).toBeLessThanOrEqual(1);
+            expect(apres.index, ctx).toBe(n);
+            expect(apres.enVue, ctx).toBeGreaterThanOrEqual(24);
+            expect(apres.ancrage, ctx).toBe('');
           } finally {
             await page.close();
           }

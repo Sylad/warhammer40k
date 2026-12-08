@@ -933,6 +933,11 @@
       "finished": "2026-12-08"
     },
     {
+      "id": "L273",
+      "title": "Vidéos : « Charger plus » laisse la page en place",
+      "status": "todo"
+    },
+    {
       "id": "L281",
       "title": "Logo sur une ligne en grande police, quel que soit le navigateur",
       "status": "done",

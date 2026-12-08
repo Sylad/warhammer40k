@@ -248,6 +248,21 @@ describe('L6 t3 — états de la liste', () => {
     expect(document.activeElement).toBe(cartes[9]);
     el.remove();
   });
+
+  it('L273 : « Charger plus » qui reste (il reste des vidéos) — le focus va aussi sur la première vidéo ajoutée', async () => {
+    const beaucoup = Array.from({ length: 25 }, (_, i) => mk(`v${i}`, `Vidéo ${i}`));
+    const { f, el } = await rendre({ videos$: of(beaucoup) });
+    document.body.appendChild(el);
+    bouton(el, 'Charger plus de vidéos')!.click();
+    await maj(f);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(bouton(el, 'Charger plus de vidéos')).toBeDefined();
+    const cartes = liste(el).querySelectorAll('.video-card .card-link');
+    expect(cartes.length).toBe(18);
+    expect(document.activeElement).toBe(cartes[9]);
+    expect(document.documentElement.style.overflowAnchor).toBe('');
+    el.remove();
+  });
 });
 
 describe('L6 t4 — édition et fenêtre « Ajouter une vidéo »', () => {
