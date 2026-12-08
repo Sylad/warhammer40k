@@ -6,6 +6,7 @@
 // PIRE pixel (plus strict), avec les images du wiki remplacées par une image blanche (pire cas pour un texte clair).
 // Avant : Segmenta 2,89 à 4,36:1, `.ch-info > span` 3,40:1, `.donut-sub` 4,24:1, `.sf-type` 4,28 à 4,66:1,
 // `.eyebrow` de l'accueil au téléphone 2,44:1 (p10), icônes ⛶ `.figure-zoom` 1,03:1 et `.notable-zoom` 2,3:1.
+// L268 : héros des Vidéos (chapeau, sur-titre, titre) sous le voile `.hero::after` ; avant, chapeau à 1,93:1.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
@@ -17,6 +18,7 @@ import { sansRequeteExterne, suivreRequetes } from '../../testing/page-reglee';
 const { built, stale } = distState([
   'src/styles.scss',
   'src/styles/_videos-chaines.scss',
+  'src/app/features/videos/videos.component.scss',
   'src/app/features/lore-galaxy/lore-galaxy.component.scss',
   'src/app/features/lore-galaxy/lore-galaxy.component.ts',
   'src/app/features/series/series.component.scss',
@@ -34,11 +36,17 @@ try {
 /** Captures de contrôle (hors dépôt), seulement si la variable est posée. */
 const CAPTURES = process.env['CAPTURES_L236'];
 
-type Cible = { route: string; sel: string; seuil: number; attente?: string; max?: number };
+/** `voisins` : texte rendu transparent lui aussi, quand la boîte de contenu de la cible déborde sur lui (police de 76 px
+ *  à l'interligne 0,9 : le rectangle du h1 couvre le bas du sur-titre, qui servait sinon de « fond »). */
+type Cible = { route: string; sel: string; seuil: number; attente?: string; max?: number; voisins?: string };
 /** Les sélecteurs cités par C5 ; 3:1 pour les icônes porteuses de sens (1.4.11). */
 const CIBLES: Cible[] = [
   { route: '/lore/galaxy', sel: '.legend .seg-name', seuil: 4.5 },
   { route: '/videos', sel: 'span.ch-info > span', seuil: 4.5 },
+  // L268 (revue UX L141 H1) : chapeau #cfc3ad du héros à 1,93:1 sur l'image du wiki ; sur-titre et titre (grand texte, 3:1)
+  { route: '/videos', sel: '.hero-text .hero-desc', seuil: 4.5 },
+  { route: '/videos', sel: '.hero-text .eyebrow', seuil: 4.5 },
+  { route: '/videos', sel: '.hero-text h1', seuil: 3, voisins: '.hero-text .eyebrow' },
   { route: '/romans', sel: '.donut-label .donut-sub', seuil: 4.5 },
   { route: '/factions/space-marines', sel: '.sf-content .sf-type', seuil: 4.5, max: 8 },
   { route: '/', sel: '.hero-content .eyebrow', seuil: 4.5 },
@@ -59,7 +67,7 @@ async function imagesBlanches(page: Page): Promise<void> {
 type Mesure = { texte: string; pire: number; p10: number };
 
 /** Pire rapport (et 10e centile) de chaque élément visible de `sel`, au plus `max` éléments. */
-async function mesurer(page: Page, sel: string, max: number): Promise<Mesure[]> {
+async function mesurer(page: Page, sel: string, max: number, voisins?: string): Promise<Mesure[]> {
   const n = Math.min(max, await page.locator(sel).count());
   const out: Mesure[] = [];
   for (let k = 0; k < n; k++) {
@@ -80,8 +88,9 @@ async function mesurer(page: Page, sel: string, max: number): Promise<Mesure[]> 
       return { rgb: m.slice(0, 3), alpha, rects, texte: (el.textContent ?? '').trim().slice(0, 30) };
     });
     if (!info.rects.length) continue;
+    const cibles = ['[data-l236-mesure]', '[data-l236-mesure] *', ...(voisins ? [voisins, `:is(${voisins}) *`] : [])].join(', ');
     const style = await page.addStyleTag({
-      content: '[data-l236-mesure], [data-l236-mesure] * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }',
+      content: cibles + ' { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }',
     });
     await page.waitForTimeout(50);
     const x0 = Math.max(0, Math.floor(Math.min(...info.rects.map((r) => r.x))));
@@ -142,7 +151,7 @@ describe.skipIf(!built || !chromium)('contrastes C5 mesurés par pixels (navigat
   });
 
   for (const width of [1440, 390]) {
-    it(`${width} px : Segmenta, chaînes, « terminé », types de chapitre, sur-titre de l'accueil ≥ 4,5:1 ; icônes ⛶ ≥ 3:1`, async () => {
+    it(`${width} px : Segmenta, chaînes, « terminé », types de chapitre, sur-titre de l'accueil, héros des Vidéos ≥ 4,5:1 (titre 3:1) ; icônes ⛶ ≥ 3:1`, async () => {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const ecarts: string[] = [];
       const releves: string[] = [];
@@ -156,7 +165,7 @@ describe.skipIf(!built || !chromium)('contrastes C5 mesurés par pixels (navigat
         await page.locator(c.attente ?? 'main h1').first().waitFor();
         await reglee();
         await page.locator(c.sel).first().waitFor({ state: 'attached' });
-        const mesures = await mesurer(page, c.sel, c.max ?? 20);
+        const mesures = await mesurer(page, c.sel, c.max ?? 20, c.voisins);
         if (!mesures.length) ecarts.push(`${c.route} ${c.sel} : aucun élément visible mesuré`);
         for (const m of mesures) {
           releves.push(`${c.sel} « ${m.texte} » ${m.pire.toFixed(2)} (p10 ${m.p10.toFixed(2)})`);

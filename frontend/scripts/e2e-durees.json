@@ -35,7 +35,7 @@
     "src/app/features/densite-pilotes-l40.e2e.spec.ts": 31,
     "src/app/layout/main-layout/search-hint-balayage-police-20.e2e.spec.ts": 29,
     "src/app/features/filtres-defilement-l239.e2e.spec.ts": 24,
-    "src/app/features/contrastes-l236.e2e.spec.ts": 24,
+    "src/app/features/contrastes-l236.e2e.spec.ts": 33,
     "src/app/features/cibles-24-l236.e2e.spec.ts": 23,
     "src/app/features/subfaction-detail/subfaction-bandeau-l98.e2e.spec.ts": 21,
     "src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts": 20,

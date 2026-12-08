@@ -905,6 +905,11 @@
       "finished": "2026-11-25"
     },
     {
+      "id": "L268",
+      "title": "Vidéos : le texte d’introduction se lit sur toutes les images",
+      "status": "todo"
+    },
+    {
       "id": "L269",
       "title": "Vidéos : les filtres et « Charger plus » ne font plus sauter la page",
       "status": "todo"

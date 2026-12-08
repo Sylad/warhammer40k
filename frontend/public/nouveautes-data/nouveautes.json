@@ -1,6 +1,6 @@
 {
   "project": "warhammer40k",
-  "generated": "2026-12-08 12:33",
+  "generated": "2026-12-08 13:11",
   "entries": [
     {
       "slug": "2026-12-08-videos-les-filtres-et-charger-plus-ne-font-plus-sauter-la-page",
@@ -16,6 +16,21 @@
         "Vidéos à 390 px de large, juste après un appui sur la puce « Lore » : la page est restée en place, sous « Toutes les vidéos » la puce Lore est cochée et le compte indique « 4 résultats »"
       ],
       "html": "<p>Sur téléphone, toucher une puce de filtre de la page Vidéos (« Lore », « Animations », « Courte »…) pouvait faire défiler la page de plusieurs centaines de pixels : la puce que vous veniez de toucher disparaissait de sous votre doigt. De même, « Charger plus d'incontournables », « Charger plus de chaînes » ou « Charger plus de vidéos » faisaient défiler la page d'un demi-écran.</p>\n<p>Désormais, la page reste là où vous l'aviez laissée. Après un filtre, la puce reste sous votre doigt et le nombre de résultats s'affiche juste en dessous ; la page ne bouge que des quelques pixels nécessaires pour que le titre et le compte de la liste soient entiers à l'écran. Après « Charger plus », la première vidéo ou chaîne ajoutée apparaît à la place du bouton et devient l'élément sélectionné ; la page ne défile que juste assez pour qu'elle soit visible en entier, au clavier comme au toucher, sur téléphone comme sur ordinateur.</p>"
+    },
+    {
+      "slug": "2026-12-08-videos-le-texte-d-introduction-se-lit-sur-toutes-les-images",
+      "title": "Vidéos : le texte d’introduction se lit sur toutes les images",
+      "date": "2026-12-08",
+      "lots": [
+        "L268"
+      ],
+      "captures": [
+        "captures/L268-videos-heros-lisible-1440.png"
+      ],
+      "alts": [
+        "L’en-tête de la page Vidéos sur ordinateur : sur une image assombrie, le sur-titre doré « Archives vidéo du 41e millénaire », le titre « Archives cinématiques » et la phrase d’introduction en clair, nettement lisibles ; à droite, le panneau « Chaînes prioritaires »"
+      ],
+      "html": "<p>En haut de la page Vidéos, la phrase d’introduction, le sur-titre doré et le titre étaient posés sur une image tirée du wiki. Quand cette image était claire, la phrase devenait presque illisible.</p>\n<p>Un voile sombre recouvre maintenant l’image, sur ordinateur comme sur téléphone. Le texte reste lisible même sur l’image la plus claire, et l’illustration se devine toujours derrière.</p>"
     },
     {
       "slug": "2026-12-07-liens-et-boutons-plus-faciles-a-toucher",

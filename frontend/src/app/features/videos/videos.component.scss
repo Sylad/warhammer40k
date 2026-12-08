@@ -28,6 +28,17 @@
       filter: contrast(1.42) saturate(0.92) brightness(0.55);
       transform: scale(1.03);
     }
+    /* L268 (revue UX L141 H1, WCAG 1.4.3) : le filtre seul laissait une image claire du wiki à ~#8c8c8c, chapeau
+       #cfc3ad à 1,93:1. Voile uniforme hors du filtre (sinon le contraste 1.42 le déforme) : image blanche → ~#383838,
+       chapeau ≥ 6:1 et sur-titre doré ≥ 4,5:1 sur chaque pixel, à toutes les largeurs (le texte couvre toute la
+       largeur sous 1220 px). Garde : contrastes-l236.e2e.spec.ts. */
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 4, 3, 0.62);
+      pointer-events: none;
+    }
     .hero-content {
       position: relative;
       z-index: 1;
