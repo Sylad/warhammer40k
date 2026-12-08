@@ -907,7 +907,9 @@
     {
       "id": "L268",
       "title": "Vidéos : le texte d’introduction se lit sur toutes les images",
-      "status": "todo"
+      "status": "done",
+      "started": "2026-12-08",
+      "finished": "2026-12-08"
     },
     {
       "id": "L269",

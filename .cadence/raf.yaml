@@ -3144,10 +3144,14 @@ lots:
     finished: 2026-12-08
   - id: L268
     title: "Vidéos : texte du héros #cfc3ad à 1,93:1 sur l'image du wiki (seuil 4,5:1, WCAG 1.4.3 ; revue UX L141 H1)"
-    status: todo
+    status: done
     estimate: 1
     visible: true
     created: 2026-12-01
+    review: { date: 2026-12-08, verdict: "conforme — revue auto 2b541da (.cadence/revues/warhammer40k-L268.md), contrastes recalculés 6,7:1 et 4,9:1", commit: 2b541da3aaf3317e2be72ca1f1f84e44cfdd0501 }
+    ux: { date: 2026-12-08, verdict: "conforme (lead) — capture 1440 : chapeau lisible sur fond clair, voile sans contrôle recouvert ; garde contrastes-l236.e2e mesure chapeau, sur-titre et titre sur image blanche à 1440 et 390 (WCAG 1.4.3)" }
+    started: 2026-12-08
+    finished: 2026-12-08
   - id: L269
     title: "Vidéos à 390 px : la puce LORE fait sauter la page de 619 px ; « Charger plus » défile de 531 px (focus voulu ? revue UX L141 H2)"
     status: done
