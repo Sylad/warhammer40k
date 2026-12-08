@@ -11,6 +11,12 @@
 //        après la durée des transitions) : chaînes et vidéos (/videos), raccourcis de l'accueil, factions, galerie, romans,
 //        lore, à propos, fiche faction (sous-factions et unités).
 //   M2 — sans la préférence, les cartes de chaîne et de vidéo montent toujours au survol (comportement inchangé).
+//   M3 (L272, revue UX de L270 m1) — avec la préférence, rien ne zoome ni ne bouge DANS la carte au survol : le transform
+//        calculé de la carte, de chacun de ses descendants et de leurs ::before / ::after est le même avant et après le
+//        survol (image interne .shortcut-img de l'accueil, .card-image des romans, fonds ::before des factions, de la galerie,
+//        des vidéos et de la fiche faction, médaillon du primarque, chronologie, vaisseaux, boutons « agrandir » du lore,
+//        boutons d'appel des fiches).
+//   M4 (L272) — sans la préférence, l'image interne zoome toujours (la sonde de M3 voit bien le zoom quand il existe).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Page } from 'playwright-core';
@@ -266,6 +272,78 @@ describe.skipIf(!built || !chromium)('Pastille « 9+ » contrastée, cartes immo
       }
     });
   }
+
+  /**
+   * Transforms calculés de la cible, de ses descendants et de leurs ::before / ::after, avant et après le survol de la cible
+   * (attente de 700 ms : les transitions de transform vont jusqu'à 0,5 s). Rend chaque élément dont le transform a changé.
+   */
+  async function zoomsAuSurvol(page: Page, selecteur: string, max = 3): Promise<{ cible: string; changes: string[] }[]> {
+    const cibles = page.locator(selecteur);
+    await cibles.first().waitFor({ timeout: 10000 }).catch(() => undefined);
+    const n = Math.min(max, await cibles.count());
+    expect(n, `aucune cible « ${selecteur} »`).toBeGreaterThan(0);
+    const releve = (e: Element) => {
+      const out: Record<string, string> = {};
+      const tous = [e, ...e.querySelectorAll('*')];
+      tous.forEach((x, i) => {
+        const nom = `${i}:${x.tagName.toLowerCase()}.${[...x.classList].join('.')}`;
+        out[nom] = getComputedStyle(x).transform;
+        out[nom + '::before'] = getComputedStyle(x, '::before').transform;
+        out[nom + '::after'] = getComputedStyle(x, '::after').transform;
+      });
+      return out;
+    };
+    const res: { cible: string; changes: string[] }[] = [];
+    for (let i = 0; i < n; i++) {
+      const cible = cibles.nth(i);
+      await cible.scrollIntoViewIfNeeded();
+      await page.mouse.move(1, 1);
+      await page.waitForTimeout(700);
+      const avant = await cible.evaluate(releve);
+      const box = (await cible.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(700);
+      expect(await cible.evaluate((e) => e.matches(':hover')), `${selecteur} n°${i} non survolée`).toBe(true);
+      const apres = await cible.evaluate(releve);
+      const changes = Object.keys(apres).filter((k) => apres[k] !== avant[k]).map((k) => `${k} : ${avant[k]} → ${apres[k]}`);
+      res.push({ cible: `${selecteur} n°${i}`, changes });
+    }
+    return res;
+  }
+
+  const ZOOMS: [string, number, string][] = [
+    ['/', 1440, '.shortcut'],
+    ['/romans', 1440, '.serie-card'],
+    ['/factions', 1440, '.card'],
+    ['/gallery', 1440, '.art-card'],
+    ['/videos', 1440, '[data-testid="carte-video"]'],
+    ['/factions/space-marines', 1440, '.sf-card'],
+    ['/factions/necrons', 1440, '.unit-card'],
+    ['/factions/necrons', 1440, '.cta'],
+    ['/units/sm-tactique', 1440, '.cta-solid'],
+    ['/lore/timeline', 1440, '.t-card'],
+    ['/lore/ships', 1440, '.card'],
+    ['/lore/concepts', 1440, '.concept-zoom'],
+    ['/lore/chaos-gods', 1440, '.god-zoom'],
+    // .card-zoom de /lore/equipment : même règle, mais le bouton n'apparaît qu'avec une image du wiki, coupé ici.
+  ];
+  for (const [chemin, width, selecteur] of ZOOMS) {
+    it(`M3 — ${chemin} ${width} px, mouvement réduit : rien ne zoome ni ne bouge dans « ${selecteur} » au survol`, async () => {
+      const page = await ouvrir(chemin, width, true);
+      const r = await zoomsAuSurvol(page, selecteur);
+      await page.close();
+      for (const x of r) expect(x.changes, x.cible).toEqual([]);
+    });
+  }
+
+  it('M4 — sans préférence : l\'image interne zoome toujours au survol (accueil, romans)', async () => {
+    for (const [chemin, selecteur, image] of [['/', '.shortcut', 'shortcut-img'], ['/romans', '.serie-card', 'card-image']]) {
+      const page = await ouvrir(chemin, 1440, false);
+      const r = await zoomsAuSurvol(page, selecteur, 1);
+      await page.close();
+      expect(r[0].changes.some((c) => c.includes(image) && c.includes('→ matrix(1.0')), `${chemin} : ${r[0].changes.join(' ; ')}`).toBe(true);
+    }
+  });
 
   it('M2 — /videos 1440 px, sans préférence : cartes de chaîne et de vidéo montent toujours au survol', async () => {
     const page = await ouvrir('/videos', 1440, false);

@@ -19,3 +19,23 @@
     transform: none !important;
   }
 }
+
+// L272 — même règle pour ce qui zoome ou monte DANS une carte ou seul au survol (revue UX de L270 m1) : image de fond des
+// cartes (pseudo-élément ::before ou calque), vignettes, boutons « agrandir », boutons d'appel. Le filtre de survol (contraste,
+// luminosité) reste ; seul le transform est retiré. Mêmes conditions que plus haut : aucune de ces classes n'a de transform
+// au repos (`.hero-portrait-zoom` et `.iconography-zoom` de la fiche primarque, centrés en translate(-50%), n'y sont pas).
+// Un nouveau zoom ou déplacement au survol s'ajoute ici et dans pastille-survol-l270.e2e.spec.ts (cas M3).
+@media (prefers-reduced-motion: reduce) {
+  :is(.shortcut, .serie-card, .t-card, .card):is(:hover, :focus-visible)
+    :is(.shortcut-img, .card-image, .t-card-bg, .card-img),                  // accueil, romans, chronologie, vaisseaux
+  :is(.art-card, .video-card, .sf-card, .unit-card, .card):is(:hover, :focus-visible)::before, // galerie, vidéos, factions
+  .sf-card:is(:hover, :focus-visible) .sf-primarch,                          // fiche faction : médaillon du primarque
+  :is(
+    .art-thumb,                                                               // fiche unité : galerie liée
+    .lightbox-thumb,                                                          // visionneuses (figures, couvertures)
+    .concept-zoom, .god-zoom, .card-zoom,                                     // lore : boutons « agrandir »
+    .cta, .cta-solid, .sf-load-more                                           // boutons d'appel des fiches
+  ):is(:hover, :focus-visible) {
+    transform: none !important;
+  }
+}

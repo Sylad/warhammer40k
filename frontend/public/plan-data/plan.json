@@ -926,6 +926,11 @@
       "finished": "2026-12-01"
     },
     {
+      "id": "L272",
+      "title": "Mouvement réduit : les images des cartes ne grossissent plus au survol",
+      "status": "todo"
+    },
+    {
       "id": "L281",
       "title": "Logo sur une ligne en grande police, quel que soit le navigateur",
       "status": "done",

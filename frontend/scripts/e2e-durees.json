@@ -28,7 +28,7 @@
     "src/app/layout/main-layout/ancres.e2e.spec.ts": 102,
     "src/app/features/texte-200-reflux-l253.e2e.spec.ts": 82,
     "src/app/features/gallery/gallery-filtres-collants-l108.e2e.spec.ts": 80,
-    "src/app/layout/main-layout/pastille-survol-l270.e2e.spec.ts": 78,
+    "src/app/layout/main-layout/pastille-survol-l270.e2e.spec.ts": 151,
     "src/app/features/texte-200-contenu-l253.e2e.spec.ts": 62,
     "src/app/layout/main-layout/texte-200-l250.e2e.spec.ts": 50,
     "src/app/features/videos/videos-sauts-l269.e2e.spec.ts": 37,

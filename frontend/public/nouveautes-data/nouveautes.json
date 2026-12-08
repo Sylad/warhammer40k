@@ -3,6 +3,21 @@
   "generated": "2026-12-08 13:11",
   "entries": [
     {
+      "slug": "2026-12-08-mouvement-reduit-les-images-des-cartes-ne-grossissent-plus-au-survol",
+      "title": "Mouvement réduit : les images des cartes ne grossissent plus au survol",
+      "date": "2026-12-08",
+      "lots": [
+        "L272"
+      ],
+      "captures": [
+        "captures/L272-carte-unite-survol.png"
+      ],
+      "alts": [
+        "La carte de l’Escouade tactique, fiche des Space Marines, survolée deux fois à 1440 px. À gauche, animations réduites : la fiche technique en fond garde son cadrage. À droite, sans ce réglage : elle est agrandie de 5 %, ses colonnes coupées plus tôt au bord de la carte"
+      ],
+      "html": "<p>Si votre système demande de réduire les animations, l’image à l’intérieur des cartes ne grossit plus quand on les survole : raccourcis de l’accueil, romans, factions, galerie, vidéos, sous-factions et unités d’une fiche faction, chronologie, vaisseaux. Le médaillon du primarque sur les cartes de sous-faction, les vignettes des visionneuses, les boutons d’agrandissement ⛶ du lore et les boutons dorés des fiches (« Explorer les unités », « Voir dans la galerie ») restent eux aussi immobiles. L’éclairage de survol (bordure, contraste de l’image) est gardé.</p>\n<p>Sans ce réglage, rien ne change.</p>"
+    },
+    {
       "slug": "2026-12-08-videos-les-filtres-et-charger-plus-ne-font-plus-sauter-la-page",
       "title": "Vidéos : les filtres et « Charger plus » ne font plus sauter la page",
       "date": "2026-12-08",
