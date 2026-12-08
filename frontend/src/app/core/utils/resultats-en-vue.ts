@@ -1,3 +1,4 @@
+import { ecartAuPlusPres } from './focus-au-plus-pres';
 import { defilementSelonPreference } from './section-anchor';
 
 /**
@@ -53,6 +54,10 @@ import { defilementSelonPreference } from './section-anchor';
  * `avantFiltre(null, { premier: '.art-card' })` : rien ne bouge si l'en-tête ET le premier élément de la liste
  * (`premier`, cherché dans la section des résultats) sont entiers dans la fenêtre ; sinon le même défilement pose le
  * haut des résultats sous la barre (focus sur la liste).
+ *
+ * L269 (revue UX de L141, H2) : un contrôle placé DANS l'en-tête des résultats (puces des Vidéos depuis L140) ne fait
+ * plus défiler jusqu'au haut des résultats (« Lore » à 390 px : 463 à 619 px de saut pour 4 px d'en-tête sous la
+ * fenêtre) : défilement minimal qui met l'en-tête entier dans la fenêtre, focus laissé sur le contrôle.
  */
 
 /** Délai maximal avant de rendre au document sa hauteur (navigateur sans `scrollend`, rendu qui n'arrive pas). */
@@ -297,6 +302,8 @@ function butDuDefilement(
   { focus = true, plafond = hauteur - window.innerHeight, premier }: { focus?: boolean; plafond?: number; premier?: string } = {},
 ): number | null {
   if (!resultats?.isConnected || (enteteEnVue(resultats) && premierEnVue(resultats, premier))) return null;
+  const dansEntete = butDansEntete(resultats, controle, plafond);
+  if (dansEntete !== undefined) return dansEntete;
   const marge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   // But borné par la hauteur de la page filtrée (`hauteur`, sans celle que garde avantFiltre()) : sinon le défilement
   // irait plus bas qu'elle ne le permet et la page sauterait de la différence quand on lui rend sa hauteur.
@@ -310,6 +317,18 @@ function butDuDefilement(
   const colonne = limiteCollee(controle, marge, true);
   const limite = enteteVisibleA(Math.min(cible, colonne)) ? colonne : limiteCollee(controle, marge);
   return Math.max(0, Math.min(cible, plafond, limite));
+}
+
+/**
+ * L269 : contrôle DANS l'en-tête des résultats (puces des Vidéos, L140) — il était sous le pointeur, donc l'en-tête en
+ * partie à l'écran : `scrollY` qui le rend entier au plus près (4 px au lieu de 463 à 619 px), null s'il l'est déjà ;
+ * le focus reste sur le contrôle, toujours visible. `undefined` : contrôle hors de l'en-tête (règle de L239).
+ */
+function butDansEntete(resultats: HTMLElement, controle: HTMLElement | null | undefined, plafond: number): number | null | undefined {
+  const tete = resultats.querySelector<HTMLElement>(':scope > header');
+  if (!tete || !controle?.isConnected || !tete.contains(controle)) return undefined;
+  const but = Math.max(0, Math.min(window.scrollY + ecartAuPlusPres(tete.getBoundingClientRect()), plafond));
+  return Math.abs(but - window.scrollY) < 0.5 ? null : but;
 }
 
 /** En-tête des résultats entièrement dans la fenêtre, sous la barre, une fois la page défilée jusqu'à `s` ? */

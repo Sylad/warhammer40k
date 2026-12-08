@@ -73,6 +73,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/videos/videos-barre-l140.e2e.spec.ts'),
   // L141 : Vidéos, noms des chaînes entiers, chaînes en liens « nouvel onglet », durées « — » masquées, « Sans dialogue ».
   path.resolve(__dirname, 'src/app/features/videos/videos-lisibilite-l141.e2e.spec.ts'),
+  // L269 : Vidéos, une puce de la barre ou « Charger plus » ne fait plus sauter la page (défilement minimal, 390 et 1440 px).
+  path.resolve(__dirname, 'src/app/features/videos/videos-sauts-l269.e2e.spec.ts'),
   // L148 : galerie, contenu d'abord — première œuvre ≤ 650 px (1440×900) / ≤ 900 px (390×844), bande de puces, clic → grille en vue.
   path.resolve(__dirname, 'src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts'),
   // L270 : pastille « 9+ » ≥ 4,5:1 sur chaque page ; cartes immobiles au survol avec prefers-reduced-motion: reduce.

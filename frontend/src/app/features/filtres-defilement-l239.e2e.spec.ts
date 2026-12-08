@@ -7,7 +7,8 @@
 // le bouton pressé (M1, m5) ; après un filtre placé au-dessus de la liste, le titre et le compte restaient sous la fenêtre
 // (M2) ; sans réduction de mouvement, une image de rabattement précédait le glissé (m3).
 // Règle mesurée (voir verifier()) : titre et compte des résultats en vue, focus en vue ; page immobile s'ils l'étaient
-// déjà ; sinon un seul défilement (glissé sans saut) jusqu'au haut des résultats, focus sur la liste.
+// déjà ; sinon un seul défilement (glissé sans saut) jusqu'au haut des résultats, focus sur la liste. L269 : un contrôle
+// de l'en-tête des résultats (puces des Vidéos) ne défile que du nécessaire pour que cet en-tête soit entier.
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, Locator, Page } from 'playwright-core';
@@ -199,7 +200,14 @@ describe.skipIf(!built || !chromium)('filtres de la Galerie et des Vidéos : pas
       return;
     }
     expect(teteEnVue(apres), `titre et compte des résultats hors écran : ${ctx}`).toBe(true);
-    if (teteEnVue(avant)) {
+    // L269 (revue UX de L141, H2) : contrôle DANS l'en-tête des résultats (puces des Vidéos) — la page défile au plus de
+    // ce qui manquait pour que l'en-tête soit entier (« Lore » sautait de 463 à 619 px pour 4 px), focus sur le contrôle
+    if (await controle.evaluate((e, s) => !!document.querySelector(`${s} > header`)?.contains(e), c.resultats)) {
+      const manque = Math.max(0, avant.teteBas - avant.fenetre, avant.marge - avant.teteHaut);
+      expect(Math.abs(apres.y - avant.y), `défilement plus grand que nécessaire (${manque} px) : ${ctx}`).toBeLessThanOrEqual(manque + 1);
+      expect(apres.focusResultats, ctx).toBe(false);
+      expect(await controle.evaluate((e) => e === document.activeElement), ctx).toBe(true);
+    } else if (teteEnVue(avant)) {
       expect(Math.abs(apres.y - avant.y), `la page a bougé : ${ctx}`).toBeLessThanOrEqual(1);
       expect(apres.focusResultats, ctx).toBe(false);
     } else {

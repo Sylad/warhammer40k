@@ -9,6 +9,7 @@ import type { Video, Channel } from '../../core/models/models';
 import { PinService } from '../../core/services/pin.service';
 import { toSafeSignal } from '../../shared/safe-signal';
 import { avantFiltre } from '../../core/utils/resultats-en-vue';
+import { focusAuPlusPres } from '../../core/utils/focus-au-plus-pres';
 
 type FilterKey = 'all' | 'lore' | 'animation' | 'official' | 'FR' | 'EN' | 'short' | 'long';
 type SortKey = 'recommended' | 'duration' | 'channel' | 'recent';
@@ -277,7 +278,7 @@ const TELEPHONE = '(max-width: 760px)';
                       [attr.aria-checked]="activeFilter() === f.key"
                       [attr.tabindex]="activeFilter() === f.key ? 0 : -1"
                       [attr.data-filtre]="f.key"
-                      (click)="choisirFiltre(f.key)">{{ f.label }}</button>
+                      (click)="choisirFiltre(f.key, $any($event.currentTarget))">{{ f.label }}</button>
                   }
                 </div>
                 <div class="toolbar-fin">
@@ -636,9 +637,10 @@ export class VideosComponent {
   }
 
   /** L240 : la puce déjà active ne change rien, donc rien ne bouge (ni page, ni focus). */
-  choisirFiltre(key: FilterKey): void {
+  choisirFiltre(key: FilterKey, puce?: HTMLElement | null): void {
     if (key === this.activeFilter()) return;
-    this.filtrer(() => this.activeFilter.set(key));
+    // L269 : la puce est dans l'en-tête des résultats → défilement minimal, focus laissé sur la puce (voir avantFiltre)
+    this.filtrer(() => this.activeFilter.set(key), puce);
   }
 
   /**
@@ -684,14 +686,15 @@ export class VideosComponent {
     this.revealMore(this.allLimit, VideosComponent.PAGE_ALL, this.filteredVideos().length, '[data-testid="liste-videos"] .card-link');
   }
 
-  /** « Charger plus » : si le bouton disparaît (plus rien à charger), le focus va sur le premier élément ajouté (WCAG 2.4.3). */
+  /**
+   * « Charger plus » : si le bouton disparaît (plus rien à charger), le focus va sur le premier élément ajouté (WCAG 2.4.3).
+   * L269 : sans le recentrer (focus() seul faisait défiler de 506 à 531 px à 390 px) — défilement minimal pour qu'il soit entier.
+   */
   private revealMore(limit: WritableSignal<number>, page: number, total: number, selector: string): void {
     const before = limit();
     limit.set(before + page);
     if (before + page < total) return;
-    afterNextRender(() => {
-      this.host.nativeElement.querySelectorAll<HTMLElement>(selector)[before]?.focus();
-    }, { injector: this.injector });
+    afterNextRender(() => focusAuPlusPres(this.host.nativeElement.querySelectorAll<HTMLElement>(selector)[before]), { injector: this.injector });
   }
 
   /** R2/R4/R7 : (re)charge la liste ; après un échec le flux est mort, d'où une nouvelle souscription. */

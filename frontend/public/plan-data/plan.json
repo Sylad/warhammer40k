@@ -905,6 +905,11 @@
       "finished": "2026-11-25"
     },
     {
+      "id": "L269",
+      "title": "Vidéos : les filtres et « Charger plus » ne font plus sauter la page",
+      "status": "todo"
+    },
+    {
       "id": "L270",
       "title": "Pastille des nouveautés plus lisible, cartes fixes en mouvement réduit",
       "status": "done",
