@@ -928,7 +928,9 @@
     {
       "id": "L272",
       "title": "Mouvement réduit : les images des cartes ne grossissent plus au survol",
-      "status": "todo"
+      "status": "done",
+      "started": "2026-12-08",
+      "finished": "2026-12-08"
     },
     {
       "id": "L281",
