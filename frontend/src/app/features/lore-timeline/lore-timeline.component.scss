@@ -497,6 +497,10 @@
 .sidebar::-webkit-scrollbar { width: 6px; }
 .sidebar::-webkit-scrollbar-track { background: transparent; }
 .sidebar::-webkit-scrollbar-thumb { background: rgba(201,162,74,0.25); }
+/* L267 : même barre sous Firefox (sans ::-webkit-scrollbar). */
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar { scrollbar-color: rgba(201,162,74,0.25) transparent; scrollbar-width: thin; }
+}
 
 .panel {
   border: 1px solid var(--border);

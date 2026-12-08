@@ -174,3 +174,14 @@ a:hover { color: var(--gold-bright); }
 ::-webkit-scrollbar-track { background: #111; }
 ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+/* L267 : Firefox n'a pas ::-webkit-scrollbar et gardait la barre système claire. Les propriétés
+ * standard n'y sont posées que là où ce pseudo-élément manque : sous Chromium (121+), scrollbar-color
+ * ou scrollbar-width remplaceraient la barre de 6 px ci-dessus (plus large, sans survol doré) et
+ * décaleraient les mesures de la barre de navigation. scrollbar-color s'hérite (chaque zone qui
+ * défile prend ces couleurs, sauf celles qui posent les leurs) ; scrollbar-width ne s'hérite pas. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: #333 #111;
+    scrollbar-width: thin;
+  }
+}
