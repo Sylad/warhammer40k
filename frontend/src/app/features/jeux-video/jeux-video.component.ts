@@ -1,4 +1,4 @@
-import { Component, InjectionToken, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, InjectionToken, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 /** Horloge de la page (R1 : « pas encore sortis ») ; remplaçable, les tests la figent. */
 export const JEUX_VIDEO_NOW = new InjectionToken<() => Date>('JEUX_VIDEO_NOW', {
@@ -171,6 +171,7 @@ export function dateFr(iso: string): string {
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './jeux-video.component.scss',
 })
 export class JeuxVideoComponent implements OnInit {

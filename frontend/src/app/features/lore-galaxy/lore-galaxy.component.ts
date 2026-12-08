@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, effect, ElementRef, OnDestroy, ViewChild, signal, inject, untracked, afterNextRender, Injector } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, OnDestroy, ViewChild, signal, inject, untracked, afterNextRender, Injector, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { PinService } from '../../core/services/pin.service';
@@ -151,6 +151,7 @@ const HAUTEUR_BULLE = 480;
       </div>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-galaxy.component.scss'],
 })
 export class LoreGalaxyComponent implements AfterViewInit, OnDestroy {

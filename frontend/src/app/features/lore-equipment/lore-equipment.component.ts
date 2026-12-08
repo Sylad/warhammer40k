@@ -1,5 +1,5 @@
 import { subCategoryLabel } from '../../shared/sub-category-label';
-import { afterNextRender, Component, computed, inject, Injector, signal, effect } from '@angular/core';
+import { afterNextRender, Component, computed, inject, Injector, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -151,6 +151,7 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
     <app-figure-lightbox [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)"
                          [appLightboxDialog]="lightbox() ? 'Visionneuse — ' + lightbox()!.title : null" />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-equipment.component.scss'],
 })
 export class LoreEquipmentComponent {

@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { LegendaryShip } from '../../core/models/models';
@@ -79,6 +79,7 @@ const ALIGNMENT_BY_FACTION: Record<string, string> = {
     <app-figure-lightbox [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)"
                          [appLightboxDialog]="lightbox() ? 'Visionneuse — ' + lightbox()!.title : null" />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-ships.component.scss'],
 })
 export class LoreShipsComponent {

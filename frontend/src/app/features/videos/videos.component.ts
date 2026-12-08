@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ViewChild, ElementRef, Injector, afterNextRender, inject, signal, computed, WritableSignal, effect, untracked, HostListener } from '@angular/core';
+import { Component, DestroyRef, ViewChild, ElementRef, Injector, afterNextRender, inject, signal, computed, WritableSignal, effect, untracked, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -388,6 +388,7 @@ const TELEPHONE = '(max-width: 760px)';
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./videos.component.scss'],
 })
 export class VideosComponent {

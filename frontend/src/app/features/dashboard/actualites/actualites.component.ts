@@ -1,4 +1,4 @@
-import { Component, InjectionToken, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, InjectionToken, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { morceauxMotsColles } from '../../../core/utils/mots-colles';
 import { VEILLE_CHARGEMENT, dateVeille, estVeille, hoteSource, jourIso, prochaineRevue, trierActualites, type Veille } from './veille.utils';
 
@@ -66,6 +66,7 @@ export const ACTUALITES_NOW = new InjectionToken<() => Date>('ACTUALITES_NOW', {
       }
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './actualites.component.scss',
 })
 export class ActualitesComponent implements OnInit {

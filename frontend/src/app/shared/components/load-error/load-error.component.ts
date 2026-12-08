@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /** L38 — état d'erreur d'une page dont les données n'ont pas pu être chargées (404/500, backend absent). */
@@ -21,6 +21,7 @@ import { RouterLink } from '@angular/router';
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .load-error {
       display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DemoStatusService } from '../../../core/services/demo-status.service';
 
 /**
@@ -22,6 +22,7 @@ import { DemoStatusService } from '../../../core/services/demo-status.service';
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .demo-banner {
       position: sticky;

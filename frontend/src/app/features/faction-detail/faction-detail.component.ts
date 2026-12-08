@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -117,7 +117,6 @@ export function portraitDe(nom: string): string {
 
 @Component({
   selector: 'app-faction-detail',
-  standalone: true,
   imports: [SectionAnchorDirective, TexteRepliableComponent, LoadErrorComponent, FormsModule, RouterLink],
   template: `
     @if (faction(); as f) {
@@ -501,6 +500,7 @@ export function portraitDe(nom: string): string {
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./faction-detail.component.scss'],
 })
 export class FactionDetailComponent {

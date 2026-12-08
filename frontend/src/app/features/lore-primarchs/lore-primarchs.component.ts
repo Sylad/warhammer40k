@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { STATUS_COLOR } from '../../core/utils/primarch-status';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -127,6 +127,7 @@ const STATUS_LABEL: Record<PrimarchStatus, string> = {
       </div>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-primarchs.component.scss'],
 })
 export class LorePrimarchsComponent {

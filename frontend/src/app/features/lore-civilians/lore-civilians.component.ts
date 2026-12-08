@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WarhammerService, type WikiImageResult } from '../../core/services/warhammer.service';
 import type { Observable } from 'rxjs';
@@ -164,6 +164,7 @@ const CATEGORY_COLOR: Record<ImperialOrgCategory, string> = {
     <app-figure-lightbox [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)"
                          [appLightboxDialog]="lightbox() ? 'Visionneuse — ' + lightbox()!.title : null" />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-civilians.component.scss'],
 })
 export class LoreCiviliansComponent {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Injector, afterNextRender, effect, inject, input, output } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, afterNextRender, effect, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { LightboxState } from '../../shared/components/figure-lightbox/figure-lightbox.component';
 
@@ -46,6 +46,7 @@ import type { LightboxState } from '../../shared/components/figure-lightbox/figu
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .lightbox {
       position: fixed; inset: 0;

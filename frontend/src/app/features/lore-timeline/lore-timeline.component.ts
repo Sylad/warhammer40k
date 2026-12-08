@@ -1,4 +1,4 @@
-import { Component, DestroyRef, afterNextRender, ElementRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, ElementRef, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -35,6 +35,7 @@ const ERA_LABEL: Record<TimelineEra, string> = ERAS.reduce((acc, e) => {
   standalone: true,
   imports: [FormsModule, RouterLink, LoadErrorComponent],
   templateUrl: './lore-timeline.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-timeline.component.scss'],
 })
 export class LoreTimelineComponent {

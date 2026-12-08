@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { toSafeSignal } from '../../shared/safe-signal';
@@ -27,6 +27,7 @@ import { toSafeSignal } from '../../shared/safe-signal';
       </nav>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: block; }
     .introuvable { max-width: 40rem; margin: 24px 0 48px; }

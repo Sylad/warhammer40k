@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -352,6 +352,7 @@ function shownSize(img: HTMLImageElement | null | undefined): { w: number; h: nu
       <div class="loading"><p>Chargement de l'unité...</p></div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./unit-detail.component.scss'],
 })
 export class UnitDetailComponent {

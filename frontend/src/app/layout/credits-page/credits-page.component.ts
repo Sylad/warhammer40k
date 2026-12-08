@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Input, NgZone, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Input, NgZone, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SOURCES_IMAGES, adressesImages, creditDeclare, creditImage, type SourceImage } from '../../core/credits/credit-image';
 
@@ -47,6 +47,7 @@ const SELECTEUR = 'img[src], [style]';
       </details>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: block; max-width: 720px; width: 100%; }
     .credits-page { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.04em; line-height: 1.5; }

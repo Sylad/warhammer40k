@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
@@ -112,6 +112,7 @@ const TYPE_LABEL: Record<EquipmentType, string> = {
       <div class="loading"><p>Chargement de l'équipement...</p></div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../ship-detail/ship-detail.component.scss'],
 })
 export class EquipmentDetailComponent {

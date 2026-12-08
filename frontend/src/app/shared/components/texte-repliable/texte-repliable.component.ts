@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Input, NgZone, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, NgZone, OnDestroy, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { REPLI, gainDuRepli, hauteurVoisine } from '../../../core/utils/densite';
 
 let suivant = 0;
@@ -26,6 +26,7 @@ let suivant = 0;
   selector: 'app-texte-repliable',
   standalone: true,
   host: { class: 'texte-repliable' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div #corps class="tr-corps" [id]="id" [class.tr-replie]="candidat && !ouvert() && deborde() !== false" [style.--tr-lignes]="lignes">
       <ng-content />

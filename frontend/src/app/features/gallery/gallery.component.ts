@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, signal, computed, HostListener } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, signal, computed, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { toSafeSignal } from '../../shared/safe-signal';
 import { ViewportScroller } from '@angular/common';
@@ -55,7 +55,6 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
 
 @Component({
   selector: 'app-gallery',
-  standalone: true,
   imports: [FormsModule, GalleryModalDirective, PlurielPipe, CreditLegendeComponent],
   template: `
     <section class="gallery-page">
@@ -633,6 +632,7 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
       </dialog>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./gallery.component.scss'],
 })
 export class GalleryComponent {

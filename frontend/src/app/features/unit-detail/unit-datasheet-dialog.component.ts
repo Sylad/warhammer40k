@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CreditLegendeComponent } from '../../shared/components/credit-legende/credit-legende.component';
 
 const STEP = 48;
@@ -28,6 +28,7 @@ const SCROLL_KEYS: Record<string, (c: HTMLElement) => [number, number]> = {
       <app-credit-legende class="ds-credit" [adresse]="src" />
     </dialog>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './unit-datasheet-dialog.component.scss',
 })
 export class UnitDatasheetDialogComponent implements AfterViewInit, OnDestroy {

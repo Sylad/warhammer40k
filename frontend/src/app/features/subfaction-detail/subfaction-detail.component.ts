@@ -1,5 +1,5 @@
 import { notableCards } from './notable-units';
-import { Component, inject, signal, computed, effect, untracked } from '@angular/core';
+import { Component, inject, signal, computed, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, map, of, catchError, combineLatest, BehaviorSubject } from 'rxjs';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -204,6 +204,7 @@ const TYPE_LABEL: Record<SubFactionType, string> = {
       <app-load-error heading="Sous-faction indisponible" (retry)="retry$.next()" />
     }
     `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./subfaction-detail.component.scss'],
 })
 export class SubFactionDetailComponent {

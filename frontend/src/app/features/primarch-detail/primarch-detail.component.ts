@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, of, forkJoin, map, throwError } from 'rxjs';
@@ -366,6 +366,7 @@ const STATUS_LABEL: Record<PrimarchStatus, string> = {
       <div class="loading"><p>Chargement du Primarque...</p></div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./primarch-detail.component.scss'],
 })
 export class PrimarchDetailComponent {

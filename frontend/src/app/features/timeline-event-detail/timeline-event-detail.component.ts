@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
@@ -83,6 +83,7 @@ const ERA_LABEL: Record<TimelineEra, string> = {
       <div class="loading"><p>Chargement de l'événement...</p></div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../ship-detail/ship-detail.component.scss'],
 })
 export class TimelineEventDetailComponent {

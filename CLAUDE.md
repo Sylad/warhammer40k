@@ -1,13 +1,13 @@
 # Warhammer 40K Codex — guide Claude Code
 
-Codex numérique fan Warhammer 40,000. Frontend Angular 20 (custom gothique noir/or), backend NestJS, stockage JSON local. En production sur le k3s de dark-blue (namespace `preprod`, chart `developpeur-gitops/charts/warhammer40k`), public via le tunnel Cloudflare sur https://warhammer.sladoire.dev.
+Codex numérique fan Warhammer 40,000. Frontend Angular 22 (custom gothique noir/or), backend NestJS, stockage JSON local. En production sur le k3s de dark-blue (namespace `preprod`, chart `developpeur-gitops/charts/warhammer40k`), public via le tunnel Cloudflare sur https://warhammer.sladoire.dev.
 
 ## Architecture
 
 | | |
 |---|---|
 | Backend | NestJS 11 sur port `3001`, préfixe `/api` |
-| Frontend | Angular 20 (zone.js), sans Angular Material (désinstallé), sur port `4201` (nginx) |
+| Frontend | Angular 22 (zone.js), sans Angular Material (désinstallé), sur port `4201` (nginx) |
 | Stockage | contenu éditorial : `backend/seed/*.json` (dans l'image) · données utilisateur : `data/` (volume) |
 | AI | Anthropic SDK — descriptions narratives unités/séries (claude-sonnet-4-6, max 1024 tokens) |
 | Wiki proxy | `/api/wiki-image?q=...` → Warhammer 40k Fandom + cache in-memory |
@@ -68,14 +68,15 @@ ArgoCD synchronise) puis `scripts/verify-rollout.sh`, les URL de santé et `scri
 **Cache HTTP du frontend (L51)** — `frontend/nginx.conf` : `index.html` (`/`, `/index.html`, repli
 des routes) et ce qui est copié tel quel de `public/` (`favicon.svg`, `galaxy-map.jpg`,
 `nouveautes-data/`, `plan-data/`) partent en `Cache-Control: no-cache` (revalidés à chaque visite,
-304 possible) ; les fichiers à empreinte du build Angular (`main-`, `polyfills-`, `chunk-`,
-`styles-XXXXXXXX.*` à la racine, `media/`) en `public, max-age=31536000, immutable`. Une adresse hors
+304 possible) ; les fichiers à empreinte du build Angular (`main-`, `polyfills-`,
+`styles-XXXXXXXX.*` à la racine, `media/` ; `chunk-xxxxxxxx.js` en base64url depuis Angular 22, L280 :
+minuscules, `-` et `_`) en `public, max-age=31536000, immutable`. Une adresse hors
 `/api/` qui finit par une extension de script, feuille de style, police, image ou JSON répond 404
 `no-store` si le fichier est absent, jamais le repli HTML : ne pas créer de route qui finisse par
 une de ces extensions, ni déposer dans `public/` un fichier nommé `x-XXXXXXXX.ext` (8 majuscules ou
-chiffres : il serait gardé un an). Tout `add_header` ajouté dans un `location` doit y reposer la
+chiffres) ni `chunk-xxxxxxxx.js` (8 caractères base64url) : il serait gardé un an. Tout `add_header` ajouté dans un `location` doit y reposer la
 politique de sécurité de contenu (`$wh_csp`). Pas de service worker. Preuve rejouable :
-`cd frontend && npm run build`, puis `DOCKER_API_VERSION=1.44 scripts/test-nginx-cache.sh`. L52 : `max_ranges 0` dans ce bloc (`add_header` passe avant le filtre des plages, avec le statut 200 : un 416 répondait avec `immutable` en double, un 206 n'existe pas) ; le script est joué par « Contrôles frontend » ; `src/testing/dist-server.ts` répond 404 sur la même liste d'extensions ; un morceau 404 d'une ancienne version fait recharger la page (`withNavigationErrorHandler`, une fois par minute, garde `sessionStorage['wh40k.morceau-absent']`) — seulement navigateur en ligne et 404 confirmé par un HEAD sur le morceau (sans adresse dans le message, Safari, HEAD sur la page visée, qui doit répondre) : le même message vient d'un réseau coupé ou d'un 502, recharger mènerait à la page d'erreur du navigateur ; `morceau-absent.e2e.spec.ts` (hors ligne, 404, 502) tourne dans `npm run test:e2e`.
+`cd frontend && npm run build`, puis `DOCKER_API_VERSION=1.44 scripts/test-nginx-cache.sh`. L52 : `max_ranges 0` dans ce bloc (`add_header` passe avant le filtre des plages, avec le statut 200 : un 416 répondait avec `immutable` en double, un 206 n'existe pas) ; le script est joué par « Contrôles frontend » ; `src/testing/dist-server.ts` répond 404 sur la même liste d'extensions ; un morceau 404 d'une ancienne version fait recharger la page (`withNavigationErrorHandler`, une fois par minute, garde `sessionStorage['wh40k.morceau-absent']`) — seulement navigateur en ligne et 404 confirmé par un HEAD sur le morceau (sans adresse dans le message, Safari, HEAD sur la page visée, qui doit répondre) : le même message vient d'un réseau coupé ou d'un 502, recharger mènerait à la page d'erreur du navigateur ; `morceau-absent.e2e.spec.ts` (hors ligne, 404, 404 puis nouvelle version servie, 502) tourne dans `npm run test:e2e`.
 
 ## Variables d'env requises (`backend/.env`)
 
@@ -260,10 +261,10 @@ Modal "Importer une image" (frontend) supporte 3 modes : Wiki Fandom, Reddit r/W
 
 ## Stack précise
 
-- Angular 20.3 (zone.js, sans zoneless, L231), TypeScript 5.9, RxJS 7, Signals, SCSS, Cinzel + Inter
-- NestJS 11, Anthropic SDK 0.91
-- Vitest 4 au front et au back (L264, failles de tinypool et @vitest/mocker de vitest 3) : `frontend/package.json` porte un `overrides` qui force `vitest` sous `@angular/build` 20, dont le pair optionnel demande `^3` (son builder `unit-test` n'est pas utilisé ici) ; à retirer quand la montée d'Angular accepte vitest 4. jsdom n'a pas `matchMedia` et vitest 4 refuse `vi.spyOn` sur une propriété absente : `vi.stubGlobal('matchMedia', …)` + `vi.unstubAllGlobals()`.
-- Overrides de sécurité (L279, `docs/technos/2026-12-failles-L279.md`) : `glob` ^14.0.7 et `minimatch` ^11.0.10 (plages vulnérables seulement) au front et au back, `tar` ^8.0.5 au front — `tar` 8 casse `pacote.extract()`, que la CLI Angular 20 n'appelle pas (métadonnées seules) : `ng add` d'un fichier, dossier ou dépôt git ne marche plus. À retirer avec Angular 22 / `@nestjs/cli` 12.
+- Angular 22.3 (zone.js, sans zoneless ; L231 puis L280 : 20 → 21 → 22 par `ng update`, composants en `ChangeDetectionStrategy.Eager` posé par la migration de la 22 pour garder la détection d'avant, `provideHttpClient(withXhr(), …)` idem), TypeScript 6.0 au front et au back, RxJS 7, Signals, SCSS, Cinzel + Inter
+- NestJS 11 (CLI `@nestjs/cli` 12, L280), Anthropic SDK 0.91
+- Vitest 4 au front et au back (L264) ; `@angular/build` accepte vitest 4 depuis la 21 (override retiré par L280). jsdom n'a pas `matchMedia` et vitest 4 refuse `vi.spyOn` sur une propriété absente : `vi.stubGlobal('matchMedia', …)` + `vi.unstubAllGlobals()`.
+- Overrides de sécurité : ceux de L279 (`glob`, `minimatch`, `tar`) sont retirés par L280 (la CLI Angular 22 ne dépend plus de `pacote` ni de `tar`, `@nestjs/cli` 12 plus de `glob`). Reste au back `"minimatch@>=11.0.6 <11.0.10": "^11.0.11"` (avis GHSA-3924-r96c-gp9w, faible, paru après L279 : `@nestjs/cli` 12.0.15 fige `minimatch` 11.0.9) — à retirer quand `npm view @nestjs/cli dependencies.minimatch` donne ≥ 11.0.10 (`docs/technos/2026-12-L280.md`).
 - Docker multi-stage (`node:22-alpine` → `nginx:alpine`), Node 22 LTS partout (`.nvmrc` 22.23.5, `engines.node >=22.12.0`, CI `node-version-file: .nvmrc`), images sur GHCR, k3s dark-blue via ArgoCD
 
 ## Nouveautés (cadence news, L23)

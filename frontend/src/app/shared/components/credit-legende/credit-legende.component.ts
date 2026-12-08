@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { creditImage, type CreditImage } from '../../../core/credits/credit-image';
 
 /**
@@ -21,6 +21,7 @@ import { creditImage, type CreditImage } from '../../../core/credits/credit-imag
       </p>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: block; }
     .credit-legende { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }

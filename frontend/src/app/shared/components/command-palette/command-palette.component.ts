@@ -1,5 +1,5 @@
 import { ReplaySubject, switchMap, take } from 'rxjs';
-import { Component, computed, EventEmitter, HostListener, inject, OnDestroy, Output, signal } from '@angular/core';
+import { Component, computed, EventEmitter, HostListener, inject, OnDestroy, Output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../../core/services/warhammer.service';
@@ -105,6 +105,7 @@ const TYPE_LABEL: Record<SearchResult['type'], string> = {
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .cmdk-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000;

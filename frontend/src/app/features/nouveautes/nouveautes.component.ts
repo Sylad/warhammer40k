@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NEWS_BASE, NewsService, type NewsEntry } from './news.service';
 import { isUnseen, seenSeparatorLabel, sinceLabel, type NewsSeen } from './news-badge';
 import { entryForFragment, permalink } from './news-anchor';
@@ -128,6 +128,7 @@ interface Viewing {
       </div>
     </dialog>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './nouveautes.component.scss',
 })
 export class NouveautesComponent implements OnInit, OnDestroy {

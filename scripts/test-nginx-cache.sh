@@ -253,6 +253,7 @@ expect "/$js + Range hors limites"          "/$js"                   200 applica
 expect "/$js + Range valide"                "/$js"                   200 application/javascript "$IMMUTABLE" -H 'Range: bytes=0-9'
 expect '/favicon.svg + Range hors limites'  /favicon.svg             200 image/svg+xml no-cache -H 'Range: bytes=999999999-'
 expect '/chunk-00000000.js (absent)'        /chunk-00000000.js       404 text/html no-store
+expect '/chunk-zz_Q-0a9.js (absent, L280)'  /chunk-zz_Q-0a9.js       404 text/html no-store
 expect '/main-00000000.js (absent)'         /main-00000000.js        404 text/html no-store
 expect '/styles-00000000.css (absent)'      /styles-00000000.css     404 text/html no-store
 expect '/absent.js'                         /absent.js               404 text/html no-store
@@ -268,8 +269,9 @@ expect '/absent.js?v=1 (paramètre)'         '/absent.js?v=1'         404 text/h
 # 4. chaque fichier du build. Copié de public/ : son nom ne change pas d'une
 # livraison à l'autre → no-cache. Produit par le build : le cache d'un an n'est
 # sûr que si son nom porte l'empreinte d'Angular (-XXXXXXXX avant l'extension,
-# à la racine ou dans media/) — le motif même de nginx.conf.
-HASHED='^(media/)?[^/]+-[A-Z0-9]{8}\.[a-z0-9]+$'
+# à la racine ou dans media/ ; chunk-<8 caractères base64url>.js depuis Angular 22,
+# L280) — les motifs mêmes de nginx.conf.
+HASHED='^((media/)?[^/]+-[A-Z0-9]{8}\.[a-z0-9]+|chunk-[A-Za-z0-9_-]{8}\.js)$'
 copied=0 hashed=0
 QUIET=1
 while IFS= read -r f; do

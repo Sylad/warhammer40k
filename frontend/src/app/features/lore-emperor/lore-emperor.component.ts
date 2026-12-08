@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { combineLatest, map, switchMap } from 'rxjs';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -69,6 +69,7 @@ import { toSafeSignal } from '../../shared/safe-signal';
       <div class="loading">Chargement des archives sacrées…</div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./lore-emperor.component.scss'],
 })
 export class LoreEmperorComponent {

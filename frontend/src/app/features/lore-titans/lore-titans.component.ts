@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { GodMachine, GodMachineCategory } from '../../core/models/models';
@@ -65,6 +65,7 @@ const CATEGORY_LABEL: Record<GodMachineCategory, string> = {
     <app-figure-lightbox [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)"
                          [appLightboxDialog]="lightbox() ? 'Visionneuse — ' + lightbox()!.title : null" />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../lore-ships/lore-ships.component.scss'],
 })
 export class LoreTitansComponent {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SOURCES_IMAGES } from '../../core/credits/credit-image';
 
 interface StackGroup {
@@ -256,6 +256,7 @@ interface Inspiration {
       </div>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./about.component.scss'],
 })
 export class AboutComponent {
@@ -266,7 +267,7 @@ export class AboutComponent {
       group: 'Frontend',
       ico: '⌬',
       items: [
-        'Angular 21 + TypeScript 5.9',
+        'Angular 22 + TypeScript 6.0',
         'Standalone components (zéro NgModule)',
         'RxJS 7 + Signals (toSignal interop)',
         'SCSS custom — tokens gothiques',
@@ -278,7 +279,7 @@ export class AboutComponent {
       group: 'Backend',
       ico: '⚒',
       items: [
-        'NestJS 11 + TypeScript 5',
+        'NestJS 11 + TypeScript 6',
         'Stockage JSON local (factions/units/series/videos)',
         'Anthropic SDK — claude-sonnet-4-6',
         'Image proxy wiki (Wikipedia FR/EN async)',

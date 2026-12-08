@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, afterNextRender, inject, signal, computed, effect } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { Serie, SerieBadge } from '../../core/models/models';
@@ -306,6 +306,7 @@ const PAGE_SIZE = 8;
 
     <app-series-cover-viewer [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)" />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./series.component.scss'],
 })
 export class SeriesComponent {

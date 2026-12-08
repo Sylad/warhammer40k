@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, ViewChild, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, ElementRef, Injector, ViewChild, afterNextRender, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -155,6 +155,7 @@ const isAutre = (x: Faction): boolean => !['imperium', 'chaos', 'xenos'].include
       </aside>
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./factions.component.scss'],
 })
 export class FactionsComponent {
