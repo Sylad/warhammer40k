@@ -3168,10 +3168,12 @@ lots:
     finished: 2026-12-01
   - id: L271
     title: "Attendus QA : /api/units?factionId=adeptus-custodes répond 200 vide sur /factions/adeptus-custodes — données manquantes ou « may be empty » à poser dans docs/qa/expectations.md (QA L141, 01-12)"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-12-01
     review: { date: 2026-12-08, verdict: "conforme revue auto 08-12 13 h 03 : .cadence/revues/warhammer40k-L271.md", commit: e6501b5987f164239f8d9a4d8fb5a0d12e5da124 }
+    started: 2026-12-08
+    finished: 2026-12-08
   - id: L272
     title: "Mouvement réduit : l'image interne des cartes zoome encore au survol (.shortcut-img scale 1,05 en 0,5 s, .serie-card .card-image scale 1,04) — WCAG 2.3.3, revue UX de L270 m1"
     status: todo
