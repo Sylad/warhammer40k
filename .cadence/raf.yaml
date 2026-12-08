@@ -3193,6 +3193,7 @@ lots:
     status: done
     estimate: 1
     visible: true
+    delivered: { date: 2026-12-08, sha: 26ad03a7bd84494716438f4a8f41d9b9f1e727a5 }
     created: 2026-12-01
     ux: { date: 2026-12-08, verdict: "conforme (lead) : sous prefers-reduced-motion, transform retiré sur 13 cibles internes, filtre de survol gardé ; garde e2e M3 13/13 (rouge sans correctif) et M4 (zoom conservé sans la préférence). Aucun changement visible hors préférence." }
     review: { date: 2026-12-08, verdict: "conforme (revue auto du moteur, ~/projects/developpeur/.cadence/revues/warhammer40k-L272.md)", commit: b487a7b0bd805c43e7231681c801e57217d7b750 }
@@ -3203,6 +3204,7 @@ lots:
     status: done
     estimate: 1
     visible: true
+    delivered: { date: 2026-12-08, sha: 26ad03a7bd84494716438f4a8f41d9b9f1e727a5 }
     created: 2026-12-01
     ux: { date: 2026-12-08, verdict: "conforme (lead) : focus posé sur la carte ajoutée sans défilement (focusSurPlace), ancrage Chromium coupé pendant le rendu ; garde e2e S2 réécrite (scrollY ±1 px à chaque image, 390 et 1440 px, reduce et no-preference), jouée à la porte de livraison ; QA de contrôle sur /videos après livraison" }
     review: { date: 2026-12-08, verdict: "conforme (revue auto du moteur, ~/projects/developpeur/.cadence/revues/warhammer40k-L273.md ; 1 mineur : focusAuPlusPres plus appelé, CLAUDE.md à mettre à jour)", commit: fe11805ae7c6d15bfb56c4ac858a032cd1155df8 }
@@ -3212,6 +3214,7 @@ lots:
     title: "Fiche unité : la « Galerie liée » cherche encore les images sur le wiki par wikiQuery au lieu de l'image vérifiée du seed (unit-detail.component.ts:521, hors lot, revue L147 du 02-12)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-08, sha: 26ad03a7bd84494716438f4a8f41d9b9f1e727a5 }
     created: 2026-12-02
     review: { date: 2026-12-08, verdict: "conforme (revue auto du moteur, ~/projects/developpeur/.cadence/revues/warhammer40k-L274.md ; 2 mineurs)", commit: 548a71dc6f281880c7b768c7c352eb6b5dd70ff4 }
     started: 2026-12-08
