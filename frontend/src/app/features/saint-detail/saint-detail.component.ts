@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
@@ -19,7 +18,7 @@ const CATEGORY_LABEL: Record<SaintCategory, string> = {
 @Component({
   selector: 'app-saint-detail',
   standalone: true,
-  imports: [SectionAnchorDirective, LoadErrorComponent, CommonModule, RouterLink],
+  imports: [SectionAnchorDirective, LoadErrorComponent, RouterLink],
   template: `
     @if (saint(); as s) {
       <a class="back-btn" routerLink="/lore/saints">← RETOUR AUX SAINTS</a>

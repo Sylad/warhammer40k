@@ -1,6 +1,5 @@
 import { subCategoryLabel } from '../../shared/sub-category-label';
 import { afterNextRender, Component, computed, inject, Injector, signal, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -35,7 +34,7 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
 @Component({
   selector: 'app-lore-equipment',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, FormsModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
+  imports: [LoadErrorComponent, FormsModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

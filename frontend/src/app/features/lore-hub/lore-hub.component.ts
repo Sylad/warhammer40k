@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, of } from 'rxjs';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -20,7 +19,7 @@ interface LoreCard {
 @Component({
   selector: 'app-lore-hub',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   template: `
     <section class="hero">
       <div class="hero-overlay"></div>

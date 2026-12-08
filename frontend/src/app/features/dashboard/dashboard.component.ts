@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { combineLatest, map, take, type Observable } from 'rxjs';
@@ -37,7 +36,7 @@ const TYPE_LABEL: Record<string, string> = {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, ActualitesComponent],
+  imports: [RouterLink, ActualitesComponent],
   template: `
     <section class="hero hero-flicker">
       <div class="hero-bg" [style.background-image]="heroImg()"></div>

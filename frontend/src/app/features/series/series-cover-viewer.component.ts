@@ -1,5 +1,4 @@
 import { Component, ElementRef, HostListener, Injector, afterNextRender, effect, inject, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import type { LightboxState } from '../../shared/components/figure-lightbox/figure-lightbox.component';
 
@@ -11,7 +10,7 @@ import type { LightboxState } from '../../shared/components/figure-lightbox/figu
 @Component({
   selector: 'app-series-cover-viewer',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   template: `
     @if (state()) {
       <div class="lightbox" (click)="closed.emit()" (keydown)="onKeydown($event)">

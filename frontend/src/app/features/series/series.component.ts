@@ -1,5 +1,4 @@
 import { Component, ElementRef, Injector, afterNextRender, inject, signal, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { Serie, SerieBadge } from '../../core/models/models';
@@ -54,7 +53,7 @@ const PAGE_SIZE = 8;
 @Component({
   selector: 'app-series',
   standalone: true,
-  imports: [CommonModule, FormsModule, SeriesCoverViewerComponent, LoadErrorComponent],
+  imports: [FormsModule, SeriesCoverViewerComponent, LoadErrorComponent],
   template: `
     <section class="romans-page">
 

@@ -1,5 +1,4 @@
 import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { Saint, SaintCategory } from '../../core/models/models';
@@ -19,7 +18,7 @@ const CATEGORY_LABEL: Record<SaintCategory, string> = {
 @Component({
   selector: 'app-lore-saints',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
+  imports: [LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
     <a class="back-btn" routerLink="/lore">← RETOUR AU CODEX</a>
 

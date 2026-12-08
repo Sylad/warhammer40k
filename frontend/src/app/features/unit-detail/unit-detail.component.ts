@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -46,7 +45,7 @@ function shownSize(img: HTMLImageElement | null | undefined): { w: number; h: nu
 @Component({
   selector: 'app-unit-detail',
   standalone: true,
-  imports: [LoadErrorComponent, UnitDatasheetDialogComponent, CommonModule, FormsModule, RouterLink],
+  imports: [LoadErrorComponent, UnitDatasheetDialogComponent, FormsModule, RouterLink],
   template: `
     @if (unit(); as u) {
       @if (faction() && (relatedUnits.failed() || allArtworks.failed())) {

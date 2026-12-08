@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { combineLatest, map, switchMap } from 'rxjs';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -10,7 +9,7 @@ import { toSafeSignal } from '../../shared/safe-signal';
 @Component({
   selector: 'app-lore-emperor',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, RouterLink],
+  imports: [LoadErrorComponent, RouterLink],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

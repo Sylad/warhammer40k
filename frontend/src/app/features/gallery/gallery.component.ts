@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, signal, computed, HostListener } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { toSafeSignal } from '../../shared/safe-signal';
-import { CommonModule, ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, NavigationCancel, NavigationCancellationCode, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, catchError, concat, EMPTY, filter, map, of, switchMap, type Observable } from 'rxjs';
@@ -56,7 +56,7 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
 @Component({
   selector: 'app-gallery',
   standalone: true,
-  imports: [CommonModule, FormsModule, GalleryModalDirective, PlurielPipe, CreditLegendeComponent],
+  imports: [FormsModule, GalleryModalDirective, PlurielPipe, CreditLegendeComponent],
   template: `
     <section class="gallery-page">
 

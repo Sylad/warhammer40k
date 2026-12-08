@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Crumb, crumbsFor, pagePaths } from './breadcrumb.utils';
@@ -9,7 +8,7 @@ import { toSafeSignal } from '../../safe-signal';
 @Component({
   selector: 'app-breadcrumb',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   template: `
     @if (crumbs().length > 1) {
       <nav class="bc" aria-label="Fil d'Ariane">

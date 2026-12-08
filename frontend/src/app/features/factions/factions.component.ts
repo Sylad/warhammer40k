@@ -1,5 +1,4 @@
 import { Component, ElementRef, Injector, ViewChild, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -33,7 +32,7 @@ const isAutre = (x: Faction): boolean => !['imperium', 'chaos', 'xenos'].include
 @Component({
   selector: 'app-factions',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LoadErrorComponent],
+  imports: [FormsModule, RouterLink, LoadErrorComponent],
   template: `
     <section class="hero" [style.--hero-img]="heroBgUrl()">
       <div class="hero-content">

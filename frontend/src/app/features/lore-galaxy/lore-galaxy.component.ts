@@ -1,5 +1,4 @@
 import { AfterViewInit, Component, computed, effect, ElementRef, OnDestroy, ViewChild, signal, inject, untracked, afterNextRender, Injector } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { PinService } from '../../core/services/pin.service';
@@ -27,7 +26,7 @@ const HAUTEUR_BULLE = 480;
 @Component({
   selector: 'app-lore-galaxy',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

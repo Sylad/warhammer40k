@@ -1,5 +1,4 @@
 import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { WarhammerService, type WikiImageResult } from '../../core/services/warhammer.service';
 import type { Observable } from 'rxjs';
@@ -35,7 +34,7 @@ const CATEGORY_COLOR: Record<ImperialOrgCategory, string> = {
 @Component({
   selector: 'app-lore-civilians',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
+  imports: [LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

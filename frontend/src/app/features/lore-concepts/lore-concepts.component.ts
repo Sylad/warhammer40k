@@ -1,5 +1,4 @@
 import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { longestWord } from '../../shared/longest-word';
@@ -30,7 +29,7 @@ const CATEGORY_COLOR: Record<LoreConceptCategory, string> = {
 @Component({
   selector: 'app-lore-concepts',
   standalone: true,
-  imports: [SectionAnchorDirective, LoadErrorComponent, CommonModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
+  imports: [SectionAnchorDirective, LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

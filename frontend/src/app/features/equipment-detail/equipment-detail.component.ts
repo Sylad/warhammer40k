@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
@@ -20,7 +19,7 @@ const TYPE_LABEL: Record<EquipmentType, string> = {
 @Component({
   selector: 'app-equipment-detail',
   standalone: true,
-  imports: [SectionAnchorDirective, LoadErrorComponent, CommonModule, RouterLink],
+  imports: [SectionAnchorDirective, LoadErrorComponent, RouterLink],
   template: `
     @if (equipment(); as e) {
       <a class="back-btn" routerLink="/lore/equipment">← RETOUR À L'ARSENAL</a>

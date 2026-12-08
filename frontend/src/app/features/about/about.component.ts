@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { SOURCES_IMAGES } from '../../core/credits/credit-image';
 
 interface StackGroup {
@@ -93,7 +92,7 @@ interface Inspiration {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     <section class="hero">
       <div class="hero-overlay"></div>
@@ -267,7 +266,7 @@ export class AboutComponent {
       group: 'Frontend',
       ico: '⌬',
       items: [
-        'Angular 20 + TypeScript 5.9',
+        'Angular 21 + TypeScript 5.9',
         'Standalone components (zéro NgModule)',
         'RxJS 7 + Signals (toSignal interop)',
         'SCSS custom — tokens gothiques',

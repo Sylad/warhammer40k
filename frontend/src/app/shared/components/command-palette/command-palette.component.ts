@@ -1,6 +1,5 @@
 import { ReplaySubject, switchMap, take } from 'rxjs';
 import { Component, computed, EventEmitter, HostListener, inject, OnDestroy, Output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../../core/services/warhammer.service';
@@ -56,7 +55,7 @@ const TYPE_LABEL: Record<SearchResult['type'], string> = {
 @Component({
   selector: 'app-command-palette',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink],
   template: `
     @if (isOpen()) {
       <div class="cmdk-backdrop" (click)="close()"></div>

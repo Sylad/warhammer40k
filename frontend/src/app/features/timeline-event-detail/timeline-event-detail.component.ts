@@ -1,5 +1,4 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import { namedPage, PageTitleService } from '../../core/services/page-title.service';
@@ -21,7 +20,7 @@ const ERA_LABEL: Record<TimelineEra, string> = {
 @Component({
   selector: 'app-timeline-event-detail',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, RouterLink],
+  imports: [LoadErrorComponent, RouterLink],
   template: `
     @if (event(); as e) {
       <a class="back-btn" routerLink="/lore/timeline">← RETOUR À LA CHRONOLOGIE</a>

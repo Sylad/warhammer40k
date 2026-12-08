@@ -1,5 +1,5 @@
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, untracked } from '@angular/core';
-import { CommonModule, ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -118,7 +118,7 @@ export function portraitDe(nom: string): string {
 @Component({
   selector: 'app-faction-detail',
   standalone: true,
-  imports: [SectionAnchorDirective, TexteRepliableComponent, LoadErrorComponent, CommonModule, FormsModule, RouterLink],
+  imports: [SectionAnchorDirective, TexteRepliableComponent, LoadErrorComponent, FormsModule, RouterLink],
   template: `
     @if (faction(); as f) {
       @if (units.failed() || subFactions.failed() || videos.failed() || artworks.failed()) {

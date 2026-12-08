@@ -1,5 +1,4 @@
 import { afterNextRender, Component, computed, effect, inject, Injector, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { ChaosGod, ChaosGodDaemon } from '../../core/models/models';
@@ -18,7 +17,7 @@ const COMPTES = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit',
 @Component({
   selector: 'app-lore-chaos-gods',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective, SectionAnchorDirective],
+  imports: [LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective, SectionAnchorDirective],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

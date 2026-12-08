@@ -1,7 +1,6 @@
 import { Component, DestroyRef, ViewChild, ElementRef, Injector, afterNextRender, inject, signal, computed, WritableSignal, effect, untracked, HostListener } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { Subscription } from 'rxjs';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { WarhammerService, VideoPreview, VideoImportBody } from '../../core/services/warhammer.service';
@@ -35,7 +34,7 @@ const TELEPHONE = '(max-width: 760px)';
 @Component({
   selector: 'app-videos',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   template: `
     <section class="videos-page">
 

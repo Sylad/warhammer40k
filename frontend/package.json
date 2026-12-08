@@ -18,14 +18,14 @@
     "densite": "node scripts/densite.mjs"
   },
   "dependencies": {
-    "@angular/animations": "^20.3.35",
-    "@angular/common": "^20.3.35",
-    "@angular/compiler": "^20.3.35",
-    "@angular/core": "^20.3.35",
-    "@angular/forms": "^20.3.35",
-    "@angular/platform-browser": "^20.3.35",
-    "@angular/platform-browser-dynamic": "^20.3.35",
-    "@angular/router": "^20.3.35",
+    "@angular/animations": "^21.2.27",
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/forms": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "@angular/platform-browser-dynamic": "^21.2.27",
+    "@angular/router": "^21.2.27",
     "@types/leaflet": "^1.9.21",
     "leaflet": "^1.9.4",
     "rxjs": "^7.8.0",
@@ -33,9 +33,9 @@
     "zone.js": "^0.15.0"
   },
   "devDependencies": {
-    "@angular/build": "^20.3.43",
-    "@angular/cli": "^20.3.43",
-    "@angular/compiler-cli": "^20.3.35",
+    "@angular/build": "^21.2.32",
+    "@angular/cli": "^21.2.32",
+    "@angular/compiler-cli": "^21.2.27",
     "@types/node": "^22.20.5",
     "eslint": "^9.39.5",
     "eslint-plugin-sonarjs": "^4.2.3",
@@ -50,9 +50,6 @@
     "node": ">=22.12.0"
   },
   "overrides": {
-    "@angular/build": {
-      "vitest": "^4.1.12"
-    },
     "tar": "^8.0.5",
     "glob@>=9.0.0 <14.0.6": "^14.0.7",
     "minimatch@>=7.0.0 <11.0.8": "^11.0.10"

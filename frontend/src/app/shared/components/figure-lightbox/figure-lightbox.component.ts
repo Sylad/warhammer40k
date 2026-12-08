@@ -1,5 +1,4 @@
 import { Component, HostListener, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 export interface LightboxState {
@@ -18,7 +17,7 @@ export interface LightboxState {
 @Component({
   selector: 'app-figure-lightbox',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   template: `
     @if (state()) {
       <div class="lightbox" (click)="closed.emit()">

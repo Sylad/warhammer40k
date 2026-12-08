@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { STATUS_COLOR } from '../../core/utils/primarch-status';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -26,7 +25,7 @@ const STATUS_LABEL: Record<PrimarchStatus, string> = {
 @Component({
   selector: 'app-lore-primarchs',
   standalone: true,
-  imports: [LoadErrorComponent, CommonModule, RouterLink, FigureLightboxComponent],
+  imports: [LoadErrorComponent, RouterLink, FigureLightboxComponent],
   template: `
     <a class="back-link" routerLink="/lore">← Retour aux archives lore</a>
 

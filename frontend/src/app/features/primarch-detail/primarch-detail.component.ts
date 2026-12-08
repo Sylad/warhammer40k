@@ -1,5 +1,4 @@
 import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, of, forkJoin, map, throwError } from 'rxjs';
@@ -32,7 +31,7 @@ const STATUS_LABEL: Record<PrimarchStatus, string> = {
 @Component({
   selector: 'app-primarch-detail',
   standalone: true,
-  imports: [SectionAnchorDirective, TexteRepliableComponent, LoadErrorComponent, CommonModule, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
+  imports: [SectionAnchorDirective, TexteRepliableComponent, LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
     @if (primarch(); as p) {
       @if (related.failed()) {
