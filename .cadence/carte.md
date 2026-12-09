@@ -228,3 +228,15 @@
 - Preuve d'équivalence (hors dépôt) : instantané JSON de `inventory` / `checkInternal` sur le dépôt et ~11 000 liens
   mutés ; `mesurer` + `ecarts` sur 5 pages synthétiques à 1440 et 390 px ; sonde Playwright de /lore/galaxy sur le dist
   (69 zones, tracés, popups et CTA de chaque zone, plein écran, filtres, calibration, journaux console) — identiques.
+
+## CI — analyse statique (L289)
+
+- Job `analyse` de `.github/workflows/frontend-checks.yml` : `npm ci` backend et frontend, puis
+  `npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse --contre "$AVANT"`, AVANT = commit d'avant le
+  push (`github.event.before`) ou base de la PR ; repli : `origin/main` hors de main, `HEAD~1` sur main (recette de
+  docs/analyse.md de cadence). Jamais `--contre origin/main`.
+- Version de cadence épinglée (3.1.1 au 09-12) : la monter dans le workflow quand Big-Blue change de version.
+- Preuve du 09-12 (copie jetable) : spec avec `const n: number = 'x'` → `tsc-frontend-tests … TS2322 : 0 → 1`, code 1 ;
+  même erreur + base relevée dans le commit suivant → « remonte par rapport à 671e1ac », code 1.
+- Garde : bloc L289 de `frontend/scripts/ci-frontend-checks.test.mjs` (structure, et script de l'étape joué avec un faux
+  `npx` dans des dépôts jetables : chaque branche du choix du départ, code de sortie propagé).

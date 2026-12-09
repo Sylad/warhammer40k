@@ -65,6 +65,50 @@ jobs:
         timeout-minutes: 3
         run: scripts/test-nginx-cache.sh
 
+  # L289 (revue L261, 07-12) : `cadence analyse` (les cinq outils de la clé analyse: de cadence.yaml, dont
+  # tsc-frontend-tests de L261 qui compile les specs) ne tournait que dans la porte de `cadence run` ; un commit poussé
+  # hors run pouvait ajouter une erreur de type dans un spec sans que rien ne rougisse. Recette de docs/analyse.md de
+  # cadence (« The CI recipe ») : jugé contre le commit D'AVANT le push (github.event.before ; base de la demande de
+  # fusion), jamais `--contre origin/main` (sur un push, c'est le commit jugé lui-même : une ligne de base relevée à la
+  # main dans le même push passerait). Historique complet (merge-base, plan lu au départ). cadence est pris du registre
+  # npm à une version exacte, celle installée sur Big-Blue (le paquet npm « cadence » tout court est celui d'un autre).
+  # ~11 s d'analyse en local (09-12), plus deux `npm ci`. Garde : ci-frontend-checks.test.mjs (bloc L289).
+  analyse:
+    name: Analyse statique (cadence analyse, 5 outils)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Dépendances du backend (eslint-backend, tsc-backend)
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Dépendances du frontend (eslint-frontend, tsc-frontend, tsc-frontend-tests)
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: cadence analyse contre le commit d'avant le push
+        timeout-minutes: 10
+        shell: bash
+        env:
+          CADENCE_VERSION: 3.1.1
+          AVANT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          DEFAUT: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -z "$AVANT" ] || [ -z "${AVANT//0/}" ] || ! git cat-file -e "$AVANT^{commit}" 2>/dev/null; then
+            if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$DEFAUT")" ]; then AVANT="origin/$DEFAUT"
+            else AVANT=$(git rev-parse --verify --quiet HEAD~1 || true); fi
+          fi
+          echo "cadence analyse jugée contre : ${AVANT:-(ligne de base seule)}"
+          npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse ${AVANT:+--contre "$AVANT"}
+
   # L256 : les e2e ont dépassé les 12 min de leur étape sur 05480b1 (run 45415489011, aucun test rouge ; 11 min avant L253,
   # runs 45352842388 et 45350768906). Mesure du 24-11 (npm run test:e2e entier, junit, Big-Blue chargé) : 924 s, dont 223 s
   # pour les deux fichiers de L253 ; le runner donnait des durées voisines (11 min pour 701 s mesurées ici sans L253).

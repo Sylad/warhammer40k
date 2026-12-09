@@ -3,9 +3,12 @@
 // (commit qui ne touche que .cadence, ex. `raf done`), dont un test Vitest échoue,
 // ou dont l'application construite contient un texte privé du plan. Sans toucher
 // aux images : deploy.sh ne lit que les runs de build.yml.
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import e2eConfig from '../vitest.e2e.config.ts';
 import { dureesMesurees, partager } from './e2e-parties.mjs';
@@ -236,6 +239,137 @@ describe('workflow frontend-checks.yml', () => {
       installs[0],
       e2e['timeout-minutes'],
     ]);
+  });
+
+  // L289 (revue L261, 07-12) — cadence analyse ne tournait que dans la porte de `cadence run` : un commit poussé hors run
+  // pouvait ajouter une erreur de type dans un spec (tsc-frontend-tests) sans que rien ne rougisse. Recette de
+  // docs/analyse.md de cadence : `cadence analyse --contre <commit avant le push>`, jamais `--contre origin/main`.
+  describe('cadence analyse en CI (L289)', () => {
+    const etape = steps.find((s) => /cadence analyse/.test(String(s.run ?? '')));
+    const job = etape && jobDe(etape);
+    const cadenceYaml = parse(readFileSync(`${root}/cadence.yaml`, 'utf8'));
+
+    it('R1 — une étape joue `cadence analyse --contre`, dans un job à l’historique complet, à la racine du dépôt', () => {
+      expect(etape, 'aucune étape ne joue cadence analyse').toBeDefined();
+      const checkout = job.steps.find((s) => String(s.uses ?? '').startsWith('actions/checkout@'));
+      expect(checkout.with?.['fetch-depth']).toBe(0);
+      expect(etape['working-directory'] ?? job.defaults?.run?.['working-directory'] ?? '.').toBe('.');
+      expect(etape.run).toMatch(/cadence analyse \$\{AVANT:\+--contre "\$AVANT"\}/);
+      expect(etape.run).not.toMatch(/--contre\s+"?origin\//);
+      expect(etape.run).not.toMatch(/\|\|\s*true\s*$/m);
+      expect(etape['continue-on-error']).toBeUndefined();
+      expect(job.if).toBeUndefined();
+    });
+
+    it('R2 — le point de départ est le commit d’avant le push, ou la base de la demande de fusion', () => {
+      expect(etape.env.AVANT).toBe("${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}");
+      expect(etape.env.DEFAUT).toBe('${{ github.event.repository.default_branch }}');
+    });
+
+    it('R3 — cadence vient du registre npm à une version EXACTE (le paquet « cadence » tout court est celui d’un autre)', () => {
+      expect(etape.run).toMatch(/npx --yes --package="@sylad\/cadence@\$CADENCE_VERSION" cadence analyse/);
+      expect(String(etape.env.CADENCE_VERSION)).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(etape.run).not.toMatch(/npx (--yes )?cadence\b/);
+    });
+
+    it('R4 — chaque dossier d’un outil de la clé analyse: de cadence.yaml a ses dépendances installées avant l’analyse', () => {
+      const dirs = [...new Set(cadenceYaml.analyse.map((o) => o.dir ?? '.'))];
+      expect(cadenceYaml.analyse.map((o) => o.name)).toContain('tsc-frontend-tests');
+      const avant = job.steps.slice(0, job.steps.indexOf(etape));
+      for (const dir of dirs) {
+        const ci = avant.find((s) => /npm ci/.test(String(s.run ?? '')) && (s['working-directory'] ?? '.') === dir);
+        expect(ci, `npm ci manquant dans ${dir} avant cadence analyse`).toBeDefined();
+      }
+    });
+
+    it('R5 — l’analyse a son timeout, et la version de Node du projet (cadence exige ≥ 22.18)', () => {
+      expect(etape['timeout-minutes']).toBeGreaterThan(0);
+      const node = job.steps.find((s) => String(s.uses ?? '').startsWith('actions/setup-node@'));
+      expect(node.with['node-version-file']).toBe('.nvmrc');
+      const [maj, min] = readFileSync(`${root}/.nvmrc`, 'utf8').trim().split('.').map(Number);
+      expect(maj > 22 || (maj === 22 && min >= 18)).toBe(true);
+    });
+
+    // Le script de l'étape, joué tel qu'écrit dans le workflow, avec un faux npx qui note ses arguments et rend le code
+    // demandé : chaque branche du choix du point de départ, et le code de cadence qui devient celui de l'étape.
+    describe('R6 — le script de l’étape, joué dans des dépôts jetables', () => {
+      const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+      const depot = () => {
+        const dir = mkdtempSync(join(tmpdir(), 'l289-'));
+        const origine = join(dir, 'origine.git');
+        const travail = join(dir, 'travail');
+        git(dir, 'init', '-q', '--bare', '-b', 'main', origine);
+        git(dir, 'clone', '-q', origine, travail);
+        for (const [k, v] of [['user.name', 't'], ['user.email', 't@t'], ['commit.gpgsign', 'false']]) git(travail, 'config', k, v);
+        const commit = (m) => {
+          writeFileSync(join(travail, 'f.txt'), m);
+          git(travail, 'add', '.');
+          git(travail, 'commit', '-q', '-m', m);
+          return git(travail, 'rev-parse', 'HEAD');
+        };
+        const bin = join(dir, 'bin');
+        execFileSync('mkdir', [bin]);
+        writeFileSync(join(bin, 'npx'), '#!/bin/sh\nprintf "%s\\n" "$@" > "$NPX_ARGS"\nexit "${NPX_CODE:-0}"\n');
+        chmodSync(join(bin, 'npx'), 0o755);
+        return { dir, travail, commit, bin };
+      };
+      const jouer = (d, env) => {
+        const args = join(d.dir, 'args.txt');
+        const r = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', etape.run], {
+          cwd: d.travail,
+          encoding: 'utf8',
+          env: { PATH: `${d.bin}:${process.env.PATH ?? '/usr/bin:/bin'}`, HOME: process.env.HOME ?? tmpdir(), NPX_ARGS: args, CADENCE_VERSION: '9.9.9', DEFAUT: 'main', ...env },
+        });
+        let lus = [];
+        try {
+          lus = readFileSync(args, 'utf8').trim().split('\n');
+        } catch {}
+        return { code: r.status, args: lus, contre: lus.includes('--contre') ? lus[lus.indexOf('--contre') + 1] : null };
+      };
+      let d;
+      let a;
+      let b;
+      let c;
+      beforeAll(() => {
+        d = depot();
+        a = d.commit('a');
+        b = d.commit('b');
+        git(d.travail, 'push', '-q', 'origin', 'main');
+        c = d.commit('c');
+        git(d.travail, 'push', '-q', 'origin', 'main');
+      });
+      afterAll(() => rmSync(d.dir, { recursive: true, force: true }));
+
+      it('push de deux commits : jugé contre le commit d’avant le push (pas contre HEAD~1 ni origin/main)', () => {
+        const r = jouer(d, { AVANT: a });
+        expect(r.code).toBe(0);
+        expect(r.args.slice(0, 5)).toEqual(['--yes', '--package=@sylad/cadence@9.9.9', 'cadence', 'analyse', '--contre']);
+        expect(r.contre).toBe(a);
+        expect(r.contre).not.toBe(b);
+      });
+
+      it('cadence rouge (1) ou empêchée (2) : l’étape rend le même code, la CI rougit', () => {
+        expect(jouer(d, { AVANT: a, NPX_CODE: '1' }).code).toBe(1);
+        expect(jouer(d, { AVANT: a, NPX_CODE: '2' }).code).toBe(2);
+      });
+
+      it('pas de commit d’avant (nouvelle branche 000…, vide, ou disparu après un push forcé) sur main : son parent', () => {
+        for (const AVANT of ['0000000000000000000000000000000000000000', '', 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef']) {
+          expect(jouer(d, { AVANT }).contre, AVANT).toBe(b);
+        }
+      });
+
+      it('pas de commit d’avant sur une autre branche que main : comparée à origin/main', () => {
+        git(d.travail, 'checkout', '-q', '-b', 'branche');
+        d.commit('d');
+        try {
+          expect(jouer(d, { AVANT: '0000000000000000000000000000000000000000' }).contre).toBe('origin/main');
+          expect(jouer(d, { AVANT: c }).contre).toBe(c);
+        } finally {
+          git(d.travail, 'checkout', '-q', 'main');
+        }
+      });
+    });
   });
 
   // L52 — la preuve de nginx.conf sur un vrai nginx n'était jouée qu'à la main.
