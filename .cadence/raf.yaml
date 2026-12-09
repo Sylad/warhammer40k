@@ -3337,11 +3337,15 @@ lots:
     finished: 2026-12-04
   - id: L287
     title: "Titres de vignettes coupés par une ellipse sans texte complet à l'écran : galerie d'unités (/units/sm-calgar .art-thumb-title, title = crédit de l'image) et « Vidéos récentes » (/videos .rr-title) — QA de L236/t2 en prod, 05-12"
-    status: todo
+    status: done
     estimate: 0.25
     visible: true
+    delivered: { date: 2026-12-09, sha: 426db40586970010c07ace74132389a78e820d95 }
     created: 2026-12-05
     review: { date: 2026-12-09, verdict: conforme — revue auto 2639e7e (.cadence/revues/warhammer40k-L287.md à la racine du dossier parent), commit: 2639e7e34385d494c00540554704c55310352064 }
+    ux: { date: 2026-12-09, verdict: "conforme — prod 426db40 à 390 et 1440 px : /units/sm-calgar .art-thumb-title 4/4 et /videos .rr-title 3/3 entiers (aucun scrollWidth > clientWidth, aucun text-overflow ellipsis), pas de défilement horizontal ; captures tmp/ux-L287-*.png" }
+    started: 2026-12-09
+    finished: 2026-12-09
   - id: L288
     title: "Romans à 390 px : « Voir l'ordre de lecture » fait défiler de 3253 px (QA de L236/t5 du 06-12, tmp/qa-l236-t5/rapport.md) — revue UX à faire"
     status: done
@@ -3370,11 +3374,15 @@ lots:
     finished: 2026-12-08
   - id: L291
     title: "Suite L280 : R8 de morceau-absent.e2e.spec.ts:79-83 revérifie page.url() et le cas « morceau encore absent après rechargement » (Angular 22 ramène sur / sans message) est signalé au visiteur ; README.md:105 retire « Material M3 (legacy en retrait) » (Material désinstallé)"
-    status: todo
+    status: done
     estimate: 1
     visible: true
+    delivered: { date: 2026-12-09, sha: 426db40586970010c07ace74132389a78e820d95 }
     created: 2026-12-09
     review: { date: 2026-12-09, verdict: conforme — revue auto f2fe601 (.cadence/revues/warhammer40k-L291.md), commit: 4f16dc78e2b1d5b20c77a5e673a4ba111ac90d74 }
+    ux: { date: 2026-12-09, verdict: "conforme — prod 426db40 à 390 et 1440 px, morceau servi en 404 au clic sur Romans : l'adresse reste /romans, h1 « Page indisponible », message qui nomme /romans, boutons Recharger et Retour à l'accueil ; captures tmp/ux-L291-*.png" }
+    started: 2026-12-09
+    finished: 2026-12-09
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
