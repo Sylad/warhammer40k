@@ -3365,6 +3365,7 @@ lots:
     title: "Suite L280 : R8 de morceau-absent.e2e.spec.ts:79-83 revérifie page.url() et le cas « morceau encore absent après rechargement » (Angular 22 ramène sur / sans message) est signalé au visiteur ; README.md:105 retire « Material M3 (legacy en retrait) » (Material désinstallé)"
     status: todo
     estimate: 1
+    visible: true
     created: 2026-12-09
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
