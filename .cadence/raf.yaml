@@ -3347,10 +3347,12 @@ lots:
     created: 2026-12-06
   - id: L289
     title: "CI : jouer cadence analyse (5 outils, dont tsc-frontend-tests de L261) dans frontend-checks.yml, recette docs/analyse.md de cadence (npx cadence analyse --contre <commit avant le push>) — aujourd'hui un commit poussé hors cadence run peut ajouter une erreur de type dans un spec sans que rien ne rougisse (revue L261, 07-12). Mesure : une erreur de type neuve dans un spec rend la CI rouge"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-12-07
     review: { date: 2026-12-09, verdict: "conforme — revue auto 09-12 13 h 06 (.cadence/revues/warhammer40k-L289.md) : 29/29 verts ; mesure sur la vraie CI à confirmer au premier push", commit: 1033072ac172f9532dc719e8d7b491b864e0a2e8 }
+    started: 2026-12-09
+    finished: 2026-12-09
   - id: L290
     title: "Vidéos : « Charger plus d'incontournables » fait défiler la page sans geste (247 px à 1280, 157 px à 390), « Charger plus de chaînes » déplace le bouton (209/317 px), et après « Charger plus de vidéos » le focus reste sur le bouton repoussé hors écran (haut 1455 px pour 900) — QA du 08-12 après cf48ae9 ; mettre aussi à jour docs/qa/expectations.md (38 œuvres, plus 39)"
     status: dropped
