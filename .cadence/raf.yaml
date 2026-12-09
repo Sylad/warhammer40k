@@ -3342,10 +3342,14 @@ lots:
     created: 2026-12-05
   - id: L288
     title: "Romans à 390 px : « Voir l'ordre de lecture » fait défiler de 3253 px (QA de L236/t5 du 06-12, tmp/qa-l236-t5/rapport.md) — revue UX à faire"
-    status: todo
+    status: done
     estimate: 1
+    delivered: { date: 2026-12-09, sha: 69a889d3e2ad4f6ddb385fbbad2eeaedb272edd1 }
     created: 2026-12-06
     review: { date: 2026-12-09, verdict: conforme — revue auto 09-12 13 h 35 (.cadence/revues/warhammer40k-L288.md), commit: 69a889d3e2ad4f6ddb385fbbad2eeaedb272edd1 }
+    ux: { date: 2026-12-09, verdict: "conforme — prod 69a889d à 390×844 : clic « Voir l'ordre de lecture » → défilement 162 px (3253 avant), focus #bloc-series, liste juste sous les boutons qui restent visibles, aucun débordement horizontal ; capture tmp/ux-L288-390-apres.png" }
+    started: 2026-12-09
+    finished: 2026-12-09
   - id: L289
     title: "CI : jouer cadence analyse (5 outils, dont tsc-frontend-tests de L261) dans frontend-checks.yml, recette docs/analyse.md de cadence (npx cadence analyse --contre <commit avant le push>) — aujourd'hui un commit poussé hors cadence run peut ajouter une erreur de type dans un spec sans que rien ne rougisse (revue L261, 07-12). Mesure : une erreur de type neuve dans un spec rend la CI rouge"
     status: done
