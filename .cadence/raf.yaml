@@ -3267,9 +3267,12 @@ lots:
     finished: 2026-12-02
   - id: L280
     title: Angular 21 puis 22 et @nestjs/cli 12, puis retrait des overrides de sécurité (glob, minimatch, tar) posés par L279
-    status: todo
+    status: done
     estimate: 1
     created: 2026-12-02
+    review: { date: 2026-12-09, verdict: "conforme revue auto 08 h 18 indécise faute de tests sur Angular 22 ; porte complète rejouée par le lead le 09-12 sur dépendances réinstallées (Angular 22.3.2) : build, e2e et tests verts. Deux mineurs repris en lot de suite.", commit: c88be1b3a338d00134892d025af32303ac517eab }
+    started: 2026-12-09
+    finished: 2026-12-09
   - id: L281
     title: "Suite de L219 (relecture Codex du 03-12) : avec les polices web bloquées dans Firefox (police de secours plus large), texte à 200 % et pastille « 9+ », le logo passe sur deux lignes (94 px dans une barre de 70) de 992 à 1050 px puis de 1088 à 1115 px (sortie de barre-serree) — le garder sur une ligne quelle que soit la police de secours, et faire jouer R4 de texte-200-l250 avec une police de secours large (ou Firefox). Avec : CLAUDE.md:87 et :346 (search-hint désormais joué par test:e2e), commentaire de la matrice de frontend-checks.yml (trois jobs), durée e2e de la porte dans cadence.yaml (~12 min)."
     status: done
@@ -3351,6 +3354,11 @@ lots:
     visible: true
     created: 2026-12-08
     finished: 2026-12-08
+  - id: L291
+    title: "Suite L280 : R8 de morceau-absent.e2e.spec.ts:79-83 revérifie page.url() et le cas « morceau encore absent après rechargement » (Angular 22 ramène sur / sans message) est signalé au visiteur ; README.md:105 retire « Material M3 (legacy en retrait) » (Material désinstallé)"
+    status: todo
+    estimate: 1
+    created: 2026-12-09
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
