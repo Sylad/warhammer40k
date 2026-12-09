@@ -3350,6 +3350,7 @@ lots:
     status: todo
     estimate: 1
     created: 2026-12-07
+    review: { date: 2026-12-09, verdict: "conforme — revue auto 09-12 13 h 06 (.cadence/revues/warhammer40k-L289.md) : 29/29 verts ; mesure sur la vraie CI à confirmer au premier push", commit: 1033072ac172f9532dc719e8d7b491b864e0a2e8 }
   - id: L290
     title: "Vidéos : « Charger plus d'incontournables » fait défiler la page sans geste (247 px à 1280, 157 px à 390), « Charger plus de chaînes » déplace le bouton (209/317 px), et après « Charger plus de vidéos » le focus reste sur le bouton repoussé hors écran (haut 1455 px pour 900) — QA du 08-12 après cf48ae9 ; mettre aussi à jour docs/qa/expectations.md (38 œuvres, plus 39)"
     status: dropped
