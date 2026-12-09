@@ -21,6 +21,8 @@ const STATIC_LABELS: Record<string, string> = {
   about: 'À propos',
   nouveautes: 'Nouveautés',
   plan: 'Plan de travail',
+  // L291 : page atteinte quand la page visée n'a pas pu se charger (adresse visée gardée dans la barre).
+  'page-indisponible': 'Page indisponible',
   lore: 'Lore',
   emperor: 'L\'Empereur',
   primarchs: 'Les Primarques',

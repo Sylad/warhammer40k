@@ -68,6 +68,7 @@ const TABLE: [string, string][] = [
   ['/nouveautes', 'Nouveautés'],
   ['/plan', 'Plan de travail'],
   ['/about', 'À propos'],
+  ['/page-indisponible', 'Page indisponible'], // L291
   // L236/t4 : adresse inconnue → « Page introuvable » (avant : repli silencieux, titre « Factions »).
   ['/une-adresse-inconnue', 'Page introuvable'],
   ['/lore/inconnu/x/y', 'Page introuvable'],

@@ -8,6 +8,12 @@
  * donc que hors mode hors ligne, et après qu'une requête HEAD a confirmé le 404 du morceau (Safari ne
  * donne pas son adresse : c'est la page visée qui est interrogée, elle doit répondre).
  */
+import { inject } from '@angular/core';
+import { RedirectCommand, Router } from '@angular/router';
+
+/** L291 — chemin (sans « / ») de la page « Page indisponible », chargée avec l'application. */
+export const PAGE_INDISPONIBLE = 'page-indisponible';
+
 const MESSAGES = [
   /Failed to fetch dynamically imported module/i, // Chromium, Edge
   /error loading dynamically imported module/i, // Firefox
@@ -102,7 +108,30 @@ function stockage(): Storage | null {
   }
 }
 
-/** Gestionnaire d'échec de navigation du routeur (`withNavigationErrorHandler`) : recharge sur la page visée, une fois le 404 confirmé. */
-export function surEchecDeNavigation(echec: { error: unknown; url: string }): void {
+/**
+ * Gestionnaire d'échec de navigation du routeur (`withNavigationErrorHandler`, appelé dans le contexte
+ * d'injection) : recharge sur la page visée, une fois le 404 confirmé.
+ *
+ * L291 : quand c'est la PREMIÈRE navigation qui échoue sur un morceau absent (page rechargée dont le
+ * morceau manque encore : le rechargement n'a lieu qu'une fois par minute), il n'y a aucune page à
+ * garder ; Angular 22 remettait l'adresse à « / » sans rien afficher. On mène à « Page indisponible »
+ * sans toucher à l'adresse visée dans la barre (`skipLocationChange` ; pas `browserUrl`, qui range l'adresse
+ * interne dans `history.state`, restaurée par le routeur au rechargement), d'où « Recharger la page » la redemande.
+ * Une navigation suivante qui échoue laisse le visiteur sur la page qu'il lisait (R7, 502).
+ */
+export function surEchecDeNavigation(echec: { error: unknown; url: string }): RedirectCommand | void {
+  const router = inject(Router);
+  const premiere = !router.navigated;
   void rechargerSiMorceauAbsent(echec.error, echec.url, (url) => globalThis.location.assign(url)).catch(() => undefined);
+  const redirection = pageIndisponible(echec, premiere);
+  if (redirection) return new RedirectCommand(router.parseUrl(redirection.vers), { skipLocationChange: true });
+}
+
+/** Décision pure de L291 : vers « Page indisponible » (adresse visée gardée) seulement à la première navigation sur un morceau absent. */
+export function pageIndisponible(
+  echec: { error: unknown; url: string },
+  premiereNavigation: boolean,
+): { vers: string; adresse: string } | null {
+  if (!premiereNavigation || !estMorceauAbsent(echec.error)) return null;
+  return { vers: '/' + PAGE_INDISPONIBLE, adresse: echec.url };
 }

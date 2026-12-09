@@ -7,7 +7,7 @@ import type { Server } from 'node:http';
 import type { Browser, BrowserContext, Page, Request } from 'playwright-core';
 import { distState, startDistServer } from '../../../testing/dist-server';
 
-const { built, stale } = distState(['src/app/core/utils/morceau-absent.ts', 'src/app/app.config.ts']);
+const { built, stale } = distState(['src/app/core/utils/morceau-absent.ts', 'src/app/app.config.ts', 'src/app/app.routes.ts', 'src/app/features/page-indisponible/page-indisponible.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
 try {
   chromium = (await import('playwright-core')).chromium;
@@ -73,14 +73,28 @@ describe.skipIf(!built || !chromium)('Morceau absent : rechargement seulement su
 
   it('R8 — le morceau répond 404 : la page est rechargée sur l’adresse visée, une fois', async () => {
     const { page, documents, adresses } = await accueil();
-    await ctx.route(MORCEAU, (route) => route.fulfill({ status: 404, body: 'Not found' }));
+    let absent = true;
+    await ctx.route(MORCEAU, (route) => (absent ? route.fulfill({ status: 404, body: 'Not found' }) : route.fallback()));
     await versRomans(page);
     expect(documents).toEqual(['/romans']);
-    // L280 : l'adresse rechargée est lue sur la requête de document, pas sur page.url() à la fin. Ici
-    // le morceau reste en 404 APRÈS le rechargement (garde « une fois ») : la navigation initiale de la
-    // page rechargée échoue, et depuis Angular 22 le routeur remet alors l'adresse à « / » (le
-    // composant est chargé avant que l'adresse finale soit posée). Le cas réel suit (R8 bis).
     expect(adresses).toEqual([base + '/romans']);
+    // L291 : le morceau reste en 404 APRÈS le rechargement (garde « une fois par minute ») ; la première
+    // navigation de la page rechargée échoue. Angular 22 remettait l'adresse à « / » sans rien afficher :
+    // l'adresse visée reste dans la barre et la page dit qu'elle n'a pas pu se charger.
+    const alerte = page.getByTestId('page-indisponible').getByRole('alert');
+    await alerte.waitFor();
+    expect(page.url()).toBe(base + '/romans');
+    await expect(page.locator('main h1').textContent()).resolves.toBe('Page indisponible');
+    expect(await alerte.textContent()).toContain('/romans');
+    expect(await page.title()).toBe('Page indisponible — Warhammer 40 000');
+    // « Recharger la page » redemande l'adresse visée (rien de l'adresse interne dans history.state, que le
+    // routeur restaurerait au rechargement) ; la nouvelle version servie, la page s'affiche.
+    expect(await page.evaluate(() => JSON.stringify(history.state ?? null))).not.toContain('page-indisponible');
+    absent = false;
+    await page.getByRole('button', { name: 'Recharger la page' }).click();
+    await page.locator('main h1', { hasText: 'Romans' }).waitFor();
+    expect(page.url()).toBe(base + '/romans');
+    expect(documents).toEqual(['/romans', '/romans']);
   });
 
   it('R8 bis — 404, puis la nouvelle version est servie au rechargement : le visiteur arrive sur la page visée', async () => {

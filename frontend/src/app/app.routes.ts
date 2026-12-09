@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+import { PageIndisponibleComponent } from './features/page-indisponible/page-indisponible.component';
+import { PAGE_INDISPONIBLE } from './core/utils/morceau-absent';
 
 /**
  * L36 — `title` d'une fiche = son type, titre d'attente avant le nom de l'entité (voir
@@ -175,6 +177,14 @@ export const routes: Routes = [
         path: 'about',
         loadComponent: () => import('./features/about/about.component')
           .then(m => m.AboutComponent)
+      },
+      // L291 : la page visée n'a pas pu se charger à l'arrivée (morceau absent après le rechargement
+      // de L52). Atteinte par `surEchecDeNavigation`, adresse visée gardée dans la barre. Chargée avec
+      // l'application : son morceau ne peut pas manquer.
+      {
+        path: PAGE_INDISPONIBLE,
+        title: 'Page indisponible',
+        component: PageIndisponibleComponent,
       },
       // L236/t4 : une adresse inconnue garde son adresse et dit « Page introuvable » (plus de repli
       // silencieux vers /factions). `introuvable` : titre du document posé par PageTitleStrategy.

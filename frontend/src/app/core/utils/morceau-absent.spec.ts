@@ -1,7 +1,19 @@
+import '@angular/compiler';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { RECHARGEMENT_CLE, adresseDuMorceau, estMorceauAbsent, rechargerSiMorceauAbsent, surEchecDeNavigation } from './morceau-absent';
+import { Injector, runInInjectionContext } from '@angular/core';
+import { RedirectCommand, Router, UrlTree } from '@angular/router';
+import {
+  PAGE_INDISPONIBLE, RECHARGEMENT_CLE, adresseDuMorceau, estMorceauAbsent, pageIndisponible, rechargerSiMorceauAbsent,
+  surEchecDeNavigation,
+} from './morceau-absent';
+
+/** Lance `fn` dans un contexte d'injection dont le routeur a déjà navigué (`navigated`) ou non. */
+function dansLeRouteur<T>(navigated: boolean, fn: () => T): T {
+  const router = { navigated, parseUrl: () => new UrlTree() };
+  return runInInjectionContext(Injector.create({ providers: [{ provide: Router, useValue: router }] }), fn);
+}
 
 const morceau = new TypeError('Failed to fetch dynamically imported module: https://x/chunk-ABCD2345.js');
 const safari = new TypeError('Importing a module script failed.');
@@ -90,7 +102,7 @@ describe('morceau absent (L52)', () => {
   });
 
   it('R6 — le gestionnaire ne lève pas pour une erreur sans rapport (stockage de la session de test)', () => {
-    expect(() => surEchecDeNavigation({ error: new Error('x'), url: '/a' })).not.toThrow();
+    expect(() => dansLeRouteur(true, () => surEchecDeNavigation({ error: new Error('x'), url: '/a' }))).not.toThrow();
   });
 
   it('R7 — navigateur hors ligne : pas de rechargement, pas de requête, pas de marque dans le stockage', async () => {
@@ -139,4 +151,29 @@ describe('morceau absent (L52)', () => {
       expect(recharger).not.toHaveBeenCalled();
     },
   );
+
+  describe('L291 — morceau encore absent à la première navigation : « Page indisponible », adresse gardée', () => {
+    it('première navigation, morceau absent → page indisponible, adresse visée dans la barre', () => {
+      expect(pageIndisponible({ error: morceau, url: '/romans' }, true)).toEqual({ vers: '/' + PAGE_INDISPONIBLE, adresse: '/romans' });
+      expect(pageIndisponible({ error: safari, url: '/units/x?y=1' }, true)).toEqual({ vers: '/page-indisponible', adresse: '/units/x?y=1' });
+    });
+
+    it('navigation suivante (une page est affichée) : rien, le visiteur reste sur sa page', () => {
+      expect(pageIndisponible({ error: morceau, url: '/romans' }, false)).toBeNull();
+    });
+
+    it('autre erreur, même à la première navigation : rien', () => {
+      expect(pageIndisponible({ error: new Error('HTTP 500'), url: '/romans' }, true)).toBeNull();
+    });
+
+    it('le gestionnaire rend une RedirectCommand sans changement d’adresse à la première navigation, rien ensuite', () => {
+      sessionStorage.setItem(RECHARGEMENT_CLE, String(Date.now())); // rechargement déjà fait : aucune requête HEAD
+      const r = dansLeRouteur(false, () => surEchecDeNavigation({ error: morceau, url: '/romans' }));
+      expect(r).toBeInstanceOf(RedirectCommand);
+      expect((r as RedirectCommand).navigationBehaviorOptions).toEqual({ skipLocationChange: true });
+      expect(dansLeRouteur(true, () => surEchecDeNavigation({ error: morceau, url: '/romans' }))).toBeUndefined();
+      sessionStorage.removeItem(RECHARGEMENT_CLE);
+    });
+  });
 });
+
