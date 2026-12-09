@@ -950,6 +950,11 @@
       "id": "L287",
       "title": "Fiche unité et Vidéos : les titres des vignettes s’affichent en entier",
       "status": "todo"
+    },
+    {
+      "id": "L291",
+      "title": "Page qui ne se charge pas : le codex le dit au lieu d'une page vide",
+      "status": "todo"
     }
   ]
 }
