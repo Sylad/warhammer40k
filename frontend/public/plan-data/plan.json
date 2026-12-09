@@ -945,6 +945,11 @@
       "status": "done",
       "started": "2026-12-03",
       "finished": "2026-12-03"
+    },
+    {
+      "id": "L287",
+      "title": "Fiche unité et Vidéos : les titres des vignettes s’affichent en entier",
+      "status": "todo"
     }
   ]
 }
