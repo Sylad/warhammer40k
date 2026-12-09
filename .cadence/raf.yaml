@@ -3350,6 +3350,7 @@ lots:
     title: "CI : jouer cadence analyse (5 outils, dont tsc-frontend-tests de L261) dans frontend-checks.yml, recette docs/analyse.md de cadence (npx cadence analyse --contre <commit avant le push>) — aujourd'hui un commit poussé hors cadence run peut ajouter une erreur de type dans un spec sans que rien ne rougisse (revue L261, 07-12). Mesure : une erreur de type neuve dans un spec rend la CI rouge"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-09, sha: 69a889d3e2ad4f6ddb385fbbad2eeaedb272edd1 }
     created: 2026-12-07
     review: { date: 2026-12-09, verdict: "conforme — revue auto 09-12 13 h 06 (.cadence/revues/warhammer40k-L289.md) : 29/29 verts ; mesure sur la vraie CI à confirmer au premier push", commit: 1033072ac172f9532dc719e8d7b491b864e0a2e8 }
     started: 2026-12-09
