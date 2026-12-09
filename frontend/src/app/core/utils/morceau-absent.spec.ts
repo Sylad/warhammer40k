@@ -5,14 +5,26 @@ import { describe, expect, it, vi } from 'vitest';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { RedirectCommand, Router, UrlTree } from '@angular/router';
 import {
-  PAGE_INDISPONIBLE, RECHARGEMENT_CLE, adresseDuMorceau, estMorceauAbsent, pageIndisponible, rechargerSiMorceauAbsent,
+  ATTENTE_RECHARGEMENT_MS, PAGE_INDISPONIBLE, RechargementEnCours, attendreLeRechargement, RECHARGEMENT_CLE, adresseDuMorceau, estMorceauAbsent, pageIndisponible, rechargerSiMorceauAbsent,
   surEchecDeNavigation,
 } from './morceau-absent';
 
 /** Lance `fn` dans un contexte d'injection dont le routeur a déjà navigué (`navigated`) ou non. */
-function dansLeRouteur<T>(navigated: boolean, fn: () => T): T {
+function dansLeRouteur<T>(navigated: boolean, fn: () => T, etat = new RechargementEnCours()): T {
   const router = { navigated, parseUrl: () => new UrlTree() };
-  return runInInjectionContext(Injector.create({ providers: [{ provide: Router, useValue: router }] }), fn);
+  return runInInjectionContext(Injector.create({
+    providers: [{ provide: Router, useValue: router }, { provide: RechargementEnCours, useValue: etat }],
+  }), fn);
+}
+
+/** La garde de « Page indisponible », avec l'état de rechargement donné. */
+function garde(etat: RechargementEnCours) {
+  return runInInjectionContext(Injector.create({ providers: [{ provide: RechargementEnCours, useValue: etat }] }),
+    () => attendreLeRechargement(null as never, null as never));
+}
+/** Résolue avec la valeur de `p`, ou 'en attente' si `p` ne l'est pas après les micro-tâches en cours. */
+async function etatDe(p: unknown): Promise<unknown> {
+  return Promise.race([p, new Promise((r) => setTimeout(() => r('en attente'), 0))]);
 }
 
 const morceau = new TypeError('Failed to fetch dynamically imported module: https://x/chunk-ABCD2345.js');
@@ -173,6 +185,54 @@ describe('morceau absent (L52)', () => {
       expect((r as RedirectCommand).navigationBehaviorOptions).toEqual({ skipLocationChange: true });
       expect(dansLeRouteur(true, () => surEchecDeNavigation({ error: morceau, url: '/romans' }))).toBeUndefined();
       sessionStorage.removeItem(RECHARGEMENT_CLE);
+    });
+  });
+
+  describe('L291 r1 — un rechargement lancé ne montre pas « Page indisponible » d’abord', () => {
+    it('le gestionnaire range la décision de rechargement pour la garde', async () => {
+      sessionStorage.setItem(RECHARGEMENT_CLE, String(Date.now())); // déjà rechargé : décision « pas de rechargement »
+      const etat = new RechargementEnCours();
+      dansLeRouteur(false, () => surEchecDeNavigation({ error: morceau, url: '/romans' }), etat);
+      expect(etat.decision).toBeInstanceOf(Promise);
+      expect(await etat.decision).toBe(false);
+      sessionStorage.removeItem(RECHARGEMENT_CLE);
+    });
+
+    it('visite directe (aucune décision) : la page s’affiche tout de suite', () => {
+      expect(garde(new RechargementEnCours())).toBe(true);
+    });
+
+    it('décision en cours : la page attend ; pas de rechargement → elle s’affiche', async () => {
+      const etat = new RechargementEnCours();
+      let decider!: (v: boolean) => void;
+      etat.decision = new Promise((r) => (decider = r));
+      const g = garde(etat);
+      expect(await etatDe(g)).toBe('en attente');
+      decider(false);
+      expect(await g).toBe(true);
+    });
+
+    it('rechargement lancé : la page n’est jamais activée (ni titre, ni alerte), le navigateur s’en va', async () => {
+      const etat = new RechargementEnCours();
+      etat.decision = Promise.resolve(true);
+      expect(await etatDe(garde(etat))).toBe('en attente');
+    });
+
+    it('requête HEAD qui ne répond pas : la page s’affiche au bout de ATTENTE_RECHARGEMENT_MS', async () => {
+      vi.useFakeTimers();
+      try {
+        const etat = new RechargementEnCours();
+        etat.decision = new Promise(() => undefined);
+        const g = garde(etat) as Promise<boolean>;
+        let fini: unknown = 'en attente';
+        void g.then((v) => (fini = v));
+        await vi.advanceTimersByTimeAsync(ATTENTE_RECHARGEMENT_MS - 1);
+        expect(fini).toBe('en attente');
+        await vi.advanceTimersByTimeAsync(1);
+        expect(fini).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 });

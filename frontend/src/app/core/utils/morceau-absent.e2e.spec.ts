@@ -5,7 +5,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
 import type { Browser, BrowserContext, Page, Request } from 'playwright-core';
-import { distState, startDistServer } from '../../../testing/dist-server';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { DIST, distState, startDistServer } from '../../../testing/dist-server';
 
 const { built, stale } = distState(['src/app/core/utils/morceau-absent.ts', 'src/app/app.config.ts', 'src/app/app.routes.ts', 'src/app/features/page-indisponible/page-indisponible.component.ts']);
 let chromium: typeof import('playwright-core').chromium | null = null;
@@ -110,6 +112,34 @@ describe.skipIf(!built || !chromium)('Morceau absent : rechargement seulement su
     expect(documents).toEqual(['/romans']);
     await page.locator('main h1', { hasText: 'Romans' }).waitFor();
     expect(page.url()).toBe(base + '/romans');
+  });
+
+  it('R9 (L291 r1) — arrivée directe, morceau de la page absent : rechargement sans « Page indisponible » montrée avant', async () => {
+    // Ancien index.html gardé, aucune marque de rechargement : la première navigation échoue, la requête HEAD
+    // confirme le 404 et la page recharge. Pendant ce temps, rien de « Page indisponible » (ni alerte, ni titre)
+    // ne doit apparaître : la garde de la page attend la décision.
+    const romans = readdirSync(DIST).find((f) => /^chunk-.*\.js$/.test(f) && readFileSync(join(DIST, f), 'utf8').includes('actions-haut'));
+    expect(romans, 'morceau de la page Romans').toBeTruthy();
+    ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addInitScript(() => {
+      const noter = () => {
+        if (document.querySelector('[data-testid="page-indisponible"]') || document.title.startsWith('Page indisponible')) {
+          sessionStorage.setItem('e2e.vu-indisponible', '1');
+        }
+      };
+      new MutationObserver(noter).observe(document, { subtree: true, childList: true, characterData: true });
+    });
+    const documents: string[] = [];
+    ctx.on('request', (r: Request) => {
+      if (r.resourceType() === 'document') documents.push(new URL(r.url()).pathname);
+    });
+    await ctx.route('**/' + romans, (route) => (documents.length < 2 ? route.fulfill({ status: 404, body: 'Not found' }) : route.fallback()));
+    const page = await ctx.newPage();
+    await page.goto(base + '/romans');
+    await page.locator('main h1', { hasText: 'Romans' }).waitFor();
+    expect(documents).toEqual(['/romans', '/romans']);
+    expect(page.url()).toBe(base + '/romans');
+    expect(await page.evaluate(() => sessionStorage.getItem('e2e.vu-indisponible'))).toBeNull();
   });
 
   it('R8 — le morceau répond 502 (passerelle en redémarrage) : pas de rechargement', async () => {

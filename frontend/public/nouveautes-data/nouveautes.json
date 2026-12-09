@@ -3,6 +3,23 @@
   "generated": "2026-12-08 13:11",
   "entries": [
     {
+      "slug": "2026-12-09-page-qui-ne-se-charge-pas-le-codex-le-dit",
+      "title": "Page qui ne se charge pas : le codex le dit au lieu d'une page vide",
+      "date": "2026-12-09",
+      "lots": [
+        "L291"
+      ],
+      "captures": [
+        "captures/l291-page-indisponible-1440.png",
+        "captures/l291-page-indisponible-telephone.png"
+      ],
+      "alts": [
+        "Page « Page indisponible » à 1440 px de large : l'adresse /romans est citée dans un encadré qui explique qu'une nouvelle version du codex vient sans doute d'être mise en ligne, suivi des boutons « Recharger la page » et « Retour à l'accueil »",
+        "La même page « Page indisponible » sur téléphone, à 390 px de large : titre, encadré qui cite /romans, puis les deux boutons côte à côte"
+      ],
+      "html": "<p>Juste après une mise à jour du codex, il arrivait qu'une page ouverte depuis un lien ou un favori ne puisse pas se charger, même après le rechargement automatique : l'adresse revenait alors à l'accueil, et rien ne s'affichait.</p>\n<p>Désormais, l'adresse demandée reste dans la barre du navigateur et la page « Page indisponible » le dit : elle cite la page visée, explique qu'une nouvelle version vient sans doute d'être mise en ligne, et propose « Recharger la page » ou « Retour à l'accueil ». Quand le codex est déjà en train de se recharger tout seul, ce message n'apparaît pas : on arrive directement sur la page voulue.</p>"
+    },
+    {
       "slug": "2026-12-09-fiche-unite-et-videos-les-titres-des-vignettes-s-affichent-en-entier",
       "title": "Fiche unité et Vidéos : les titres des vignettes s’affichent en entier",
       "date": "2026-12-09",

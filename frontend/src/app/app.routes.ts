@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { PageIndisponibleComponent } from './features/page-indisponible/page-indisponible.component';
-import { PAGE_INDISPONIBLE } from './core/utils/morceau-absent';
+import { PAGE_INDISPONIBLE, attendreLeRechargement } from './core/utils/morceau-absent';
 
 /**
  * L36 — `title` d'une fiche = son type, titre d'attente avant le nom de l'entité (voir
@@ -185,6 +185,8 @@ export const routes: Routes = [
         path: PAGE_INDISPONIBLE,
         title: 'Page indisponible',
         component: PageIndisponibleComponent,
+        // L291 r1 : rien n'est affiché tant que le rechargement se décide (pas d'alerte vue puis remplacée).
+        canActivate: [attendreLeRechargement],
       },
       // L236/t4 : une adresse inconnue garde son adresse et dit « Page introuvable » (plus de repli
       // silencieux vers /factions). `introuvable` : titre du document posé par PageTitleStrategy.

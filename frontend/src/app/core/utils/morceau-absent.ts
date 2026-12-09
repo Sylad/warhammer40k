@@ -8,8 +8,8 @@
  * donc que hors mode hors ligne, et après qu'une requête HEAD a confirmé le 404 du morceau (Safari ne
  * donne pas son adresse : c'est la page visée qui est interrogée, elle doit répondre).
  */
-import { inject } from '@angular/core';
-import { RedirectCommand, Router } from '@angular/router';
+import { Injectable, inject } from '@angular/core';
+import { CanActivateFn, RedirectCommand, Router } from '@angular/router';
 
 /** L291 — chemin (sans « / ») de la page « Page indisponible », chargée avec l'application. */
 export const PAGE_INDISPONIBLE = 'page-indisponible';
@@ -122,7 +122,9 @@ function stockage(): Storage | null {
 export function surEchecDeNavigation(echec: { error: unknown; url: string }): RedirectCommand | void {
   const router = inject(Router);
   const premiere = !router.navigated;
-  void rechargerSiMorceauAbsent(echec.error, echec.url, (url) => globalThis.location.assign(url)).catch(() => undefined);
+  const decision = rechargerSiMorceauAbsent(echec.error, echec.url, (url) => globalThis.location.assign(url))
+    .catch(() => false);
+  inject(RechargementEnCours).decision = decision;
   const redirection = pageIndisponible(echec, premiere);
   if (redirection) return new RedirectCommand(router.parseUrl(redirection.vers), { skipLocationChange: true });
 }
@@ -135,3 +137,28 @@ export function pageIndisponible(
   if (!premiereNavigation || !estMorceauAbsent(echec.error)) return null;
   return { vers: '/' + PAGE_INDISPONIBLE, adresse: echec.url };
 }
+
+/**
+ * L291 r1 — la décision de rechargement de la dernière navigation échouée (requête HEAD en cours) :
+ * vrai si la page part se recharger. Lue par la garde de « Page indisponible ».
+ */
+@Injectable({ providedIn: 'root' })
+export class RechargementEnCours {
+  decision: Promise<boolean> | null = null;
+}
+
+/** Au-delà, la requête HEAD qui ne répond pas ne retient plus la page : on dit qu'elle est indisponible. */
+export const ATTENTE_RECHARGEMENT_MS = 4_000;
+
+/**
+ * L291 r1 — garde de « Page indisponible » : tant que le rechargement est en train d'être décidé, la page
+ * n'est pas activée (ni titre, ni annonce, ni alerte) ; si la page part se recharger, elle ne l'est jamais
+ * (la promesse ne se résout pas, le navigateur quitte la page). Sans rechargement, ou au bout de
+ * `ATTENTE_RECHARGEMENT_MS`, elle s'affiche. Visite directe : aucune décision, elle s'affiche tout de suite.
+ */
+export const attendreLeRechargement: CanActivateFn = () => {
+  const decision = inject(RechargementEnCours).decision;
+  if (!decision) return true;
+  const delai = new Promise<boolean>((r) => setTimeout(() => r(false), ATTENTE_RECHARGEMENT_MS));
+  return Promise.race([decision, delai]).then((recharge) => (recharge ? new Promise<boolean>(() => undefined) : true));
+};
