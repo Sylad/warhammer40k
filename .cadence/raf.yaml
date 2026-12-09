@@ -3373,6 +3373,7 @@ lots:
     estimate: 1
     visible: true
     created: 2026-12-09
+    review: { date: 2026-12-09, verdict: conforme — revue auto f2fe601 (.cadence/revues/warhammer40k-L291.md), commit: 4f16dc78e2b1d5b20c77a5e673a4ba111ac90d74 }
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
