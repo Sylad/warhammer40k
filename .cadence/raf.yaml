@@ -3340,6 +3340,7 @@ lots:
     estimate: 0.25
     visible: true
     created: 2026-12-05
+    review: { date: 2026-12-09, verdict: conforme — revue auto 2639e7e (.cadence/revues/warhammer40k-L287.md à la racine du dossier parent), commit: 2639e7e34385d494c00540554704c55310352064 }
   - id: L288
     title: "Romans à 390 px : « Voir l'ordre de lecture » fait défiler de 3253 px (QA de L236/t5 du 06-12, tmp/qa-l236-t5/rapport.md) — revue UX à faire"
     status: done
