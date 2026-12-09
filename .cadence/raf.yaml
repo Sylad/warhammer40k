@@ -3242,6 +3242,7 @@ lots:
     title: "Attentes QA de /gallery périmées (QA du 02-12, tmp/lead/qa-warhammer-bfe83d1.md) : docs/qa/expectations.md attend « 39 œuvres et 20 artistes », le site en montre 38 (retrait du 40K Core Book, L146) et 4 artistes ; tirer ces nombres de la source des données ou les mettre à jour, et retirer le tri « Populaires » disparu"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-09, sha: 71a2e75db8e96bdb8287cee2fce4446c48af4815 }
     created: 2026-12-02
     review: { date: 2026-12-08, verdict: "conforme revue auto 08-12 18 h 19 (.cadence/revues/warhammer40k-L277.md) : 0 majeur, 2 mineurs (total lié au volume de prod, ♥ sans garde)", commit: a106ac408497ae4250d2191148392929c85e9708 }
     started: 2026-12-08
@@ -3269,6 +3270,7 @@ lots:
     title: Angular 21 puis 22 et @nestjs/cli 12, puis retrait des overrides de sécurité (glob, minimatch, tar) posés par L279
     status: done
     estimate: 1
+    delivered: { date: 2026-12-09, sha: 71a2e75db8e96bdb8287cee2fce4446c48af4815 }
     created: 2026-12-02
     review: { date: 2026-12-09, verdict: "conforme revue auto 08 h 18 indécise faute de tests sur Angular 22 ; porte complète rejouée par le lead le 09-12 sur dépendances réinstallées (Angular 22.3.2) : build, e2e et tests verts. Deux mineurs repris en lot de suite.", commit: c88be1b3a338d00134892d025af32303ac517eab }
     started: 2026-12-09
@@ -3318,6 +3320,7 @@ lots:
     title: "docs/qa/expectations.md : ajouter les fiches /subfactions/:id, /lore/primarchs/:id, /lore/timeline/:id et les fiches ships, saints, titans, equipment (absentes, vu à la QA de L234 le 04-12)"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-09, sha: 71a2e75db8e96bdb8287cee2fce4446c48af4815 }
     created: 2026-12-04
     review: { date: 2026-12-08, verdict: "conforme revue auto 19 h 36 : 35 tests verts, attendus QA conformes aux gabarits ; docs et tests seuls, rien à déployer", commit: c37de3249a74b403948ddb11e173a9ad96f95369 }
     started: 2026-12-08
