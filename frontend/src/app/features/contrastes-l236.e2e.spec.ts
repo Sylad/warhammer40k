@@ -19,6 +19,7 @@ const { built, stale } = distState([
   'src/styles.scss',
   'src/styles/_videos-chaines.scss',
   'src/app/features/videos/videos.component.scss',
+  'src/app/features/unit-detail/unit-detail.component.scss',
   'src/app/features/lore-galaxy/lore-galaxy.component.scss',
   'src/app/features/lore-galaxy/lore-galaxy.component.ts',
   'src/app/features/series/series.component.scss',
@@ -52,12 +53,18 @@ const CIBLES: Cible[] = [
   { route: '/', sel: '.hero-content .eyebrow', seuil: 4.5 },
   { route: '/lore/civilians', sel: '.figure-zoom', seuil: 3, max: 6 },
   { route: '/lore/chaos-gods', sel: '.notable-zoom', seuil: 3, max: 8 },
+  // L287 : titres de la galerie liée passés à la ligne — chaque ligne, la première comprise, sur le fond sombre.
+  { route: '/units/sm-calgar', sel: '.art-thumb-title', seuil: 4.5, attente: '.art-thumb-title' },
 ];
 
 /** Image blanche servie à la place de toute image du wiki (aucune requête externe). */
 async function imagesBlanches(page: Page): Promise<void> {
   await page.route('**/api/wiki-image**', (r) =>
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ imageUrl: 'https://image.test/blanc.svg' }) }),
+  );
+  // L287 : œuvres du seed (galerie liée de la fiche unité), servies par le wiki en adresse directe.
+  await page.route('https://static.wikia.nocookie.net/**', (r) =>
+    r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="100%" height="100%" fill="#fff"/></svg>' }),
   );
   await page.route('https://image.test/**', (r) =>
     r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="100%" height="100%" fill="#fff"/></svg>' }),
@@ -74,6 +81,18 @@ async function mesurer(page: Page, sel: string, max: number, voisins?: string): 
     const loc = page.locator(sel).nth(k);
     if (!(await loc.isVisible())) continue;
     await loc.scrollIntoViewIfNeeded();
+    // L287 : dans une colonne collée plus haute que la fenêtre (fiche unité), scrollIntoView laisse l'élément sous la
+    // fenêtre ; la page défile jusqu'à ce qu'il y entre (la colonne ne remonte qu'en butée de son conteneur).
+    await loc.evaluate(async (el) => {
+      for (let i = 0; i < 40; i++) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom <= innerHeight && r.top >= 0) return;
+        const avant = scrollY;
+        scrollBy(0, r.bottom > innerHeight ? r.bottom - innerHeight + 8 : r.top - 8);
+        await new Promise((ok) => requestAnimationFrame(ok));
+        if (scrollY === avant) return;
+      }
+    });
     await page.waitForTimeout(150);
     // couleur du texte composée de l'opacité des ancêtres, rectangles du texte (fenêtre), puis texte transparent
     const info = await loc.evaluate((el) => {
@@ -151,7 +170,7 @@ describe.skipIf(!built || !chromium)('contrastes C5 mesurés par pixels (navigat
   });
 
   for (const width of [1440, 390]) {
-    it(`${width} px : Segmenta, chaînes, « terminé », types de chapitre, sur-titre de l'accueil, héros des Vidéos ≥ 4,5:1 (titre 3:1) ; icônes ⛶ ≥ 3:1`, async () => {
+    it(`${width} px : Segmenta, chaînes, « terminé », types de chapitre, sur-titre de l'accueil, héros des Vidéos, galerie liée de la fiche unité ≥ 4,5:1 (titre 3:1) ; icônes ⛶ ≥ 3:1`, async () => {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const ecarts: string[] = [];
       const releves: string[] = [];

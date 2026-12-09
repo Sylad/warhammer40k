@@ -115,6 +115,8 @@ const E2E_FICHIERS = [
   // L288 : actions rapides de /romans sans bond — au-dessus de la liste empilée (390, 768, 1280 à 200 %), ni défilement
   // ni saut du bouton au clic (3253 px à 390 px avant), ni décalage de 42 px de la colonne à 1440 px.
   path.resolve(__dirname, 'src/app/features/series/romans-actions-l288.e2e.spec.ts'),
+  // L287 : titres de la galerie liée (fiche unité) et des vidéos récentes entiers, sans ellipse (1440, 390, 320 px ; 100 et 200 %).
+  path.resolve(__dirname, 'src/app/features/titres-vignettes-l287.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

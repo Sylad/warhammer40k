@@ -612,9 +612,8 @@
     .recent-row .rr-title {
       flex: 1;
       min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      /* L287 : titre entier, à la ligne — l'ellipse le rognait sans autre moyen de le lire. */
+      overflow-wrap: break-word;
     }
     .recent-row small { color: var(--muted); white-space: nowrap; }
 

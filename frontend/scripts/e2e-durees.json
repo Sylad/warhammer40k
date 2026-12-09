@@ -38,6 +38,7 @@
     "src/app/features/contrastes-l236.e2e.spec.ts": 33,
     "src/app/features/cibles-24-l236.e2e.spec.ts": 23,
     "src/app/features/series/romans-actions-l288.e2e.spec.ts": 20,
+    "src/app/features/titres-vignettes-l287.e2e.spec.ts": 6,
     "src/app/features/subfaction-detail/subfaction-bandeau-l98.e2e.spec.ts": 21,
     "src/app/features/gallery/gallery-contenu-d-abord-l148.e2e.spec.ts": 20,
     "src/app/layout/main-layout/search-hint-balayage-police-18.e2e.spec.ts": 19,

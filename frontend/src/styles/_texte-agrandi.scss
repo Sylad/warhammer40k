@@ -92,11 +92,10 @@ app-main-layout.texte-plus-grand #contenu app-gallery {
 
 /* Fiche unité — au téléphone, les Informations clés restaient sur deux colonnes avec leurs icônes : 37 px pour
    « ALLÉGEANCE », une à deux lettres par ligne. Une colonne, comme une liste. La galerie liée passe sur une
-   colonne et ses titres passent à la ligne au lieu d'être rognés. */
+   colonne (ses titres passent à la ligne à toute taille depuis L287). */
 app-main-layout.contenu-600 #contenu app-unit-detail .sp-info-rows { grid-template-columns: minmax(0, 1fr); }
 app-main-layout.texte-plus-grand #contenu app-unit-detail {
   .art-grid { grid-template-columns: minmax(0, 1fr); }
-  .art-thumb-title { white-space: normal; text-overflow: clip; }
 }
 
 /* Vidéos — mêmes bascules que les media queries de 1220 et 760 px (videos.component.scss) : à 200 % et 768 px, la
@@ -116,10 +115,10 @@ app-main-layout.contenu-760 #contenu app-videos {
   .video-grid, .channel-grid { grid-template-columns: 1fr; }
   .section-head { flex-direction: column; align-items: flex-start; }
 }
-/* Noms et descriptions des chaînes, titres des vidéos récentes : à la ligne, jamais rognés (« Frenc… ») ; la
+/* Noms et descriptions des chaînes : à la ligne, jamais rognés (« Frenc… ») — titres des vidéos récentes : à toute taille depuis L287 ; la
    pastille de langue reste d'un bloc (« F/R »). */
 app-main-layout.texte-plus-grand #contenu app-videos {
-  .ch-info :is(strong, span), .recent-row .rr-title { white-space: normal; overflow: visible; text-overflow: clip; }
+  .ch-info :is(strong, span) { white-space: normal; overflow: visible; text-overflow: clip; }
   .lang { overflow-wrap: normal; white-space: nowrap; }
   /* Liste « Trier par » (L255, WCAG 1.4.4) : à 320 px, « Tri : recommandées » (265 px) dans 213 px de contenu était
      coupé à « Tri : recommand » ; en texte agrandi, la valeur passe à la ligne et la liste grandit avec elle. */

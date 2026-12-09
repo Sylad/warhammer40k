@@ -620,17 +620,17 @@
       left: 0;
       right: 0;
       bottom: 0;
-      padding: 6px 8px 5px;
-      background: linear-gradient(180deg, transparent 0%, rgba(5, 4, 3, 0.92) 70%);
+      /* L287 : le fondu tient dans les 14 px du haut ; tout le texte, sur une ligne ou plusieurs, est sur le fond sombre. */
+      padding: 14px 8px 5px;
+      background: linear-gradient(180deg, transparent 0, rgba(5, 4, 3, 0.92) 14px);
       color: var(--gold-bright);
       font-family: var(--serif);
       font-size: 0.75rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      /* L287 : titre entier, à la ligne — l'ellipse le rognait sans autre moyen de le lire (l'infobulle est le crédit). */
+      overflow-wrap: break-word;
     }
 
     .sp-quote { padding: 22px; }
