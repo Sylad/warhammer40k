@@ -112,6 +112,9 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/contrastes-l236.e2e.spec.ts'),
   // L236/t6 : cibles d'au moins 24 × 24 px (hors liens en ligne) sur les 30 pages de la revue, à 1440, 390 et 320 px.
   path.resolve(__dirname, 'src/app/features/cibles-24-l236.e2e.spec.ts'),
+  // L288 : actions rapides de /romans sans bond — au-dessus de la liste empilée (390, 768, 1280 à 200 %), ni défilement
+  // ni saut du bouton au clic (3253 px à 390 px avant), ni décalage de 42 px de la colonne à 1440 px.
+  path.resolve(__dirname, 'src/app/features/series/romans-actions-l288.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

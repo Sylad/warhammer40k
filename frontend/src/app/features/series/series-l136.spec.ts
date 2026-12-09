@@ -235,28 +235,57 @@ describe('Romans — corrections de la revue UX (L136)', () => {
     expect(document.activeElement).toBe(bloc);
   });
 
-  it('M3 — empilé, le retour à la liste fait défiler et met le focus sur le bloc qui contient la note ET la liste', async () => {
+  // L288 : les actions sont au-dessus de la liste quand elle est empilée ; le bloc est déjà en vue, la page ne défile
+  // plus d'un bond jusqu'à son haut (3253 px à 390 px avant L288). Une demi-fenêtre au plus s'il commence tout en bas.
+  it('M3 / L288 — empilé, le focus va au bloc qui contient la note ET la liste, sans défilement quand il est en vue', async () => {
     const scroll = stacked();
-    const f = await render(of(list));
-    action(f, 'Continuer').click();
-    await tick(f);
-    const bloc = document.activeElement as HTMLElement;
-    expect(scroll).toHaveBeenCalled();
-    expect(scroll.mock.contexts.at(-1)).toBe(bloc);
-    expect(bloc.contains($(f, '.continue-note'))).toBe(true);
-    expect(bloc.contains($(f, '#liste-series'))).toBe(true);
-    expect(bloc.getAttribute('tabindex')).toBe('-1');
+    const scrollBy = vi.fn();
+    vi.stubGlobal('scrollBy', scrollBy);
+    try {
+      const f = await render(of(list));
+      action(f, 'Continuer').click();
+      await tick(f);
+      const bloc = document.activeElement as HTMLElement;
+      expect(bloc).toBe($(f, '#bloc-series'));
+      expect(bloc.contains($(f, '.continue-note'))).toBe(true);
+      expect(bloc.contains($(f, '#liste-series'))).toBe(true);
+      expect(bloc.getAttribute('tabindex')).toBe('-1');
+      expect(scroll).not.toHaveBeenCalled();
+      expect(scrollBy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it('M3 — « Voir l’ordre de lecture » : même bloc', async () => {
-    const scroll = stacked();
+  it('M3 / L288 — « Voir l’ordre de lecture » : même bloc, qui porte la note de l’ordre', async () => {
+    stacked();
     const f = await render(of(list));
     action(f, 'ordre de lecture').click();
     await tick(f);
     const bloc = document.activeElement as HTMLElement;
-    expect(scroll.mock.contexts.at(-1)).toBe(bloc);
-    expect(bloc).not.toBe($(f, '#liste-series'));
+    expect(bloc).toBe($(f, '#bloc-series'));
+    expect(bloc.contains($(f, '.sort-note'))).toBe(true);
     expect(bloc.contains($(f, '#liste-series'))).toBe(true);
+  });
+
+  it('L288 — empilé, bloc presque sous la fenêtre : il vient à mi-hauteur, pas jusqu’au haut', async () => {
+    stacked();
+    const scrollBy = vi.fn();
+    vi.stubGlobal('scrollBy', scrollBy);
+    try {
+      const f = await render(of(list));
+      const bloc = $(f, '#bloc-series')!;
+      const haut = innerHeight - 10; // 10 px du bloc visibles en bas de la fenêtre
+      bloc.getBoundingClientRect = () => ({ top: haut, bottom: haut + 3000, left: 0, right: 0, width: 0, height: 3000, x: 0, y: haut, toJSON: () => ({}) });
+      action(f, 'ordre de lecture').click();
+      await tick(f);
+      expect(document.activeElement).toBe(bloc);
+      expect(scrollBy).toHaveBeenCalledTimes(1);
+      const d = (scrollBy.mock.calls[0][0] as { top: number }).top;
+      expect(d).toBe(Math.round(haut - innerHeight / 2));
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   const popular = (f: ComponentFixture<unknown>) => $$(f, '.panel').find((p) => p.querySelector('.panel-title')?.textContent?.includes('populaires'))!;

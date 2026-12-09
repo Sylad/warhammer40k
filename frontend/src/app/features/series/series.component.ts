@@ -1,59 +1,20 @@
 import { Component, ElementRef, Injector, afterNextRender, inject, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WarhammerService } from '../../core/services/warhammer.service';
 import type { Serie, SerieBadge } from '../../core/models/models';
+import { ALPHABET, BADGE_LABELS, HERO_QUERY, PAGE_SIZE, SERIES_WIKI, TABS, type SortKey, type TabKey } from './series-constantes';
 import type { LightboxState } from '../../shared/components/figure-lightbox/figure-lightbox.component';
 import { SeriesCoverViewerComponent } from './series-cover-viewer.component';
 import { LoadErrorComponent } from '../../shared/components/load-error/load-error.component';
 import { toSafeSignal } from '../../shared/safe-signal';
-
-const SERIES_WIKI: Record<string, string> = {
-  'heresie-horus':    'Horus Heresy Warhammer 40k',
-  'fantomes-gaunt':   "Gaunt's Ghosts Tanith First and Only",
-  'eisenhorn':        'Eisenhorn Inquisitor Warhammer 40k',
-  'ravenor':          'Ravenor Inquisitor Warhammer 40k',
-  'bequin':           'Bequin Magos Inquisition Warhammer',
-  'ciaphas-cain':     'Ciaphas Cain Commissar Warhammer',
-  'night-lords':      'Night Lords Chaos Space Marines',
-  'ahriman':          'Ahriman Thousand Sons Warhammer',
-  'ultramarines':     'Ultramarines Space Marines Graham McNeill',
-  'space-wolves':     'Space Wolves Fenris Warhammer',
-  'mechanicum':       'Mechanicum Adeptus Mechanicus Warhammer',
-};
-
-const HERO_QUERY = 'Black Library gothic warhammer 40k';
-
-const ALPHABET = ['#','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
-
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'all',      label: 'Toutes les séries' },
-  { key: 'library',  label: 'Ma bibliothèque' },
-  { key: 'order',    label: 'Ordre de lecture' },
-  { key: 'tbr',      label: 'À lire' },
-];
-
-type TabKey = 'all' | 'library' | 'order' | 'tbr';
-type SortKey = 'az' | 'count' | 'progression';
-
-const BADGE_LABELS: Record<SerieBadge, string> = {
-  'Fondamental':       'Essentiel pour comprendre le lore',
-  'Inquisition':       'Intrigues, enquêtes et secrets',
-  'Space Marines':     'Fils de l\'Empereur',
-  'Garde Impériale':   'Soldats et batailles',
-  'Adeptus Sororitas': 'Sœurs de Bataille',
-  'Aventure':          'Aventures et explorations',
-  'Papier':            'Disponible en édition papier',
-  'Audible':           'Disponible en livre audio',
-  'FR':                'Disponible en français',
-  'EN':                'Disponible en anglais',
-};
-
-const PAGE_SIZE = 8;
+import { defilementSelonPreference } from '../../core/utils/section-anchor';
+import { couperAncrage } from '../../core/utils/focus-au-plus-pres';
 
 @Component({
   selector: 'app-series',
   standalone: true,
-  imports: [FormsModule, SeriesCoverViewerComponent, LoadErrorComponent],
+  imports: [FormsModule, NgTemplateOutlet, SeriesCoverViewerComponent, LoadErrorComponent],
   template: `
     <section class="romans-page">
 
@@ -106,16 +67,14 @@ const PAGE_SIZE = 8;
           <label class="t-label" for="tri-series">Trier par</label>
           <div class="select-wrap">
             <select id="tri-series" [ngModel]="sort()" (ngModelChange)="sort.set($event)"
-                    [disabled]="activeTab() === 'order'">
+                    [disabled]="activeTab() === 'order'"
+                    [attr.aria-describedby]="activeTab() === 'order' ? 'note-ordre' : null">
               <option value="az">A — Z</option>
               <option value="count">Nombre de livres</option>
               <option value="progression">Progression</option>
             </select>
             <span class="caret">▾</span>
           </div>
-          @if (activeTab() === 'order') {
-            <span class="sort-note">L'ordre de lecture suit la chronologie : les séries sont classées par époque.</span>
-          }
         </div>
 
         <div class="t-block letter-block">
@@ -133,11 +92,20 @@ const PAGE_SIZE = 8;
 
       </div>
 
+      <!-- L288 : colonne latérale sous la liste (≤ 1100 px), les actions rapides passent au-dessus de la liste
+           qu'elles changent — sous la liste, elles étaient ~3000 px plus bas et ramenaient la page d'un bond. -->
+      <div class="actions-haut" role="group" aria-label="Actions rapides">
+        <ng-container [ngTemplateOutlet]="actionsRapides" />
+      </div>
+
       <!-- LAYOUT (main + sidebar) -->
       <div class="layout">
 
         <!-- MAIN -->
         <div class="main" id="bloc-series" tabindex="-1" role="group" aria-label="Séries affichées">
+          @if (activeTab() === 'order') {
+            <p class="sort-note" id="note-ordre">L'ordre de lecture suit la chronologie : les séries sont classées par époque.</p>
+          }
           @if (continuing() && statsAvailable()) {
             <p class="continue-note">
               Séries commencées et non terminées@if (sort() === 'progression') {, les plus avancées d'abord}.
@@ -255,20 +223,9 @@ const PAGE_SIZE = 8;
             <div class="prog-total">Total : {{ stat(progressionStats().total) }} romans</div>
           </div>
 
-          <div class="panel">
+          <div class="panel actions-panel">
             <h4 class="panel-title">Actions rapides</h4>
-            <ul class="link-list">
-              <li>
-                <button type="button" (click)="showReadingOrder()">
-                  <span class="li-ico">≡</span>Voir l'ordre de lecture<span class="li-arrow">›</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" (click)="showInProgress()">
-                  <span class="li-ico">▶</span>Continuer ma lecture<span class="li-arrow">›</span>
-                </button>
-              </li>
-            </ul>
+            <ng-container [ngTemplateOutlet]="actionsRapides" />
           </div>
 
           <div class="panel">
@@ -303,6 +260,21 @@ const PAGE_SIZE = 8;
         </aside>
       </div>
     </section>
+
+    <ng-template #actionsRapides>
+      <ul class="link-list">
+        <li>
+          <button type="button" (click)="showReadingOrder()">
+            <span class="li-ico">≡</span>Voir l'ordre de lecture<span class="li-arrow">›</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" (click)="showInProgress()">
+            <span class="li-ico">▶</span>Continuer ma lecture<span class="li-arrow">›</span>
+          </button>
+        </li>
+      </ul>
+    </ng-template>
 
     <app-series-cover-viewer [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)" />
   `,
@@ -510,6 +482,7 @@ export class SeriesComponent {
   }
 
   showReadingOrder(): void {
+    this.sansAncrage();
     this.selectTab('order');
     this.selectedLetter.set(null);
     this.visibleCount.set(PAGE_SIZE);
@@ -517,6 +490,7 @@ export class SeriesComponent {
   }
 
   showInProgress(): void {
+    this.sansAncrage();
     this.selectTab('library');
     this.continuing.set(true);
     this.sort.set('progression');
@@ -526,19 +500,36 @@ export class SeriesComponent {
   }
 
   /**
-   * Dès que la colonne latérale passe sous la liste (≤ 1100 px), l'action rapide ramène au bloc qui
-   * contient la note et la liste (pas à la seule liste : la note passerait sous l'en-tête) et y place le focus.
+   * L288 : la liste change entièrement (autre onglet, autre ordre) ; l'ancrage de défilement de Chromium y suivait une
+   * carte et faisait défiler la page (12 px à 1440 px) sans que rien de ce qu'on regardait soit resté. Coupé le temps du
+   * rendu, comme les filtres de la galerie et des vidéos (L239, L273).
    */
-  private backToList(): void {
-    if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 1100px)').matches) return;
-    this.focusBlock(true);
+  private sansAncrage(): void {
+    const remettre = couperAncrage();
+    afterNextRender(() => requestAnimationFrame(remettre), { injector: this.injector });
   }
 
-  private focusBlock(scroll: boolean): void {
+  /**
+   * Colonne latérale sous la liste (≤ 1100 px, ou texte agrandi : `contenu-1100`) : le focus passe au bloc qui contient
+   * la note et la liste (WCAG 2.4.3). L288 : les actions sont alors juste au-dessus de ce bloc — plus de bond jusqu'à son
+   * haut (3253 px à 390 px avant). La page ne bouge que si le bloc commence dans le dernier tiers de la fenêtre (bouton
+   * pressé tout en bas) : elle défile alors juste assez pour le poser à mi-hauteur, le bouton restant à l'écran.
+   */
+  private backToList(): void {
+    const empile = this.host.nativeElement.closest('.contenu-1100') !== null
+      || (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1100px)').matches);
+    if (empile) this.focusBlock(true);
+  }
+
+  private focusBlock(montrer: boolean): void {
     afterNextRender(() => {
       const block = this.host.nativeElement.querySelector<HTMLElement>('#bloc-series');
-      if (scroll) block?.scrollIntoView({ block: 'start' });
-      block?.focus({ preventScroll: true });
+      if (!block) return;
+      block.focus({ preventScroll: true });
+      if (!montrer) return;
+      const haut = block.getBoundingClientRect().top;
+      const h = window.innerHeight;
+      if (haut > h * (2 / 3)) window.scrollBy({ top: Math.round(haut - h / 2), behavior: defilementSelonPreference() });
     }, { injector: this.injector });
   }
 

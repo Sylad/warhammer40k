@@ -152,6 +152,8 @@ app-main-layout.contenu-1100 #contenu app-series {
   .layout, .hero, .toolbar { grid-template-columns: minmax(0, 1fr); }
   .sidebar { position: static; }
   .hero-image { display: none; }
+  .actions-haut { display: block; }
+  .actions-panel { display: none; }
 }
 app-main-layout.texte-plus-grand #contenu app-series {
   /* Index alphabétique : ronds de 30 px, la lettre doublée n'y tenait plus (« M », « W » ramenés à 17 px). */

@@ -134,7 +134,8 @@ describe('Romans — retour à la liste (L5/t6)', () => {
     $$(f, '.link-list button')[0].click();
     await tick(f);
     expect(document.activeElement).toBe($(f, '#bloc-series'));
-    expect(scroll).toHaveBeenCalled();
+    // L288 : les actions sont au-dessus de la liste empilée, le bloc est en vue : plus de défilement jusqu'à son haut.
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   it('t6 — « Continuer ma lecture » fait de même', async () => {

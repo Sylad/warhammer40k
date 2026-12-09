@@ -183,7 +183,6 @@
     .select-wrap select:focus { border-color: rgba(201, 162, 74, 0.55); }
     .select-wrap select:focus-visible { outline: 2px solid var(--gold-light, #f0d276); outline-offset: 2px; }
     .select-wrap select:disabled { opacity: 0.5; cursor: not-allowed; }
-    .sort-note { font-size: 0.75rem; line-height: 1.4; color: rgba(232, 222, 202, 0.7); }
     .caret {
       position: absolute;
       right: 12px;
@@ -312,6 +311,14 @@
     .card-epoque {
       font-size: 0.75rem;
       color: rgba(240, 210, 118, 0.85);
+    }
+    /* L288 : note de l'ordre de lecture en tête du bloc de la liste, comme celle de « Continuer » — dans la barre
+       d'outils, elle décalait de 42 px tout ce qui suit (colonne latérale comprise) à chaque changement d'onglet. */
+    .sort-note {
+      margin: 0 0 14px;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      color: rgba(232, 222, 202, 0.8);
     }
     .continue-note {
       display: flex;
@@ -658,9 +665,19 @@
     .legend-desc { flex: 1 1 6rem; min-width: 0; line-height: 1.4; }
 
     /* Responsive */
+    /* L288 : actions rapides au-dessus de la liste quand la colonne latérale passe dessous (≤ 1100 px). */
+    .actions-haut { display: none; margin: 0 0 18px; }
+    .actions-haut .link-list { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+    .actions-haut .link-list li { flex: 1 1 14rem; border: 1px solid rgba(201, 162, 74, 0.25); border-radius: 4px; }
+    .actions-haut .link-list li:last-child { border: 1px solid rgba(201, 162, 74, 0.25); }
+    .actions-haut .link-list button { min-height: 44px; padding: 8px 14px; font-size: 0.875rem; }
+    .actions-haut .link-list button:hover { padding-left: 14px; }
+
     @media (max-width: 1100px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
+      .actions-haut { display: block; }
+      .actions-panel { display: none; }
       .hero { grid-template-columns: minmax(0, 1fr); }
       .hero-image { display: none; }
       .toolbar { grid-template-columns: 1fr; }
