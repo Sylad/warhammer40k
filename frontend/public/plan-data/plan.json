@@ -959,6 +959,21 @@
       "status": "done",
       "started": "2026-12-09",
       "finished": "2026-12-09"
+    },
+    {
+      "id": "L293",
+      "title": "Une vidéo et trois illustrations manquantes remplacées",
+      "status": "todo"
+    },
+    {
+      "id": "L294",
+      "title": "Sur téléphone, les onglets d'une unité montrent tout de suite leur contenu",
+      "status": "todo"
+    },
+    {
+      "id": "L295",
+      "title": "Actualités vérifiées de nouveau",
+      "status": "todo"
     }
   ]
 }
