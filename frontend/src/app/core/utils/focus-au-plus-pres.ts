@@ -8,20 +8,32 @@ import { defilementSelonPreference } from './section-anchor';
  * défiler la page de 506 à 531 px, « Charger plus de vidéos » de 522 px. Ici le focus est posé sans défilement, puis la
  * page défile du strict nécessaire pour que l'élément soit entier dans la fenêtre, sous la barre du haut
  * (`scroll-padding-top`) — WCAG 2.4.11 — et rien du tout s'il l'est déjà. Plus haut que la place : son haut sous la barre.
+ * `collant` (L236/t7) : barre de la page qui reste collée sous celle du haut et couvrirait l'élément.
  */
-export function focusAuPlusPres(el: HTMLElement | null | undefined): void {
+export function focusAuPlusPres(el: HTMLElement | null | undefined, collant?: HTMLElement | null): void {
   if (!el?.isConnected) return;
   el.focus({ preventScroll: true });
-  const d = ecartAuPlusPres(el.getBoundingClientRect());
+  const d = ecartAuPlusPres(el.getBoundingClientRect(), Math.max(margeHaute(), basCollant(collant)));
   if (d !== 0) window.scrollBy({ top: d, behavior: defilementSelonPreference() });
+}
+
+/** Bas de la barre du haut (`scroll-padding-top`). */
+function margeHaute(): number {
+  return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+}
+
+/** Bas (px dans la fenêtre) d'un élément `position: sticky` une fois collé, plus 8 px ; 0 s'il ne colle pas (téléphone). */
+function basCollant(el: HTMLElement | null | undefined): number {
+  if (!el) return 0;
+  const { position, top } = getComputedStyle(el);
+  return position === 'sticky' ? (parseFloat(top) || 0) + el.offsetHeight + 8 : 0;
 }
 
 /**
  * Défilement minimal (px, positif vers le bas) qui met la boîte `r` entière dans la fenêtre, sous la barre du haut ;
  * 0 si elle y est déjà (±1 px). Une boîte plus haute que la place y est posée par son haut.
  */
-export function ecartAuPlusPres(r: { top: number; bottom: number }): number {
-  const marge = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+export function ecartAuPlusPres(r: { top: number; bottom: number }, marge = margeHaute()): number {
   const bas = window.innerHeight;
   if (r.top >= marge - 1 && r.bottom <= bas + 1) return 0;
   let d = r.bottom > bas ? r.bottom - bas : 0;

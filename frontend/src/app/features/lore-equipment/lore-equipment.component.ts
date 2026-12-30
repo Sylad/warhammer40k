@@ -91,7 +91,7 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
     <div role="status">
       @if (items().length > 0 && filtered().length === 0) {
         <div class="empty">
-          <p>Aucune pièce ne correspond à {{ filtresActifs() }}.</p>
+          <p>Aucune pièce ne correspond {{ filtresActifs() }}.</p>
           <button type="button" class="filter" data-testid="effacer-etat-vide" (click)="effacerFiltres()">Effacer les filtres</button>
         </div>
       } @else if (items().length === 0 && !items.pending() && !items.failed()) {
@@ -204,17 +204,17 @@ export class LoreEquipmentComponent {
     return list;
   });
 
-  /** L236/t7 : ce qui a vidé la liste, nommé comme sur Factions. */
+  /** L236/t7 : ce qui a vidé la liste, nommé comme sur Factions ; chaque élément porte sa préposition (« au filtre », jamais « à le filtre »). */
   readonly filtresActifs = computed(() => {
     const parts: string[] = [];
     const q = this.searchQuery().trim();
     const t = this.filterType();
     const f = this.filterFaction();
-    if (q) parts.push(`la recherche «\u202f${q}\u202f»`);
-    if (t !== 'all') parts.push(`le filtre ${TYPE_LABEL[t]}`);
-    if (f !== 'all') parts.push(`la faction ${this.factionName(f)}`);
+    if (q) parts.push(`à la recherche «\u202f${q}\u202f»`);
+    if (t !== 'all') parts.push(`au filtre ${TYPE_LABEL[t]}`);
+    if (f !== 'all') parts.push(`à la faction ${this.factionName(f)}`);
     const dernier = parts.pop();
-    return parts.length ? `${parts.join(', ')} et ${dernier}` : dernier ?? 'ces filtres';
+    return parts.length ? `${parts.join(', ')} et ${dernier}` : dernier ?? 'à ces filtres';
   });
 
   readonly factionList = computed(() => {
@@ -258,7 +258,10 @@ export class LoreEquipmentComponent {
     this.filterType.set('all');
     this.filterFaction.set('all');
     this.searchQuery.set('');
-    afterNextRender(() => focusAuPlusPres(this.hote.nativeElement.querySelector<HTMLElement>('.card-toggle')), { injector: this.injector });
+    afterNextRender(() => {
+      const page = this.hote.nativeElement;
+      focusAuPlusPres(page.querySelector<HTMLElement>('.card-toggle'), page.querySelector<HTMLElement>('.filters'));
+    }, { injector: this.injector });
   }
 
   toggle(id: string): void {

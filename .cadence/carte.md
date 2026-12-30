@@ -245,7 +245,8 @@
 
 - Garde : `features/etats-titres-l236.e2e.spec.ts` (un cas par critère, seed réel, dist).
 - `/lore/equipment` : le `role=status` est TOUJOURS dans le DOM, vide tant qu'il y a des cartes (une région insérée déjà
-  remplie n'est pas annoncée) ; « Effacer les filtres » disparaît à son clic, le focus va à la première carte (`focusAuPlusPres`).
+  remplie n'est pas annoncée) ; « Effacer les filtres » disparaît à son clic, le focus va à la première carte :
+  `focusAuPlusPres(carte, filtres)`, le 2e argument étant la barre collante qui la couvrirait sur une fenêtre basse.
 - Titres : sous le h1 de Romans, Vidéos, Galerie, Galaxie, Équipement, le premier titre de section ou de carte est un h2 ;
   leurs styles visent `h2` (ou `:is(h2, h3)` dans `.side-panel` de la galerie, où l'aside reste en h3).
 - Retours du lore, un libellé par destination : « Retour aux archives lore » (/lore), « Retour aux Primarques »,

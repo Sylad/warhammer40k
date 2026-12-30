@@ -19,6 +19,11 @@ const { built, stale } = distState([
   'src/app/features/lore-galaxy/lore-galaxy.component.ts',
   'src/app/features/lore-chaos-gods/lore-chaos-gods.component.ts',
   'src/app/features/lore-ships/lore-ships.component.ts',
+  'src/app/features/lore-saints/lore-saints.component.ts',
+  'src/app/features/lore-titans/lore-titans.component.ts',
+  'src/app/features/primarch-detail/primarch-detail.component.ts',
+  'src/app/features/timeline-event-detail/timeline-event-detail.component.ts',
+  'src/app/core/utils/focus-au-plus-pres.ts',
   'src/app/features/series/series.component.ts',
   'src/app/features/videos/videos.component.ts',
   'src/app/features/gallery/gallery.component.ts',
@@ -62,7 +67,8 @@ describe.skipIf(!built || !chromium)('États vides, titres et libellés de retou
   });
 
   it('critère 1 — /lore/equipment sans résultat : message annoncé, « Effacer les filtres » rend toutes les cartes et garde le focus', async () => {
-    for (const [largeur, hauteur] of TAILLES) {
+    // 720 × 450 : 1440 × 900 zoomé à 200 %, les filtres collants y prennent 40 % de la hauteur
+    for (const [largeur, hauteur] of [...TAILLES, [720, 450]] as const) {
       const page = await nouvellePage(largeur, hauteur);
       await ouvrirPage(page, base + '/lore/equipment', '.card-toggle');
       const cartes = page.locator('main .card-toggle');
@@ -74,13 +80,20 @@ describe.skipIf(!built || !chromium)('États vides, titres et libellés de retou
       expect((await statut.innerText()).trim()).toBe('');
       const region = await statut.elementHandle();
 
+      const message = () => region!.evaluate((e) => e.isConnected && e.querySelector('p')?.textContent?.trim());
+      // sans recherche : aucune arme de mêlée de l'Adeptus Mechanicus dans le seed
+      await page.getByRole('button', { name: /Armes de mêlée ·/ }).click();
+      await page.getByLabel('Filtrer par faction').selectOption('adeptus-mechanicus');
+      await effacer.waitFor();
+      expect(await message()).toBe('Aucune pièce ne correspond au filtre Armes de mêlée et à la faction Adeptus Mechanicus.');
+
       await page.getByRole('button', { name: /^⛨?\s*Armures/ }).click();
       await page.getByLabel('Filtrer par faction').selectOption('space-marines');
       await page.getByLabel('Rechercher dans l\'arsenal').fill('zzzz');
       await effacer.waitFor();
       expect(await cartes.count()).toBe(0);
-      expect(await region!.evaluate((e) => e.isConnected && e.querySelector('p')?.textContent?.trim()))
-        .toBe('Aucune pièce ne correspond à la recherche «\u202fzzzz\u202f», le filtre Armures et la faction Space Marines.');
+      expect(await message())
+        .toBe('Aucune pièce ne correspond à la recherche «\u202fzzzz\u202f», au filtre Armures et à la faction Space Marines.');
 
       // départ le plus bas possible : la première carte revient au plus près des filtres collants
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
