@@ -90,10 +90,10 @@ describe.skipIf(!built || !chromium)('États vides, titres et libellés de retou
       await page.getByRole('button', { name: /^⛨?\s*Armures/ }).click();
       await page.getByLabel('Filtrer par faction').selectOption('space-marines');
       await page.getByLabel('Rechercher dans l\'arsenal').fill('zzzz');
-      await effacer.waitFor();
-      expect(await cartes.count()).toBe(0);
-      expect(await message())
+      // l'état vide est déjà à l'écran (cas précédent) : attendre le nouveau message, pas le bouton
+      await expect.poll(message, { timeout: 5000 })
         .toBe('Aucune pièce ne correspond à la recherche «\u202fzzzz\u202f», au filtre Armures et à la faction Space Marines.');
+      expect(await cartes.count()).toBe(0);
 
       // départ le plus bas possible : la première carte revient au plus près des filtres collants
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

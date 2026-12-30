@@ -205,10 +205,13 @@
   Sans rapport avec le code : un `playwright install` lancé à 11 h 08 par une autre session de la machine (autre projet,
   autre version de Playwright) a purgé de `~/.cache/ms-playwright` les navigateurs qu'aucune installation inscrite dans
   `.links/` ne réclamait — ce dépôt n'y était pas inscrit.
-- Remède : `cd frontend && node node_modules/playwright-core/cli.js install chromium-headless-shell` (retélécharge la
+- Remède : `cd frontend && PLAYWRIGHT_SKIP_BROWSER_GC=1 node node_modules/playwright-core/cli.js install
+  chromium-headless-shell` (sans cette variable, l'installation purge à son tour les navigateurs des autres projets ; retélécharge la
   révision attendue et inscrit ce `node_modules` dans `.links/`), puis rejouer la porte. L'inscription vaut pour le
   dossier d'où la commande est lancée : un worktree supprimé ne protège plus le navigateur, le dépôt principal doit
   être inscrit de la même façon.
+- Revu le 30-12 (porte de L236/t7) : même cause, dépôt principal toujours pas inscrit. Un navigateur installé ailleurs
+  par `PLAYWRIGHT_BROWSERS_PATH` ne sert qu'à la session qui pose la variable, pas à la porte.
 
 ## Passe qualité de décembre (L286, D-31)
 
