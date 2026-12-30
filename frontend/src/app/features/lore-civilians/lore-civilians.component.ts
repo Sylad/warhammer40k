@@ -112,9 +112,11 @@ const CATEGORY_COLOR: Record<ImperialOrgCategory, string> = {
                 <h3 class="section-title">Figures notables</h3>
                 <div class="figures-grid">
                   @for (f of org.notableFigures; track f.name) {
-                    <button class="figure-card" type="button" [style.--fig-bg]="figureImg(org.id, f.name)" (click)="openLightbox(org, f, $event)">
+                    <button class="figure-card" type="button" [disabled]="!figureImages().has(org.id + '::' + f.name)" [style.--fig-bg]="figureImg(org.id, f.name)" (click)="openLightbox(org, f, $event)">
                       <div class="figure-card-overlay"></div>
-                      <span class="figure-zoom">⛶</span>
+                      @if (figureImages().has(org.id + '::' + f.name)) {
+                        <span class="figure-zoom">⛶</span>
+                      }
                       <div class="figure-card-content">
                         <div class="figure-name">{{ f.name }}</div>
                         <div class="figure-role">{{ f.role }}</div>

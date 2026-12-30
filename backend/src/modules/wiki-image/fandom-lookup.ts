@@ -41,11 +41,16 @@ export interface OptionsRecherche {
 
 const VIDE = (): WikiImageResult => ({ imageUrl: null, pageTitle: null, pageUrl: null });
 
-/** Lit une réponse de l'API : tout statut hors 2xx ou corps non JSON (page HTML d'un 429) est un échec. */
+/**
+ * Lit une réponse de l'API : tout statut hors 2xx ou corps non JSON (page HTML d'un 429) est un échec, comme un refus de
+ * MediaWiki, rendu avec un statut 200 et un champ `error` (L293 : il passait pour « pas d'image », gardé en cache).
+ */
 async function lireJson(url: string): Promise<any> {
   const res = await fetch(url, { headers: { 'User-Agent': 'Warhammer40kLoreApp/1.0' }, signal: AbortSignal.timeout(DELAI_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const corps: any = await res.json();
+  if (corps?.error) throw new Error(`API ${corps.error.code ?? 'error'}`);
+  return corps;
 }
 
 async function fetchPageImage(base: string, pageTitle: string): Promise<WikiImageResult> {

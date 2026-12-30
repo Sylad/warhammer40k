@@ -35,9 +35,12 @@ describe.skipIf(!built || !chromium)('Panthéon du Chaos, en-têtes au télépho
 
   async function open(w: number, h: number): Promise<Page> {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
+    // L293 : sans image, plus de bouton ⛶ ; une image est donc rendue ici à chaque requête.
+    await page.route('**/api/wiki-image*', (r) => r.fulfill({ json: { imageUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22700%22 height=%22400%22/%3E' } }));
     await page.goto(base + '/lore/chaos-gods');
     await page.locator('.hero h1').waitFor();
     await page.locator('.god-head h2').first().waitFor();
+    await expect.poll(() => page.locator('.god-zoom').count()).toBe(4);
     await page.evaluate(() => document.fonts.ready);
     return page;
   }

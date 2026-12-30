@@ -298,6 +298,12 @@
       border-color: var(--god-color, var(--gold-soft));
       transform: translateY(-2px);
     }
+    /* L293 : sans image, rien à agrandir : la carte reste lisible, sans l'air d'un bouton. */
+    .notable-card:disabled, .notable-card:disabled:hover {
+      cursor: default;
+      transform: none;
+      border-color: var(--border);
+    }
     .notable-zoom {
       position: absolute;
       top: 8px; right: 10px;

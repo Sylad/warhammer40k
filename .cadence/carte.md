@@ -254,3 +254,15 @@
   leurs styles visent `h2` (ou `:is(h2, h3)` dans `.side-panel` de la galerie, où l'aside reste en h3).
 - Retours du lore, un libellé par destination : « Retour aux archives lore » (/lore), « Retour aux Primarques »,
   « Retour à la chronologie ». Une nouvelle page reprend le libellé existant.
+
+## Médias morts (L293)
+
+- `scripts/medias-morts.mjs` (`--videos`, `--images`, sans option : tout) : lit le catalogue du dépôt (vidéos du seed,
+  requêtes d'image du seed et du code) et interroge oEmbed et le wiki. Code 1 = au moins un mort, 2 = plus d'un dixième
+  non vérifié (contrôle incomplet), 0 sinon. Panne ou refus = « non vérifié », jamais « mort ». Joué le lundi par `.github/workflows/medias-morts.yml`,
+  hors de la porte. Tests : `frontend/scripts/medias-morts.test.mjs` (réponses enregistrées).
+- Fandom refuse (429) une requête par image : lots de 50 titres, puis la vraie recherche de la prod
+  (`rechercherImageWiki`) pour ce qui reste. Un refus de l'API en HTTP 200 (`{"error": …}`) est une panne, pas une absence.
+- Une vidéo morte : `IDS_RETIRES` (`backend/src/common/videos-retirees.ts`), puis la fiche du seed.
+- Le ⛶ de Concepts, Panthéon du Chaos (dieux et démons notables) et Civils n'existe que si l'image est là : elle est
+  demandée au chargement de la page, jamais au clic (`agrandir-sans-image-l293.spec.ts`).

@@ -3,10 +3,12 @@
 // (importées par POST /videos/import), qu'une livraison ne touche pas : comme les chaînes retirées
 // (L41, `chaines-retirees.ts`), elles sont filtrées à la lecture, et `VideosService.add` refuse de
 // les réenregistrer. Elles restent dans les ajouts du volume (L76), seulement masquées.
+// Une vidéo du seed supprimée de YouTube y entre aussi (L293) : sinon un import la ferait revenir.
 // Une vidéo remise en ligne revient par un lot qui la sort de cette liste, puis par un import.
 const IDS_RETIRES = [
   'huKRew_nEGI', // « The Emperor Returns. The Galaxy Reacts. » — Delta Drift Codex
   'CcFcmPQklyY', // « Raptors » — JJCASE in ENG (déjà signalée « indisponible » par L142)
+  'JpK4fcFNKbM', // « Astartes — version remasterisée 8K » — D_Play ; était au seed, oEmbed 404 le 2026-12-30 (L293)
 ];
 
 /** Identifiant YouTube (11 caractères) d'une adresse youtu.be, watch?v=, embed/, shorts/ ou live/, sinon `undefined`. */

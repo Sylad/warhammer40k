@@ -71,4 +71,14 @@ describe('wiki-image : panne de Fandom distinguée d\'une absence (L238 r3)', ()
     expect(await ctrl.getImage('Introuvable')).toEqual(r);
     expect(fetchMock.mock.calls.length).toBe(appels);
   });
+
+  // Réponse réelle de https://warhammer40k.fandom.com/api.php?action=query&list=search&srsearch=&format=json (30-12) :
+  // l'API MediaWiki refuse une requête (mal formée, trop de charge, débit) avec un statut 200 et un champ `error`.
+  it('200 avec un champ `error` de l\'API : erreur signalée, pas une absence gardée en cache (L293)', async () => {
+    fetchMock.mockImplementation(async (url) => json(String(url).includes('list=search')
+      ? { error: { code: 'missingparam', info: 'The "srsearch" parameter must be set.' } } : SANS_IMAGE));
+    expect((await ctrl.getImage('Guilliman')).erreur).toBe(true);
+    fetchMock.mockImplementation(async () => json(AVEC_IMAGE));
+    expect((await ctrl.getImage('Guilliman')).imageUrl).toBe('https://static.wikia.nocookie.net/g.jpg');
+  });
 });

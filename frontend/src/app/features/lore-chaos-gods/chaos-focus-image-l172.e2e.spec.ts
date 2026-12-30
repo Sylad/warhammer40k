@@ -39,6 +39,8 @@ describe.skipIf(!built || !chromium)('Panthéon du Chaos, focus de l\'illustrati
   it('R4 — au clavier, le bouton prend le focus et l\'en-tête trace un cadre or de 2 px entièrement dans ses limites', async () => {
     for (const [w, h] of [[1440, 900], [390, 844]]) {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
+      // L293 : sans image, plus de bouton ⛶ ; une image est donc rendue ici à chaque requête.
+      await page.route('**/api/wiki-image*', (r) => r.fulfill({ json: { imageUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22700%22 height=%22400%22/%3E' } }));
       await page.goto(base + '/lore/chaos-gods');
       await page.locator('.god-bg').first().waitFor();
       await page.keyboard.press('Tab');

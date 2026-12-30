@@ -44,8 +44,15 @@ describe.skipIf(!built || !chromium)('Vidéos, lisibilité des chaînes et des c
     expect(stale).toBe(false);
   });
 
-  async function ouvrir(width: number): Promise<Page> {
+  /** `enPlus` : vidéo ajoutée à la réponse de l'API, pour un cas que le seed n'a plus. */
+  async function ouvrir(width: number, enPlus?: Record<string, unknown>): Promise<Page> {
     const page = await browser.newPage({ viewport: { width, height: width < 600 ? 844 : 900 }, reducedMotion: 'reduce' });
+    if (enPlus) {
+      await page.route(/\/api\/videos(\?.*)?$/, async (route) => {
+        const reponse = await route.fetch();
+        await route.fulfill({ response: reponse, json: [...((await reponse.json()) as unknown[]), enPlus] });
+      });
+    }
     await ouvrirPage(page, base + '/videos', '[data-testid="liste-videos"] .results-count'); // aucune requête externe
     await page.evaluate(() => document.fonts.ready);
     return page;
@@ -139,8 +146,29 @@ describe.skipIf(!built || !chromium)('Vidéos, lisibilité des chaînes et des c
     expect(m.premiere).toBeLessThan(1227);
   });
 
+  // Fiche « astartes » du seed jusqu'à L293 (backend/seed/videos.json, commit a06269534f) : la seule vidéo sans dialogue du
+  // catalogue, retirée parce que YouTube l'a supprimée. Son identifiant YouTube n'est pas repris.
+  const SANS_DIALOGUE = {
+    id: 'l293-sans-dialogue',
+    titre: 'Astartes — version remasterisée 8K',
+    createur: "D_Play (ré-upload de l'animation de Syama Pedersen)",
+    description: "Des Space Marines en action, sans aucun dialogue ni explication, juste l'atmosphère pure du 41e millénaire.",
+    url: '',
+    embedId: '',
+    embedType: 'video',
+    type: 'Animation fan',
+    langue: 'Sans dialogue',
+    tags: ['Space Marines', 'Action'],
+    incontournable: false,
+    thumbnail: null,
+    duration: '12:43',
+    category: 'animation',
+    language: 'Sans dialogue',
+    featured: false,
+  };
+
   it('C4, C5, C6 — durées inconnues absentes, « Sans dialogue », Siege of the Imperium en Animation', async () => {
-    const page = await ouvrir(1440);
+    const page = await ouvrir(1440, SANS_DIALOGUE);
     await toutDeplier(page);
     const m = await page.evaluate(() => {
       const cartes = [...document.querySelectorAll<HTMLElement>('[data-testid="carte-video"]')];

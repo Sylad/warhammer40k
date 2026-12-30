@@ -49,9 +49,11 @@ const COMPTES = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit',
     @for (god of gods(); track god.id) {
       <article class="god" [id]="god.id" [style.--god-color]="god.color" [style.--god-text]="lisible(god.color)">
         <header class="god-head">
-          <button #bg class="god-bg" type="button" [style.background-image]="godImg(god.id)" (click)="openGodLightbox(god, $event)" [attr.aria-label]="'Agrandir l’illustration de ' + god.name"></button>
+          @if (godImages().has(god.id)) {
+            <button #bg class="god-bg" type="button" [style.background-image]="godImg(god.id)" (click)="openGodLightbox(god, $event)" [attr.aria-label]="'Agrandir l’illustration de ' + god.name"></button>
+            <span class="god-zoom" aria-hidden="true" (click)="bg.click()">⛶</span>
+          }
           <div class="god-bg-overlay"></div>
-          <span class="god-zoom" aria-hidden="true" (click)="bg.click()">⛶</span>
           <div class="god-head-content">
             <div class="number">{{ formatNum(god.number) }} / IV</div>
             <div class="god-sigil-wrap">
@@ -89,10 +91,12 @@ const COMPTES = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit',
               <h3 class="section-title">Daemons notables</h3>
               <div class="notable-grid">
                 @for (d of god.daemons.notable; track d.name) {
-                  <button class="notable-card" type="button" (click)="openDaemonLightbox(god, d, $event)">
+                  <button class="notable-card" type="button" [disabled]="!daemonImages().has(d.name)" (click)="openDaemonLightbox(god, d, $event)">
                     <div class="notable-name">{{ d.name }}</div>
                     <p>{{ d.description }}</p>
-                    <span class="notable-zoom">⛶</span>
+                    @if (daemonImages().has(d.name)) {
+                      <span class="notable-zoom">⛶</span>
+                    }
                   </button>
                 }
               </div>
@@ -168,6 +172,8 @@ export class LoreChaosGodsComponent {
     return `Quatre dieux.${primarques} Dix mille ans de corruption.`;
   });
   readonly godImages = signal<Map<string, string>>(new Map());
+  /** L293 — image de chaque démon notable, par nom : demandée d'avance, sinon ⛶ s'afficherait sans rien ouvrir. */
+  readonly daemonImages = signal<Map<string, string>>(new Map());
   readonly lightbox = signal<LightboxState | null>(null);
   /** Élément qui a ouvert la visionneuse : il récupère le focus à la fermeture. */
   private opener: HTMLElement | null = null;
@@ -184,6 +190,11 @@ export class LoreChaosGodsComponent {
                 m.set(g.id, r.imageUrl);
                 this.godImages.set(m);
               }
+            });
+          }
+          for (const d of g.daemons.notable) {
+            this.service.getWikiImage(d.wikiQuery ?? d.name).subscribe(r => {
+              if (r.imageUrl) this.daemonImages.update(m => new Map(m).set(d.name, r.imageUrl!));
             });
           }
         });
@@ -230,31 +241,29 @@ export class LoreChaosGodsComponent {
   }
 
   openDaemonLightbox(g: ChaosGod, d: ChaosGodDaemon, ev?: Event): void {
+    const baseUrl = this.daemonImages().get(d.name);
+    if (!baseUrl) return;
     this.opener = ev?.currentTarget instanceof HTMLElement ? ev.currentTarget : null;
     const query = d.wikiQuery ?? d.name;
-    // Fetch base image first since daemons don't have pre-cached image
-    this.service.getWikiImage(query).subscribe(r => {
-      if (!r.imageUrl) return;
-      this.lightbox.set({
-        title: d.name,
-        subtitle: `Daemon de ${g.name}`,
-        description: d.description,
-        contextName: 'Panthéon Chaos',
-        contextColor: TITRE_VISIONNEUSE,
-        contextSigil: g.sigil,
-        searchQuery: d.name,
-        mainUrl: r.imageUrl,
-        thumbUrls: [r.imageUrl],
-        selectedIdx: 0,
-      });
-      const variants = [
-        `${query} art`,
-        `${d.name} ${g.name}`,
-        `${query} concept art`,
-        `${query} warhammer 40k`,
-      ];
-      for (const q of variants) this.fetchVariant(q, d.name);
+    this.lightbox.set({
+      title: d.name,
+      subtitle: `Daemon de ${g.name}`,
+      description: d.description,
+      contextName: 'Panthéon Chaos',
+      contextColor: TITRE_VISIONNEUSE,
+      contextSigil: g.sigil,
+      searchQuery: d.name,
+      mainUrl: baseUrl,
+      thumbUrls: [baseUrl],
+      selectedIdx: 0,
     });
+    const variants = [
+      `${query} art`,
+      `${d.name} ${g.name}`,
+      `${query} concept art`,
+      `${query} warhammer 40k`,
+    ];
+    for (const q of variants) this.fetchVariant(q, d.name);
   }
 
   private fetchVariant(query: string, expectedTitle: string): void {

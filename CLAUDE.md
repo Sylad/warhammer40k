@@ -346,6 +346,9 @@ Audit outillé de TOUS les liens (rapport du 2026-10-02 : `docs/liens/audit-2026
   données est une URL seule : son libellé va dans un champ voisin (`sourceFactionLibelle`), garde
   `backend/src/modules/units/units-urls-l252.spec.ts`.
 
+- **Médias morts (L293)** : `node scripts/medias-morts.mjs [--videos] [--images]` dit chaque vidéo supprimée ou privée et chaque
+  requête d'image sans image (code 1) ; panne ou refus de débit = « non vérifié » (code 2 au-delà d'un dixième). Joué le lundi par `medias-morts.yml`, hors de la porte.
+
 Les corrections de **contenu** (`backend/seed/*.json`) atteignent la prod avec l'image (L74, voir
 « Mise à jour contenu en prod ») ; les pages tolèrent quand même les identifiants absents. Vidéos et
 chaînes aussi depuis L76 : seuls les ajouts et retraits de l'utilisateur restent sur le volume.

@@ -113,7 +113,7 @@
     "factionId": "imperial-knights",
     "factionName": "Imperial Knights",
     "color": "#3a4a8e",
-    "wikiQuery": "Imperial Knight Paladin",
+    "wikiQuery": "Knight Paladin",
     "description": "Knight standard. Chevalier mécanisé piloté par un noble humain. Symbole de l'aristocratie martiale.",
     "longHistory": "Les Imperial Knights sont les chevaliers-machines de l'Imperium — descendants de l'âge des Ténèbres avant la Grande Croisade. Chaque Knight est piloté par un noble humain de l'une des Knight Houses, qui possèdent leurs propres planètes féodales. Le Paladin est le Knight standard — armes mêlée énergétiques (Reaper chainsword) + canon thermique. Plus rapide qu'un Titan, plus blindé qu'un walker régulier. Une Lance de Knights (3-5) déployée sur le terrain est terrifiante.",
     "specs": [
@@ -127,7 +127,7 @@
       { "name": "Knight de House Terryn", "context": "Lance de Knights Terryn participe régulièrement aux Croisades impériales." },
       { "name": "Knight de House Hawkshroud", "context": "Maison loyaliste, allies des Imperial Fists." }
     ],
-    "galleryQueries": ["Imperial Knight Paladin", "Imperial Knight Walker", "Knight House Imperial", "Adeptus Mechanicus Knight"]
+    "galleryQueries": ["Knight Paladin", "Knight Warden", "Knight Gallant", "Knight Crusader"]
   },
   {
     "id": "knight-errant",

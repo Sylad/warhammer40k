@@ -193,6 +193,7 @@ describe('liens internes du site (garde L39)', () => {
 // L109 : « Vidéo à la une » Space Marines annonçait « Astartes — Partie 1 » de Syama Pedersen (21:34),
 // l'embed JpK4fcFNKbM lisait un ré-upload « ASTARTES  8K (Remastered) » de D_Play (12:43, oEmbed et
 // page YouTube du 23-11). `npm run liens:externes` compare l'auteur oEmbed au créateur de la fiche.
+// L293 : ce ré-upload a été supprimé de YouTube ; la fiche décrit depuis la bande-annonce officielle d'Astartes II.
 describe('auteur d\'une vidéo (L109)', () => {
   it('ré-upload d\'un tiers : auteur différent', () => {
     expect(auteurVideoDiffere('Syama Pedersen', 'D_Play')).toBe(true);
@@ -206,11 +207,13 @@ describe('auteur d\'une vidéo (L109)', () => {
     expect(auteurVideoDiffere(undefined, 'D_Play')).toBe(false);
     expect(auteurVideoDiffere('X', '')).toBe(false);
   });
-  it('la carte à la une « astartes » décrit la vidéo réellement lue (constat oEmbed du 23-11)', () => {
+  it('la carte à la une « astartes » décrit la vidéo réellement lue (constat oEmbed du 30-12, L293)', () => {
     const v = data.videos.find((x) => x.id === 'astartes');
-    expect(v.embedId).toBe('JpK4fcFNKbM');
-    expect(auteurVideoDiffere(v.createur, 'D_Play')).toBe(false);
-    expect(v.duration).toBe('12:43');
-    expect(v.titre).not.toMatch(/Partie 1/);
+    expect(v.embedId).toBe('AEGP8Vi6_k4');
+    expect(v.url).toBe('https://youtu.be/AEGP8Vi6_k4');
+    expect(auteurVideoDiffere(v.createur, 'Warhammer 40,000')).toBe(false);
+    expect(v.duration).toBe('1:03');
+    expect(v.titre).toMatch(/^Astartes II\b.*bande-annonce/);
+    expect(`${v.titre} ${v.description} ${v.type} ${v.tags.join(' ')}`).not.toMatch(/Partie 1|remaster|D_Play|Pedersen|animation fan/i);
   });
 });

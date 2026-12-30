@@ -307,6 +307,13 @@
       text-align: left;
       width: 100%;
     }
+    /* L293 : sans image, rien à agrandir : la carte reste lisible, sans l'air d'un bouton. */
+    .figure-card:disabled, .figure-card:disabled:hover {
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+      border-color: var(--border);
+    }
     .figure-zoom {
       position: absolute;
       top: 8px; right: 8px;

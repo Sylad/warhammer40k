@@ -72,9 +72,13 @@ const CATEGORY_COLOR: Record<LoreConceptCategory, string> = {
       @for (c of filtered(); track c.id) {
         <article class="concept" [id]="c.id" [style.--c-color]="c.color" [style.--c-text]="lisible(c.color)">
           <header class="concept-head">
-            <button class="concept-bg" type="button" [style.background-image]="conceptImg(c.id)" (click)="openLightbox(c, $event)" [attr.aria-label]="'Voir en grand — ' + c.name"></button>
+            @if (conceptImages().has(c.id)) {
+              <button class="concept-bg" type="button" [style.background-image]="conceptImg(c.id)" (click)="openLightbox(c, $event)" [attr.aria-label]="'Voir en grand — ' + c.name"></button>
+            }
             <div class="concept-bg-overlay"></div>
-            <span class="concept-zoom" aria-hidden="true" (click)="openLightbox(c, $event)" [style.color]="lisible(c.color)">⛶</span>
+            @if (conceptImages().has(c.id)) {
+              <span class="concept-zoom" aria-hidden="true" (click)="openLightbox(c, $event)" [style.color]="lisible(c.color)">⛶</span>
+            }
             <div class="concept-head-content">
               <div class="concept-meta">
                 <span class="number">{{ formatNum(c.number) }}</span>

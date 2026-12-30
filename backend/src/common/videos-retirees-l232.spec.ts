@@ -52,6 +52,13 @@ describe('vidéos supprimées de YouTube (L232)', () => {
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'data', 'videos-utilisateur.json'), 'utf-8')).ajouts).toHaveLength(1);
   });
 
+  it('L293 — la vidéo « Astartes » supprimée (oEmbed 404 le 2026-12-30) est masquée du volume et refusée', () => {
+    volume([video('astartes-remaster', 'JpK4fcFNKbM'), video('garde', 'XjwJ-1bYL4A')]);
+    const s = new VideosService();
+    expect(s.findAll().map(v => v.id)).toEqual(['garde']);
+    expect(() => s.add(video('autre-nom', 'JpK4fcFNKbM'))).toThrow(BadRequestException);
+  });
+
   it('R3 — l’identifiant est reconnu dans toutes les formes d’adresse, pas en sous-chaîne', () => {
     for (const u of [
       'https://youtu.be/CcFcmPQklyY', 'https://youtu.be/CcFcmPQklyY?si=x', 'https://www.youtube.com/watch?v=CcFcmPQklyY',

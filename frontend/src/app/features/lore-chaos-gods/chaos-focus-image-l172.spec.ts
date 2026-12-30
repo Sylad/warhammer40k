@@ -20,7 +20,11 @@ const scss = readFileSync(join(__dirname, 'lore-chaos-gods.component.scss'), 'ut
 async function rendre(): Promise<HTMLElement> {
   await setupTestBed([LoreChaosGodsComponent], [
     provideRouter([]),
-    { provide: WarhammerService, useValue: fakeWarhammerService({ chaosGods$: of(seed) }) },
+    { provide: WarhammerService, useValue: fakeWarhammerService({
+      chaosGods$: of(seed),
+      // L293 : sans image, plus de bouton d'illustration ; le wiki en rend une ici.
+      getWikiImage: (q: string) => of({ imageUrl: `data:image/svg+xml;base64,PHN2Zy8+#${q}`, pageTitle: q, pageUrl: null }),
+    }) },
   ]);
   const f = TestBed.createComponent(LoreChaosGodsComponent);
   f.detectChanges();

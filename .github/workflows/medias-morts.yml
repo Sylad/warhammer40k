@@ -1,0 +1,29 @@
+name: Médias morts
+
+# L293 : chaque lundi, demande à YouTube et au wiki si les vidéos et les images du catalogue répondent encore.
+# Hors de la porte : ni push ni pull_request (un média mort chez un tiers ne doit pas bloquer une livraison, et
+# cadence deliver attend tous les runs du sha livré). Rouge = un média mort, nommé dans le journal ; une panne du
+# réseau ou un refus de débit est listé « NON VÉRIFIÉ ».
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  medias:
+    name: Vidéos et images du catalogue
+    runs-on: ubuntu-latest
+    # Environ 1 200 requêtes d'image passent une à une (au-delà, Fandom répond 429) : 41 min mesurées le 30-12.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Aucun npm ci : le script n'a pas de dépendance.
+      - name: scripts/medias-morts.mjs
+        run: node scripts/medias-morts.mjs

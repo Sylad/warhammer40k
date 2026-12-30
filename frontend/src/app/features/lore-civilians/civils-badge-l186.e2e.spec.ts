@@ -38,8 +38,11 @@ describe.skipIf(!built || !chromium)('Civils Impériaux, pictogramme d\'agrandis
   for (const w of [1440, 390, 320]) {
     it(`R1 — à ${w} px, le pictogramme ⛶ ne recouvre aucune ligne du nom d'aucune figure`, async () => {
       const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+      // L293 : sans image, plus de bouton ⛶ ; une image est donc rendue ici à chaque requête.
+      await page.route('**/api/wiki-image*', (r) => r.fulfill({ json: { imageUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22700%22 height=%22400%22/%3E' } }));
       await page.goto(base + '/lore/civilians');
       await page.locator('.figure-card').first().waitFor();
+      await expect.poll(() => page.locator('.figure-card:not(:has(.figure-zoom))').count()).toBe(0);
       await page.evaluate(() => document.fonts.ready);
       const r = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>('.figure-card')].map((c) => {

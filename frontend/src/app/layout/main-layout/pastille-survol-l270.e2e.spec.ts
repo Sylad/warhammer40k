@@ -156,7 +156,7 @@ describe.skipIf(!built || !chromium)('Pastille « 9+ » contrastée, cartes immo
     expect(stale).toBe(false);
   });
 
-  async function ouvrir(chemin: string, width: number, reduce: boolean, pastille = false): Promise<Page> {
+  async function ouvrir(chemin: string, width: number, reduce: boolean, pastille = false, images = false): Promise<Page> {
     const page = await browser.newPage({
       viewport: { width, height: width < 600 ? 844 : 900 },
       reducedMotion: reduce ? 'reduce' : 'no-preference',
@@ -165,6 +165,8 @@ describe.skipIf(!built || !chromium)('Pastille « 9+ » contrastée, cartes immo
       await page.addInitScript(() => localStorage.setItem('wh40k.news.seen-v1', JSON.stringify({ date: '2026-09-01', slugs: [] })));
       await page.route('**/nouveautes-data/nouveautes.json', (r) => r.fulfill({ json: NEWS }));
     }
+    // L293 : sans image, plus de bouton ⛶ ; les cas qui survolent un ⛶ reçoivent une image à chaque requête.
+    if (images) await page.route('**/api/wiki-image*', (r) => r.fulfill({ json: { imageUrl: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22700%22 height=%22400%22/%3E' } }));
     await ouvrirPage(page, base + chemin, 'main h1'); // aucune requête externe
     await page.evaluate(() => document.fonts.ready);
     return page;
@@ -329,7 +331,7 @@ describe.skipIf(!built || !chromium)('Pastille « 9+ » contrastée, cartes immo
   ];
   for (const [chemin, width, selecteur] of ZOOMS) {
     it(`M3 — ${chemin} ${width} px, mouvement réduit : rien ne zoome ni ne bouge dans « ${selecteur} » au survol`, async () => {
-      const page = await ouvrir(chemin, width, true);
+      const page = await ouvrir(chemin, width, true, false, /-zoom$/.test(selecteur));
       const r = await zoomsAuSurvol(page, selecteur);
       await page.close();
       for (const x of r) expect(x.changes, x.cible).toEqual([]);

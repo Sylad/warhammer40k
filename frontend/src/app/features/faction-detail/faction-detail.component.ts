@@ -23,7 +23,7 @@ const FACTION_WIKI: Record<string, string> = {
   'chaos-space-marines': 'Chaos Space Marines Traitor Legion',
   'aeldari':             'Eldrad Ulthran',
   'orks':                'Warboss Ork',
-  'tyranides':           'Tyranid Warrior hive',
+  'tyranides':           'Tyranid Warrior',
   'necrons':             'Szarekh Silent King Necron',
   'tau':                 'Fire Warriors T au',
   'astra-militarum':     'Cadian Shock Troops',
