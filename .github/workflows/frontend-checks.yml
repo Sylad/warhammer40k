@@ -5,8 +5,9 @@ name: Contrôles frontend
 #     (vrai rouge du 09-12, 005f36030a) ou faire entrer un texte privé du plan (note, verdict UX, titre brut) dans
 #     l'application construite (npm run build finit par plan-data.mjs --leaks) ;
 #   - nginx.conf sur un vrai nginx (Docker), que la porte ne joue pas ; il sert dist, d'où le build.
-# Vitest, les e2e et `cadence analyse` sont dans les clés porte.test et porte.build de cadence.yaml : joués par `cadence run`
-# et par `cadence verify --gate`, pas par un simple push. Pour les rejouer sur un runner : controles-complets.yml, à la main.
+# Vitest, les e2e et `cadence analyse` sont dans les clés porte.test et porte.build de cadence.yaml : joués par
+# `cadence verify --gate`, avant l'envoi (un run ne joue que les tests touchés, run.fastGate, L292), pas par un simple
+# push. Pour les rejouer sur un runner : controles-complets.yml, à la main.
 # Les rejouer ici a coûté 555 min du 01 au 09-12.
 #
 # Workflow séparé de build.yml : il ne conditionne pas les images et n'est pas lu par deploy.sh (qui ne regarde que

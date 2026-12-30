@@ -236,7 +236,7 @@
 
 - `.github/workflows/frontend-checks.yml` (« Contrôles frontend », push / PR) : `plan-data.mjs --check`, build (fuites, dist),
   `scripts/test-nginx-cache.sh`. Rien d'autre : le reste est dans
-  la porte de `cadence.yaml` (`cadence run`, `cadence verify --gate`), qu'un simple push ne joue pas.
+  la porte de `cadence.yaml` (`cadence verify --gate` ; un run n'en joue qu'une part, L292), qu'un simple push ne joue pas.
 - `.github/workflows/controles-complets.yml` (workflow_dispatch seul) : Vitest, `analyse`, e2e en six parties.
 - `porte.build` commence par le contrôle du plan : plan périmé → porte rouge avant les builds (`plan-data.test.mjs`, dans
   `porte.test`, le voyait déjà). La CI le garde quand même,
@@ -245,7 +245,7 @@
   commande retirée de la CI retrouvée dans la porte). `cadence spec check` et `cadence analyse` ne valident pas la clé `porte`.
 - L297 : `porte.build` joue ensuite `cadence analyse --contre origin/main` (~16 s) — `cadence verify --gate` ne lit que
   `porte` (étapes « build » puis « tests »), pas la clé `analyse:` ; dans un run, l'analyse passe donc deux fois.
-- La porte est seule à jouer les e2e : sans Chromium sur la machine, elle est rouge (cache partagé vidé par un autre projet ;
+- La porte de livraison est seule à jouer tous les e2e : sans Chromium sur la machine, elle est rouge (cache partagé vidé par un autre projet ;
   réparation : « Pièges connus » de `CLAUDE.md`, « Executable doesn't exist »).
 
 ## CI — analyse statique (L289)
@@ -291,3 +291,14 @@
 - Une vidéo morte : `IDS_RETIRES` (`backend/src/common/videos-retirees.ts`), puis la fiche du seed.
 - Le ⛶ de Concepts, Panthéon du Chaos (dieux et démons notables) et Civils n'existe que si l'image est là : elle est
   demandée au chargement de la page, jamais au clic (`agrandir-sans-image-l293.spec.ts`).
+
+## Porte rapide d'un run (L292)
+
+- `cadence.yaml` : `run.fastGate` = `node scripts/porte-rapide.mjs {files}`, lancé à la racine (une seule commande permise ; un
+  fichier hors de son `dir` ferait jouer la suite entière, or presque chaque lot touche `CLAUDE.md` ou `.cadence/`).
+- Les e2e sont la dernière partie de `porte.test`, plus dans `porte.build` (rejoué à chaque porte d'un run) : le run ne joue que
+  l'e2e que le lot modifie, la porte de livraison les joue tous après le build.
+- `vitest related` ne suit que les imports : le lanceur ajoute les tests qui citent un fichier touché ou parcourent un dossier.
+  Un test qui bâtit un chemin par morceaux lui échappe, la porte de livraison le joue. « No test files found » dans sa sortie fait
+  jouer la suite entière : il ne l'imprime que si rien n'est lié.
+- Tests : `porte-rapide.test.mjs` et bloc L296 de `ci-frontend-checks.test.mjs`. Durées : `docs/mesures/porte.md`.

@@ -31,7 +31,7 @@ porte:
   # Porte de tests de la vague (L203), lancée après chaque implement/fix : la CI « Contrôles frontend » a été rouge
   # 4 fois du 18 au 23-10 faute que la vague lance la suite. Commandes vérifiées vertes sur main le 25-10 :
   # backend 121 tests, frontend 1041 tests. Les `*.e2e.spec.ts` (Chromium + dist) sont exclus : sous la charge de
-  # la suite complète l'un d'eux a expiré (section-anchor-href-l160), ils suivent le build (`npm run test:e2e`, ci-dessous).
+  # la suite complète l'un d'eux a expiré (section-anchor-href-l160), ils passent seuls, en dernière partie (ci-dessous).
   # Les acceptations rouges (vert: false) restent exclues par vitest.config.ts et ne passent que par `accept:`.
   # Porte déclarée en parties (cadence L512, 01-11) : chaque partie est lancée seule dans son dossier, un rouge
   # est attribué à la partie qui l'a imprimé, et le frontend rejoue seuls ses rouges (faux rouges sous charge :
@@ -39,30 +39,51 @@ porte:
   test:
     - { dir: backend, run: npm test }
     - { dir: frontend, run: "npx vitest run --exclude '**/*.e2e.spec.ts'", replay: "npx vitest run --minWorkers=1 --maxWorkers=$CADENCE_TEST_WORKERS {files}" }
+    # e2e de navigateur (`npm run test:e2e` = vitest -c vitest.e2e.config.ts, liste entière, un fichier à la fois, Chromium
+    # de playwright-core requis), sur le dist que `build:` vient de produire : la porte joue `build` puis `test`.
+    # L244 (22-11) les a mis à la porte (un e2e rouge ne se découvrait qu'en CI : credits-l238, 21-11), dans `build:`.
+    # L292 (30-12, D-130) : ici, car un run joue run.fastGate à la place de `test:` mais rejoue `build:` à chaque porte.
+    # La porte de livraison (`cadence verify --gate`) joue `test:` en entier. ~13 à 15 min : docs/mesures/porte.md.
+    - { dir: frontend, run: npm run test:e2e, replay: "npx vitest run -c vitest.e2e.config.ts {files}" }
   # Build backend (nest build) puis frontend (ng build + contrôle de fuite du plan), verts le 25-10.
-  # L244 (22-11) : puis les e2e de navigateur sur ce dist (`npm run test:e2e` = vitest -c vitest.e2e.config.ts), comme
-  # l'étape « Acceptation de bout en bout » de la CI (controles-complets.yml depuis L296) : un e2e rouge ne se
-  # découvrait qu'en CI (credits-l238, 21-11). Ici et pas dans `test:` : ils lisent le dist que ce build vient de produire. ~4 min 30 s sur Big-Blue
-  # (15 fichiers, 230 cas, verts le 22-11) ; un fichier à la fois (fileParallelism: false), Chromium de playwright-core requis.
-  # L245 (22-11) : + ancres.e2e.spec.ts et section-anchor-href-l160.e2e.spec.ts (le cas #subfactions était rouge hors
-  # porte depuis L94) → 18 fichiers, 300 cas, ~8 min 40 s sur Big-Blue.
-  # L219 r2 / L281 (03-12) : + search-hint.e2e.spec.ts (~7 min) et R4 de texte-200-l250 → 37 fichiers, ~12 min sur
-  # Big-Blue en un seul passage (la CI, à la main depuis L296, les partage en six jobs ;
-  # somme de scripts/e2e-durees.json, mesurée chargée : 1594 s).
-  # L282 (03-12) : + R5 de texte-200-l250 (~152 s dans la table, somme 1659 s) ; porte mesurée 778 s (~13 min).
   # L296 (30-12) : le plan publié d'abord (moins d'une seconde), par la même commande que la CI : périmé, il arrête la
   # porte avant les builds et dit la commande qui le régénère. plan-data.test.mjs (porte.test) le voyait déjà.
   # La CI le recontrôle à chaque push : un commit de plan peut suivre la porte (rouge du 09-12).
-  # La CI ne rejoue plus ni vitest, ni les e2e, ni l'analyse (controles-complets.yml, à la main) : ne rien retirer d'ici
-  # sans le remettre dans frontend-checks.yml.
+  # La CI ne rejoue plus ni vitest, ni les e2e, ni l'analyse (controles-complets.yml, à la main) : ne rien retirer de `build:`
+  # ni de `test:` sans le remettre dans frontend-checks.yml.
   # L297 (30-12) : puis `cadence analyse` contre origin/main (~16 s) : `cadence verify --gate` ne joue que cette clé-ci,
   # pas la clé analyse: plus bas, que seule la porte de `cadence run` lit. Sans cela, une erreur de type dans un spec
   # corrigé à la main partait sur main sans rouge. Dans un run, l'analyse passe donc deux fois.
-  build: (cd frontend && node scripts/plan-data.mjs --check) && cadence analyse --contre origin/main && (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
+  build: (cd frontend && node scripts/plan-data.mjs --check) && cadence analyse --contre origin/main && (cd backend && npm run build) && (cd frontend && npm run build)
   # Étape spec d'un lot à écran (screen:) : fiche + maquette sous docs/specs/<écran>/, revue de maquette,
   # puis tests d'acceptation rouges lancés par la commande dédiée ci-dessous (lanceur dans frontend/).
   spec: { dir: docs/specs }
   accept: cd frontend && npx vitest run -c vitest.acceptation.config.ts
+
+# Porte rapide d'un run (L292, D-130) : pendant `cadence run`, l'étape des tests ne joue que les tests touchés par le lot,
+# backend et frontend (une seule commande permise, d'où le lanceur, à la racine : presque chaque lot touche aussi CLAUDE.md,
+# docs/ ou .cadence/, et un fichier hors d'un `dir` ferait jouer la suite entière). `porte.build` (plan, analyse, builds) est
+# rejoué tel quel. Un vert ici n'est pas un verdict : la porte de livraison joue porte.test en entier, e2e compris.
+# Suite entière dès le run si un fichier de `full` ou cadence.yaml est touché, si un fichier est supprimé ou déplacé, ou si
+# rien n'est lié. Mesures : docs/mesures/porte.md.
+run:
+  fastGate:
+    command: node scripts/porte-rapide.mjs {files}
+    full:
+      - .nvmrc
+      - backend/package.json
+      - backend/package-lock.json
+      - backend/tsconfig.json
+      - backend/vitest.config.ts
+      - frontend/package.json
+      - frontend/package-lock.json
+      - frontend/angular.json
+      - frontend/tsconfig.json
+      - frontend/tsconfig.spec.json
+      - frontend/vitest.config.ts
+      - frontend/vitest.e2e.config.ts
+      - frontend/scripts/acceptation-runner.mjs
+      - scripts/porte-rapide.mjs
 
 # Documentation qui suit le code (cadence docs.sync, L307 de cadence, 24-10) : raf check et la revue signalent un lot dont le code laisse sa doc en retard ; docs.articles = étude de cas du projet dans claude-code-codex (le bibliothécaire propose un lot là-bas).
 docs:

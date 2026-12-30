@@ -472,9 +472,28 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     expect(cadence.porte.test.find((p) => p.dir === 'frontend').run).toBe(etapeDe(complets, /npx vitest run/).run);
   });
 
-  it('e2e : la liste ENTIÈRE (sans E2E_PARTIE), après le build du même dossier, dans porte.build', () => {
-    expect(cadence.porte.build).toMatch(/\(cd frontend && npm run build && npm run test:e2e\)$/);
-    expect(cadence.porte.build).not.toMatch(/E2E_PARTIE/);
+  // L292 : les e2e sont une partie de porte.test, que `cadence verify --gate` joue en entier après porte.build (le dist) ;
+  // un run joue run.fastGate à la place de porte.test. Dans porte.build, ils seraient rejoués à chaque porte d'un run.
+  it('L292 — e2e : la liste ENTIÈRE (sans E2E_PARTIE), dernière partie de porte.test ; plus dans porte.build, qui produit le dist', () => {
+    const e2e = cadence.porte.test.at(-1);
+    expect(e2e.dir).toBe('frontend');
+    expect(e2e.run).toBe('npm run test:e2e');
+    expect(JSON.parse(readFileSync(`${frontend}/package.json`, 'utf8')).scripts['test:e2e']).toBe('vitest run -c vitest.e2e.config.ts');
+    expect(e2e.replay).toBe('npx vitest run -c vitest.e2e.config.ts {files}');
+    expect(cadence.porte.test.map((p) => p.dir)).toEqual(['backend', 'frontend', 'frontend']);
+    expect(cadence.porte.build).toMatch(/\(cd frontend && npm run build\)$/);
+    expect(cadence.porte.build).not.toMatch(/e2e/i);
+  });
+
+  it('L292 — run.fastGate : forme longue, lancée à la racine pour couvrir les deux paquets, sur un script qui existe', () => {
+    const { command, dir, full } = cadence.run.fastGate;
+    expect(command).toBe('node scripts/porte-rapide.mjs {files}');
+    expect(dir).toBeUndefined();
+    expect(existsSync(`${root}/scripts/porte-rapide.mjs`)).toBe(true);
+    // Ce qui change la sélection ou l'installation joue la suite entière ; un chemin faux ne protégerait rien.
+    expect(full.filter((f) => !existsSync(`${root}/${f}`))).toEqual([]);
+    for (const p of ['backend', 'frontend']) for (const f of ['package.json', 'package-lock.json', 'vitest.config.ts', 'tsconfig.json']) expect(full).toContain(`${p}/${f}`);
+    expect(full).toEqual(expect.arrayContaining(['frontend/vitest.e2e.config.ts', 'frontend/scripts/acceptation-runner.mjs', 'scripts/porte-rapide.mjs', '.nvmrc']));
   });
 
   it('analyse : les cinq outils sont déclarés sous analyse:, la clé que lit la porte, avec leur dossier et leur commande', () => {
@@ -550,13 +569,13 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
       expect(jouer(sain, etape).status).toBe(0);
     });
 
-    it('porte : porte.build s’arrête sur ce commit avant tout build ; à jour, elle joue l’analyse, les deux builds puis les e2e', () => {
+    it('porte : porte.build s’arrête sur ce commit avant tout build ; à jour, elle joue l’analyse puis les deux builds, sans les e2e (porte.test, L292)', () => {
       const dir = depotAu(PERIME);
       expect(jouerPorte(dir).status).toBe(1);
       expect(existsSync(join(dir, 'npm.txt'))).toBe(false);
       const sain = depotAu(A_JOUR);
       expect(jouerPorte(sain).status).toBe(0);
-      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual([ANALYSE, 'backend run build', 'frontend run build', 'frontend run test:e2e']);
+      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual([ANALYSE, 'backend run build', 'frontend run build']);
     });
 
     it('L297 — porte : une analyse rouge (1, violation neuve) ou empêchée (2) l’arrête avec son code, avant tout build', () => {
