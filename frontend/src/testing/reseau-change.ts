@@ -10,8 +10,16 @@
  * `page.goto` est donc rejoué (au plus ESSAIS_MAX fois en tout) quand, pendant la navigation, une requête vers le
  * serveur local a échoué avec cette erreur et elle seule. Rien d'autre ne change : délais, attentes et assertions
  * du test sont les mêmes, sur une page enfin chargée entière. Une autre erreur (404, hors ligne, avortée par une
- * route du test, requête externe) ne relance rien. Branché sur chaque navigateur lancé par les e2e et les
- * acceptations (`e2e-setup.ts`, `setupFiles` de vitest.e2e.config.ts et vitest.acceptation.config.ts).
+ * route du test, requête externe) ne relance rien.
+ *
+ * Porte de L293 : la coupure tombait APRÈS le retour de `goto` (l'événement load n'attend ni les morceaux chargés à la
+ * demande ni les données) — `/api/factions/inquisition` coupée, « Faction indisponible » affichée, dont le h1 passait
+ * la première attente, et `#iconographie h2` jamais là. L'écoute dure donc jusqu'à ce que les scripts et les données
+ * locales demandés soient arrivés (`attendreDonnees`). Une réponse retenue exprès par un test n'est attendue que
+ * RETENUE_MS ; polices et images ne comptent pas. Une coupure après une action du test (clic) n'est pas couverte.
+ *
+ * Branché sur chaque navigateur lancé par les e2e et les acceptations (`e2e-setup.ts`, `setupFiles` de
+ * vitest.e2e.config.ts et vitest.acceptation.config.ts).
  */
 
 export const RESEAU_CHANGE = 'net::ERR_NETWORK_CHANGED';
@@ -23,14 +31,30 @@ export const ATTENTE_ECHEC_MS = 1000;
 /** Pause avant de recharger après une coupure (la navigation vers la page d'erreur doit d'abord s'engager). */
 export const PAUSE_AVANT_RECHARGEMENT_MS = 250;
 
-interface RequeteEchouee {
+/**
+ * Calme exigé avant de rendre la page au test : aucun script ni donnée locale en cours, constaté encore CALME_MS après
+ * que la page a fini d'exécuter ce qu'elle a reçu (`pageAuRepos`). Le temps seul ne suffit pas : entre le dernier
+ * morceau reçu et la première donnée demandée, /gallery a pris 132 ms (médiane) à 338 ms (1300 ouvertures, L293).
+ */
+export const CALME_MS = 50;
+/** Au-delà, une requête en cours est tenue pour retenue exprès par le test : on ne l'attend plus. */
+export const RETENUE_MS = 500;
+/** Attente totale des données après goto, quoi qu'il arrive. */
+export const DONNEES_MAX_MS = 3000;
+const TYPES_ATTENDUS = new Set(['script', 'xhr', 'fetch']);
+
+interface Requete {
   url(): string;
+  resourceType(): string;
   failure(): { errorText: string } | null;
 }
 
+type EvenementRequete = 'request' | 'requestfinished' | 'requestfailed';
+
 export interface PageNavigable {
-  on(evenement: 'requestfailed', f: (r: RequeteEchouee) => void): unknown;
-  off(evenement: 'requestfailed', f: (r: RequeteEchouee) => void): unknown;
+  evaluate(f: () => Promise<void>): Promise<unknown>;
+  on(evenement: EvenementRequete, f: (r: Requete) => void): unknown;
+  off(evenement: EvenementRequete, f: (r: Requete) => void): unknown;
 }
 
 type Goto<R> = (this: PageNavigable, url: string, options?: unknown) => Promise<R>;
@@ -44,20 +68,58 @@ const locale = (url: string): boolean => {
   }
 };
 
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Rendu quand le fil principal de la page est libre et qu'une image a été dessinée (au plus `max` ms). */
+async function pageAuRepos(page: PageNavigable, max: number): Promise<void> {
+  const repos = page.evaluate(() => new Promise<void>((r) => requestIdleCallback(() => requestAnimationFrame(() => setTimeout(r))))).catch(() => undefined);
+  await Promise.race([repos, pause(max)]);
+}
+
+/** Attend que les scripts et données locales demandés soient arrivés ; s'arrête dès qu'une requête a été coupée. */
+async function attendreDonnees(page: PageNavigable, enCours: ReadonlyMap<Requete, number>, coupees: readonly string[], parties: () => number): Promise<void> {
+  const debut = Date.now();
+  const reste = () => DONNEES_MAX_MS - (Date.now() - debut);
+  const attendue = () => [...enCours.values()].some((depuis) => Date.now() - Math.max(depuis, debut) < RETENUE_MS);
+  while (coupees.length === 0 && reste() > 0) {
+    if (attendue()) {
+      await pause(10);
+      continue;
+    }
+    const avant = parties();
+    await pageAuRepos(page, reste());
+    await pause(CALME_MS);
+    if (parties() === avant && !attendue()) return;
+  }
+}
+
 /** `goto` qui recharge la page quand une ressource locale a été coupée par un changement de réseau de la machine. */
 export function gotoSansCoupureReseau<R>(original: Goto<R>, journal: (m: string) => void = (m) => console.warn(m)): Goto<R> {
   return async function (this: PageNavigable, url: string, options?: unknown): Promise<R> {
     for (let essai = 1; ; essai++) {
       const coupees: string[] = [];
-      const suivre = (r: RequeteEchouee) => {
+      const enCours = new Map<Requete, number>();
+      let parties = 0;
+      const partie = (r: Requete) => {
+        if (TYPES_ATTENDUS.has(r.resourceType()) && locale(r.url())) {
+          parties++;
+          enCours.set(r, Date.now());
+        }
+      };
+      const finie = (r: Requete) => void enCours.delete(r);
+      const suivre = (r: Requete) => {
+        enCours.delete(r);
         if (r.failure()?.errorText === RESEAU_CHANGE && locale(r.url())) coupees.push(r.url());
       };
+      this.on('request', partie);
+      this.on('requestfinished', finie);
       this.on('requestfailed', suivre);
       let reponse: R | undefined;
       let erreur: unknown;
       let detourne = false;
       try {
         reponse = await original.call(this, url, options);
+        await attendreDonnees(this, enCours, coupees, () => parties);
       } catch (e) {
         erreur = e;
         // Porte de L281 : 1er essai, document coupé (rechargé) ; 2e essai « interrupted by another navigation to
@@ -70,6 +132,8 @@ export function gotoSansCoupureReseau<R>(original: Goto<R>, journal: (m: string)
           while (!detourne && coupees.length === 0 && Date.now() < fin) await new Promise((r) => setTimeout(r, 50));
         }
       } finally {
+        this.off('request', partie);
+        this.off('requestfinished', finie);
         this.off('requestfailed', suivre);
       }
       const coupe = coupees.length > 0 || detourne || (erreur !== undefined && String(erreur).includes(RESEAU_CHANGE));
@@ -80,6 +144,8 @@ export function gotoSansCoupureReseau<R>(original: Goto<R>, journal: (m: string)
       journal(`[e2e] ${RESEAU_CHANGE} pendant goto ${url} (${coupees.slice(0, 3).join(', ') || (detourne ? 'page d’erreur de l’essai précédent' : 'document')}) : rechargement ${essai}/${ESSAIS_MAX - 1}`);
       // La page d'erreur de cet essai s'engage après le rejet de goto : la laisser aboutir avant de recharger.
       await new Promise((r) => setTimeout(r, PAUSE_AVANT_RECHARGEMENT_MS));
+      // Même adresse avec une ancre : goto ne serait qu'un défilement dans la page déjà ouverte, pas un rechargement.
+      if (erreur === undefined && url.includes('#')) await original.call(this, 'about:blank');
     }
   };
 }

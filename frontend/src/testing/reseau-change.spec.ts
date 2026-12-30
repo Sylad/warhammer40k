@@ -3,34 +3,55 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ESSAIS_MAX, PAGE_ERREUR, RESEAU_CHANGE, gotoSansCoupureReseau, type PageNavigable } from './reseau-change';
+import { DONNEES_MAX_MS, ESSAIS_MAX, PAGE_ERREUR, RESEAU_CHANGE, RETENUE_MS, gotoSansCoupureReseau, type PageNavigable } from './reseau-change';
 
 type Echec = { url: string; erreur: string };
+/** Requête encore en cours au retour de goto : partie à `depart` ms, terminée `duree` ms plus tard (coupée si `erreur`). */
+type Tardive = { url: string; type?: string; depart?: number; duree: number; erreur?: string };
+type FausseRequete = { url(): string; resourceType(): string; failure(): { errorText: string } | null };
 
 /** Fausse page : chaque appel de goto émet les échecs prévus pour cet essai, puis répond ou lève. */
-function fausse(essais: { echecs?: Echec[]; leve?: string; echecsApres?: Echec[] }[]) {
-  const ecouteurs = new Set<(r: { url(): string; failure(): { errorText: string } }) => void>();
+function fausse(essais: { echecs?: Echec[]; leve?: string; echecsApres?: Echec[]; tardives?: Tardive[]; occupee?: number }[]) {
+  const ecouteurs = new Map<(r: FausseRequete) => void, string>();
+  const dire = (evenement: string, r: FausseRequete) => {
+    for (const [f, e] of ecouteurs) if (e === evenement) f(r);
+  };
+  const adresses: string[] = [];
   let n = 0;
+  let libreA = 0;
   const page: PageNavigable & { appels: number } = {
     appels: 0,
-    on: (_e, f) => ecouteurs.add(f),
+    on: (e, f) => ecouteurs.set(f, e),
+    // Fil principal de la page : occupé `occupee` ms après le retour de goto (exécution des morceaux reçus).
+    evaluate: () => new Promise((r) => setTimeout(r, Math.max(0, libreA - Date.now()))),
     off: (_e, f) => ecouteurs.delete(f),
   };
   const original = async function (this: PageNavigable, url: string) {
     const essai = essais[Math.min(n++, essais.length - 1)];
     page.appels++;
+    adresses.push(url);
+    libreA = Date.now() + (essai.occupee ?? 0);
     const emettre = (echecs: Echec[]) => {
-      for (const e of echecs) for (const f of ecouteurs) f({ url: () => e.url, failure: () => ({ errorText: e.erreur }) });
+      for (const e of echecs) dire('requestfailed', { url: () => e.url, resourceType: () => 'script', failure: () => ({ errorText: e.erreur }) });
     };
     emettre(essai.echecs ?? []);
     // Échec du document émis APRÈS le rejet de goto (ordre relevé à la porte de L281).
     if (essai.echecsApres) setTimeout(() => emettre(essai.echecsApres!), 120);
+    for (const t of essai.tardives ?? []) {
+      const r: FausseRequete = { url: () => t.url, resourceType: () => t.type ?? 'xhr', failure: () => (t.erreur ? { errorText: t.erreur } : null) };
+      const partir = () => {
+        dire('request', r);
+        setTimeout(() => dire(t.erreur ? 'requestfailed' : 'requestfinished', r), t.duree);
+      };
+      if (t.depart) setTimeout(partir, t.depart);
+      else partir();
+    }
     if (essai.leve) throw new Error(essai.leve);
     return `réponse ${url}`;
   };
   const journal: string[] = [];
   const goto = gotoSansCoupureReseau(original, (m) => journal.push(m));
-  return { page, goto: (url: string) => goto.call(page, url), journal, ecouteurs };
+  return { page, goto: (url: string) => goto.call(page, url), journal, ecouteurs, adresses };
 }
 
 const MAIN = 'http://127.0.0.1:4321/main-ABCDEFGH.js';
@@ -110,6 +131,61 @@ describe('goto sans coupure réseau — L276', () => {
     const h = fausse([{ leve: 'page.goto: net::ERR_CONNECTION_REFUSED' }]);
     await expect(h.goto('/x')).rejects.toThrow('ERR_CONNECTION_REFUSED');
     expect(h.page.appels).toBe(1);
+  });
+
+  const FACTION = 'http://127.0.0.1:4321/api/factions/inquisition';
+
+  it('donnée de la page coupée APRÈS le retour de goto (porte de L293) : rechargée, puis rendue', async () => {
+    const f = fausse([{ tardives: [{ url: FACTION, duree: 120, erreur: RESEAU_CHANGE }] }, {}]);
+    expect(await f.goto('/factions/inquisition')).toBe('réponse /factions/inquisition');
+    expect(f.page.appels).toBe(2);
+    expect(f.journal[0]).toContain(FACTION);
+    expect(f.ecouteurs.size).toBe(0);
+  });
+
+  it('donnée demandée par un morceau arrivé après goto, puis coupée : rechargée', async () => {
+    const f = fausse([{ tardives: [
+      { url: 'http://127.0.0.1:4321/chunk-abcdefgh.js', type: 'script', duree: 100 },
+      { url: FACTION, depart: 110, duree: 80, erreur: RESEAU_CHANGE },
+    ] }, {}]);
+    await f.goto('/factions/inquisition');
+    expect(f.page.appels).toBe(2);
+  });
+
+  it('page occupée 300 ms à exécuter ses morceaux avant de demander ses données (/gallery) : coupure vue, rechargée', async () => {
+    const f = fausse([{ occupee: 300, tardives: [
+      { url: 'http://127.0.0.1:4321/chunk-abcdefgh.js', type: 'script', duree: 10 },
+      { url: FACTION, depart: 295, duree: 40, erreur: RESEAU_CHANGE },
+    ] }, {}]);
+    await f.goto('/gallery');
+    expect(f.page.appels).toBe(2);
+  });
+
+  it('adresse avec une ancre : la page est quittée avant d’être rechargée', async () => {
+    const f = fausse([{ tardives: [{ url: FACTION, duree: 20, erreur: RESEAU_CHANGE }] }, {}]);
+    await f.goto('/factions/x#iconographie');
+    expect(f.adresses).toEqual(['/factions/x#iconographie', 'about:blank', '/factions/x#iconographie']);
+  });
+
+  it('donnée en échec après goto pour une autre cause : rien n’est rejoué', async () => {
+    for (const erreur of ['net::ERR_FAILED', 'net::ERR_ABORTED', 'net::ERR_INTERNET_DISCONNECTED']) {
+      const f = fausse([{ tardives: [{ url: FACTION, duree: 20, erreur }] }]);
+      await f.goto('/x');
+      expect(f.page.appels, erreur).toBe(1);
+    }
+  });
+
+  it('réponse retenue exprès par un test : goto rend la main sans l’attendre ; police ou image retenue : pas d’attente', async () => {
+    const chrono = async (type: string) => {
+      const f = fausse([{ tardives: [{ url: FACTION, type, duree: 2 * DONNEES_MAX_MS }] }]);
+      const debut = Date.now();
+      await f.goto('/x');
+      expect(f.page.appels).toBe(1);
+      expect(f.ecouteurs.size).toBe(0);
+      return Date.now() - debut;
+    };
+    expect(await chrono('xhr')).toBeLessThan(DONNEES_MAX_MS);
+    for (const type of ['font', 'image']) expect(await chrono(type), type).toBeLessThan(RETENUE_MS);
   });
 
   it('branché sur les e2e et les acceptations (setupFiles)', () => {

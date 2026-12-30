@@ -71,7 +71,7 @@ async function ouvrir(browser: Browser, route: string, width: number, fontSize =
   }
   // Cinzel retenue (préchargée par index.html) : la page n'atteint pas « load » avant sa libération.
   await page.goto(`${(globalThis as { __base?: string }).__base}${route}`, { waitUntil: retenirCinzel ? 'domcontentloaded' : 'load' });
-  await page.locator('.topbar').waitFor();
+  await page.locator('header.topbar').waitFor(); // la fiche unité a aussi une `div.topbar`
   await page.locator('main h1').first().waitFor({ timeout: 10_000 }).catch(() => undefined);
   return { context, page, libererCinzel };
 }
