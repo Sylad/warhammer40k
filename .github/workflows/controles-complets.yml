@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       contre:
-        description: "cadence analyse : sha de départ (vide = commit parent sur main, origin/main sur une autre branche)"
+        description: "cadence analyse : sha de départ (vide = commit parent s'il est déjà sur main, sinon origin/main)"
         required: false
         type: string
 
@@ -78,8 +78,8 @@ jobs:
         run: |
           if [ -n "$CONTRE" ]; then
             AVANT=$(git rev-parse --verify --quiet "$CONTRE^{commit}") || { echo "commit de départ introuvable : $CONTRE" >&2; exit 1; }
-            if [ "$AVANT" = "$(git rev-parse HEAD)" ]; then echo "commit de départ $CONTRE = commit jugé lui-même, rien à comparer : donner un commit antérieur, ou laisser l'entrée vide" >&2; exit 1; fi
-          elif [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$DEFAUT")" ]; then AVANT="origin/$DEFAUT"
+            if git merge-base --is-ancestor HEAD "$AVANT"; then echo "commit de départ $CONTRE = commit jugé lui-même, ou un commit postérieur, rien à comparer : donner un commit antérieur, ou laisser l'entrée vide" >&2; exit 1; fi
+          elif ! git merge-base --is-ancestor HEAD "origin/$DEFAUT"; then AVANT="origin/$DEFAUT"
           else AVANT=$(git rev-parse --verify --quiet HEAD~1 || true); fi
           echo "cadence analyse jugée contre : ${AVANT:-(ligne de base seule)}"
           npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse ${AVANT:+--contre "$AVANT"}

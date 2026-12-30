@@ -422,6 +422,21 @@ describe('workflow controles-complets.yml (à la main, L296)', () => {
         }
       });
 
+      it('L297 — branche en retard sur main : un départ postérieur est refusé (le commit jugé y est déjà), l’entrée vide prend le parent', () => {
+        git(d.travail, 'checkout', '-q', '-b', 'retard', b);
+        try {
+          for (const CONTRE of [c, c.slice(0, 10), 'origin/main']) {
+            const r = jouer(d, { CONTRE });
+            expect(r.code, CONTRE).toBe(1);
+            expect(r.erreurs, CONTRE).toContain('ou un commit postérieur');
+            expect(r.args, CONTRE).toEqual([]);
+          }
+          expect(jouer(d, { CONTRE: '' }).contre).toBe(a);
+        } finally {
+          git(d.travail, 'checkout', '-q', 'main');
+        }
+      });
+
       it('cadence rouge (1) ou empêchée (2) : l’étape rend le même code', () => {
         expect(jouer(d, { CONTRE: a, NPX_CODE: '1' }).code).toBe(1);
         expect(jouer(d, { CONTRE: a, NPX_CODE: '2' }).code).toBe(2);
@@ -547,6 +562,8 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     it('L297 — porte : une analyse rouge (1, violation neuve) ou empêchée (2) l’arrête avec son code, avant tout build', () => {
       for (const code of [1, 2]) {
         const dir = depotAu(A_JOUR);
+        // Contrôle du plan vert d'office : ce cas ne dépend pas de ce que plan-data.mjs importe aujourd'hui.
+        writeFileSync(join(dir, 'bin/node'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
         expect(jouerPorte(dir, { CADENCE_CODE: String(code) }).status).toBe(code);
         expect(readFileSync(join(dir, 'npm.txt'), 'utf8').trim()).toBe(ANALYSE);
       }
@@ -555,9 +572,11 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
 });
 
 // Revue de L296 : un commentaire disait que la porte joue les tests avant le build. Ses étapes sont, dans l'ordre, « build »
-// puis « tests » (relevé dans .cadence/revues/warhammer40k-L296.md, second avis) : le dist y est donc construit et contrôlé.
+// puis « tests » (relevé par la revue de L296, registre parent, hors de ce dépôt) : le dist y est donc construit et contrôlé.
 it('L297 — aucun script du frontend ne dit que la porte joue les tests avant le build', () => {
-  const FAUX = /porte\s+joue\s+les\s+tests\s+avant\s+le\s+build/;
+  const FAUX = /porte\s[^.;:]{0,40}\btests\s+avant\s+(?:le|les|son|ses)\s+builds?/i;
+  for (const phrase of ['la porte joue les tests avant le build', 'La porte lance les tests avant le build']) expect(phrase).toMatch(FAUX);
+  expect('La porte construit avant les tests').not.toMatch(FAUX);
   const scripts = readdirSync(`${frontend}/scripts`).filter((f) => f.endsWith('.mjs'));
   expect(scripts).toContain('polices-dist.test.mjs');
   const texte = (f) => readFileSync(`${frontend}/scripts/${f}`, 'utf8').replace(/\n\s*\/\/ ?/g, ' ');
