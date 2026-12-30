@@ -68,12 +68,9 @@
       border-radius: 3px;
       background: rgba(8, 5, 3, 0.7);
       max-width: 33.75rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .search-bar:focus-within {
-      border-color: rgba(240, 210, 118, 0.6);
-      box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.12);
-    }
+    /* L236/t8 (WCAG 2.4.7) : l'anneau du site, sur le cadre entier (loupe comprise) ; le champ n'a pas le sien */
+    .search-bar:has(input:focus-visible) { outline: 2px solid var(--gold-light, #f0d276); outline-offset: 2px; }
     .s-icon {
       color: var(--gold);
       font-size: 1rem;

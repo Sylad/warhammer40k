@@ -255,6 +255,16 @@
 - Retours du lore, un libellé par destination : « Retour aux archives lore » (/lore), « Retour aux Primarques »,
   « Retour à la chronologie ». Une nouvelle page reprend le libellé existant.
 
+## Focus des Romans, filtres de l'Équipement en paysage (L236/t8)
+
+- `/romans` : l'anneau du site est sur `.search-bar` (`:has(input:focus-visible)`), pas sur le champ ; ni halo ni bordure changée.
+- `/lore/equipment` : `.filters` collante sauf à 600 px de large et moins, ou sous 500 px de haut (`max-height: 499.98px`).
+- La revue disait le focus jamais caché : faux, Maj+Tab à 1440 px posait la carte sous les filtres collés. `--filtres-h`
+  (`ResizeObserver` du composant) sert de `scroll-margin-top` aux boutons et liens qui suivent les filtres, 0 quand ils ne
+  collent pas. Sur les contrôles, pas en `scroll-padding-top` de la page : un filtre collé focalisé la ferait défiler.
+- Garde : `features/focus-paysage-l236.e2e.spec.ts` (un cas par critère ; Tab jusqu'au bout puis Maj+Tab, quatre fenêtres).
+- Laissé : la recherche et la liste de l'Équipement n'ont au focus qu'une bordure de 1 px (même défaut que C9, hors critères).
+
 ## Médias morts (L293)
 
 - `scripts/medias-morts.mjs` (`--videos`, `--images`, sans option : tout) : lit le catalogue du dépôt (vidéos du seed,

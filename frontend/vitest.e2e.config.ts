@@ -119,6 +119,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/titres-vignettes-l287.e2e.spec.ts'),
   // L236/t7 : équipement sans résultat (statut, « Effacer les filtres »), niveaux de titre, h1 de l'empereur en panne, libellés de retour.
   path.resolve(__dirname, 'src/app/features/etats-titres-l236.e2e.spec.ts'),
+  // L236/t8 : anneau de la recherche des Romans ; filtres de l'équipement non collants sous 500 px de haut ; focus jamais couvert.
+  path.resolve(__dirname, 'src/app/features/focus-paysage-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

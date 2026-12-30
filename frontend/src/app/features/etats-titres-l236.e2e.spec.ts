@@ -67,8 +67,8 @@ describe.skipIf(!built || !chromium)('États vides, titres et libellés de retou
   });
 
   it('critère 1 — /lore/equipment sans résultat : message annoncé, « Effacer les filtres » rend toutes les cartes et garde le focus', async () => {
-    // 720 × 450 : 1440 × 900 zoomé à 200 %, les filtres collants y prennent 40 % de la hauteur
-    for (const [largeur, hauteur] of [...TAILLES, [720, 450]] as const) {
+    // 720 × 450 : 1440 × 900 zoomé à 200 %, filtres non collants (L236/t8) ; 720 × 500 : la fenêtre la plus basse où ils collent
+    for (const [largeur, hauteur] of [...TAILLES, [720, 450], [720, 500]] as const) {
       const page = await nouvellePage(largeur, hauteur);
       await ouvrirPage(page, base + '/lore/equipment', '.card-toggle');
       const cartes = page.locator('main .card-toggle');

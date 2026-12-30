@@ -1,7 +1,26 @@
 {
   "project": "warhammer40k",
-  "generated": "2026-12-08 13:11",
+  "generated": "2026-12-30 15:14",
   "entries": [
+    {
+      "slug": "2026-12-30-armement-les-cartes-ont-la-place-en-paysage",
+      "title": "Armement : les cartes ont la place sur un téléphone couché",
+      "date": "2026-12-30",
+      "lots": [
+        "L236"
+      ],
+      "captures": [
+        "captures/l236-armement-paysage.png",
+        "captures/l236-romans-recherche-focus-1440.png",
+        "captures/l236-romans-recherche-focus-telephone.png"
+      ],
+      "alts": [
+        "Page Armement & Reliques sur un téléphone couché, 844 × 390 px : sous la barre du haut, les cartes occupent toute la hauteur, les filtres ne restent plus affichés",
+        "Page Romans à 1440 px de large : le champ de recherche, atteint au clavier, est entouré d'un anneau doré",
+        "La même recherche à 390 px de large, entourée du même anneau doré"
+      ],
+      "html": "<p>Sur un téléphone tenu à l'horizontale, les filtres de la page Armement &amp; Reliques restaient collés en haut et ne laissaient que 160 pixels aux cartes. Ils défilent maintenant avec la page : les cartes en ont 320. Sur un écran plus haut, les filtres restent à portée comme avant.</p>\n<p>Au clavier, on voit mieux où l'on est : la recherche des Romans porte le même anneau doré que le reste du site, et remonter de carte en carte dans l'Armement ne cache plus la carte choisie derrière les filtres.</p>"
+    },
     {
       "slug": "2026-12-30-une-video-supprimee-remplacee-et-trois-illustrations-revenues",
       "title": "Une vidéo supprimée remplacée, trois illustrations revenues",

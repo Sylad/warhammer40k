@@ -134,6 +134,10 @@
     .faction-select { min-width: 220px; }
     .faction-select:focus, .search:focus { border-color: var(--gold); }
 
+    /* L236/t8 (WCAG 2.4.11) : au clavier, un contrôle sous les filtres collés s'arrête sous eux, pas seulement sous la barre
+       du haut (scroll-padding-top). Marge sur les contrôles et non sur la page : un filtre collé qui prend le focus ne la fait pas défiler. */
+    .filters ~ * :is(button, a) { scroll-margin-top: var(--filtres-h, 0px); }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
@@ -312,9 +316,15 @@
 
     .empty p { margin: 0 0 14px; overflow-wrap: anywhere; }
 
+    /* L236/t8 : fenêtre basse (téléphone en paysage), les filtres collés prenaient 171 px sur 390 */
+    @media (max-height: 499.98px) {
+      .filters { position: static; }
+      .filters ~ * :is(button, a) { scroll-margin-top: 0; }
+    }
     @media (max-width: 600px) {
       .hero { padding: 32px 24px 28px; min-height: 240px; }
       .filters { position: static; }
+      .filters ~ * :is(button, a) { scroll-margin-top: 0; }
       .filter-row.second { flex-direction: column; align-items: stretch; }
       .search, .faction-select { max-width: 100%; }
       .search { flex: none; }

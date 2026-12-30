@@ -1,5 +1,5 @@
 import { subCategoryLabel } from '../../shared/sub-category-label';
-import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, effect, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -167,6 +167,7 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
 export class LoreEquipmentComponent {
   private readonly service = inject(WarhammerService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
   private opener: HTMLElement | null = null;
 
@@ -354,6 +355,17 @@ export class LoreEquipmentComponent {
           error: () => { this.imgInflight.delete(key); },
         });
       }
+    });
+
+    // L236/t8 (WCAG 2.4.11) : hauteur des filtres (elle change avec la largeur et la taille du texte), lue par la feuille
+    // de styles pour arrêter le focus clavier sous eux.
+    afterNextRender(() => {
+      const page = this.hote.nativeElement;
+      const filtres = page.querySelector<HTMLElement>('.filters');
+      if (!filtres || typeof ResizeObserver === 'undefined') return;
+      const ro = new ResizeObserver(() => page.style.setProperty('--filtres-h', `${filtres.offsetHeight}px`));
+      ro.observe(filtres);
+      this.destroyRef.onDestroy(() => ro.disconnect());
     });
   }
 }
