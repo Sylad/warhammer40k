@@ -3388,6 +3388,8 @@ lots:
     status: todo
     estimate: 1
     created: 2026-12-30
+    notes:
+      - { date: 2026-12-30, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : qui note dans docs/mesures/porte.md la durée et le résultat de la première porte entière qui joue les e2e (preuve du critère 3) ? Recommandation : le lead, après la porte de fin de ce run, complète car cadence.yaml est touché." }
   - id: L293
     title: "Vidéo Astartes supprimée de YouTube et trois images vides (Le Warp, Tyranides, Knight Paladin) : les remplacer, et voir seul le prochain média mort (contrôle QA du 30-12)"
     public: Une vidéo et trois illustrations manquantes remplacées
