@@ -531,7 +531,7 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
       return dir;
     };
     const lancer = (dir, cwd, shell, commande, env = {}) =>
-      spawnSync(shell[0], [...shell.slice(1), commande], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, ...env } });
+      spawnSync(shell[0], [...shell.slice(1), commande], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH ?? '/usr/bin:/bin'}`, ...env } });
     /** Une étape du workflow : bash -e, dans frontend/. */
     const jouer = (dir, commande) => lancer(dir, join(dir, 'frontend'), ['bash', '-eo', 'pipefail', '-c'], commande);
     /** porte.build : shell ordinaire, sans -e — seuls les && de la commande l'arrêtent. */
