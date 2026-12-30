@@ -1,4 +1,4 @@
-// L256 — les e2e en plusieurs parties, chacune sur son runner (job matriciel de frontend-checks.yml).
+// L256 — les e2e en plusieurs parties, chacune sur son runner (job matriciel de controles-complets.yml).
 // `vitest --shard` découpe par empreinte du chemin, sans tenir compte des durées : 574 s contre 350 s
 // sur la mesure du 24-11, et l'équilibre change à chaque fichier ajouté. Ici, le plus long d'abord
 // (LPT) sur les durées mesurées de e2e-durees.json ; un fichier absent de la table compte pour

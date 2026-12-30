@@ -1,0 +1,197 @@
+name: Contrôles complets (à la main)
+
+# L296 (D-135) : ce que la porte de cadence.yaml joue déjà avant chaque envoi (Vitest, e2e, analyse statique), rejouable
+# sur un runner neuf — un rouge qu'on ne reproduit pas en local, un doute sur l'environnement :
+#   gh workflow run controles-complets.yml [--ref <branche>] [-f contre=<sha>]
+# Jamais sur push ni pull_request. Garde : ci-frontend-checks.test.mjs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      contre:
+        description: "cadence analyse : sha de départ (vide = commit parent sur main, origin/main sur une autre branche)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests Vitest du frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      # Historique complet : la preuve du plan périmé du 09-12 (ci-frontend-checks.test.mjs) relit ce commit.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+
+      # L260 : les e2e (navigateur, dist) ne tournent que dans le job `e2e` ; ici ils se sautaient (dist absent avant le
+      # build) mais chaque fichier était quand même chargé. Même commande que porte.test de cadence.yaml.
+      - name: Tests Vitest
+        timeout-minutes: 8
+        run: npx vitest run --exclude '**/*.e2e.spec.ts'
+
+  # L289 : les cinq outils de la clé analyse: de cadence.yaml, jugés contre un commit de départ (entrée `contre`),
+  # jamais contre le commit jugé lui-même : une ligne de base relevée à la main entre les deux passerait. Historique
+  # complet (merge-base, plan lu au départ). cadence vient du registre npm à une version exacte, celle de Big-Blue
+  # (le paquet npm « cadence » tout court est celui d'un autre).
+  analyse:
+    name: Analyse statique (cadence analyse, 5 outils)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Dépendances du backend (eslint-backend, tsc-backend)
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Dépendances du frontend (eslint-frontend, tsc-frontend, tsc-frontend-tests)
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: cadence analyse contre un commit de départ
+        timeout-minutes: 10
+        shell: bash
+        env:
+          CADENCE_VERSION: 3.1.1
+          CONTRE: ${{ inputs.contre }}
+          DEFAUT: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -n "$CONTRE" ]; then
+            AVANT=$(git rev-parse --verify --quiet "$CONTRE^{commit}") || { echo "commit de départ introuvable : $CONTRE" >&2; exit 1; }
+          elif [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$DEFAUT")" ]; then AVANT="origin/$DEFAUT"
+          else AVANT=$(git rev-parse --verify --quiet HEAD~1 || true); fi
+          echo "cadence analyse jugée contre : ${AVANT:-(ligne de base seule)}"
+          npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse ${AVANT:+--contre "$AVANT"}
+
+  # L256 : les e2e ont dépassé les 12 min de leur étape sur 05480b1 (run 45415489011, aucun test rouge ; 11 min avant L253,
+  # runs 45352842388 et 45350768906). Mesure du 24-11 (npm run test:e2e entier, junit, Big-Blue chargé) : 924 s, dont 223 s
+  # pour les deux fichiers de L253 ; le runner donnait des durées voisines (11 min pour 701 s mesurées ici sans L253).
+  # Partagés en jobs parallèles, chacun sur son runner (un fichier à la fois sur chacun, L166) : partage par durées
+  # mesurées (scripts/e2e-durees.json, moyenne de deux mesures, plus long d'abord, scripts/e2e-parties.mjs), et non
+  # `vitest --shard`, qui découpe par empreinte du chemin (574 s contre 350 s sur la même mesure). D'abord deux jobs
+  # (489 et 487 s) ; L219 r2 : search-hint.e2e.spec.ts (~424 s : dix balayages de 320 à 1800 px) rejoint la liste,
+  # texte-200-l250 passe à ~87 s (R4) : deux parties auraient fait ~800 s chacune (×1,12 de 15 min). Désormais TROIS
+  # jobs (matrice [1, 2, 3], E2E_PARTIE k/3) : 532, 532 et 530 s d'après la table (×1,7 de 15 min) ; L282 : texte-200-l250
+  # passe à ~152 s (3e cas R4, R5) → 554, 553 et 552 s (×1,62) ; table du 07-12 : 597, 598 et 598 s (×1,51). Attendu
+  # ~12 min de bout en bout (npm ci, build, Chromium, puis ~9 min d'e2e), en parallèle du job de tests.
+  # L260 (D-33, cible ≤ 7 min par livraison) : table remesurée au repos le 07-12 (869 s, durées locales ; la CI vaut
+  # budget.facteurCi = 1,6 fois la table), search-hint.e2e.spec.ts coupé en six fichiers, SIX parties (148 à 149 s de
+  # table chacune) : 120 s d'installation estimée + 1,6 × 149 = ~6 min par job. ci-frontend-checks.test.mjs (L260) refuse
+  # une partie qui ferait dépasser 7 min à son job : ajouter alors une partie (matrice et E2E_PARTIE ensemble).
+  e2e:
+    name: Acceptation de bout en bout, partie ${{ matrix.partie }}/6
+    runs-on: ubuntu-latest
+    strategy:
+      # les parties vont au bout : un rouge dans l'une n'annule pas les autres (chaque artefact e2e-junit reste).
+      fail-fast: false
+      matrix:
+        partie: [1, 2, 3, 4, 5, 6]
+    # Somme des timeouts d'étape d'un même passage : build 5 + Chromium 5 (l'une ou l'autre installation) + e2e 10 = 20.
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+
+      # Les e2e servent l'application construite (dist) : chaque runner la construit (~14 s en local).
+      - name: Build de l'application servie aux e2e
+        timeout-minutes: 5
+        run: npm run build
+
+      # L188 : `install --with-deps chromium` se bloquait (téléchargement + apt) jusqu'au timeout du job.
+      # Le navigateur (~/.cache/ms-playwright) est mis en cache, clé sur la version de playwright-core ;
+      # les dépendances système (apt) restent hors cache : à cache trouvé, `install-deps` seul.
+      - name: Version de playwright-core (clé du cache de Chromium)
+        id: playwright-version
+        run: echo "version=$(node -p "require('playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # L192 : restore + save séparés. `actions/cache@v4` n'enregistre qu'en fin de job RÉUSSI : un e2e
+      # rouge au premier run (sans cache) empêchait tout enregistrement et chaque run réinstallait.
+      - name: Cache de Chromium
+        id: chromium-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-core-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+
+      - name: Chromium pour l'acceptation de bout en bout, sans cache
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: |
+          SECONDS=0
+          npx playwright-core install --with-deps chromium
+          echo "Chromium installé sans cache en ${SECONDS} s"
+
+      - name: Enregistrement du cache de Chromium (tout de suite, avant les e2e)
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-core-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+
+      - name: Dépendances système de Chromium (Chromium en cache)
+        if: steps.chromium-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 5
+        run: |
+          SECONDS=0
+          npx playwright-core install-deps chromium
+          echo "Dépendances système installées, Chromium en cache, en ${SECONDS} s"
+
+      # L166 : durée de chaque cas (junit), charge du runner et journal horodaté de chaque appel Playwright
+      # (DEBUG=pw:api : clic, onglet ouvert, waitForEvent) conservés, échec compris, pour qu'un rouge
+      # aléatoire qui revient laisse de quoi distinguer clic manqué, onglet absent et onglet en retard.
+      # L260 : partie la plus longue 149 s de table (scripts/e2e-durees.json, six parties), ~240 s attendues en CI
+      # (× budget.facteurCi) ; 10 min = ×2,5 de cette attente, la garde (ci-frontend-checks.test.mjs, L256 R4) en exige ×1,5.
+      # Un nouvel e2e qui la fait passer sous ×1,5 ou qui fait dépasser 7 min au job (L260) rend le test rouge. Durées
+      # réelles de chaque partie : artefacts e2e-junit-<partie>, à reporter dans la table (et facteurCi à recaler).
+      - name: Acceptation de bout en bout (application construite, Chromium)
+        timeout-minutes: 10
+        shell: bash
+        env:
+          E2E_PARTIE: ${{ matrix.partie }}/6
+        run: |
+          nproc; uptime
+          # charge échantillonnée toutes les 2 s pendant les e2e : l'uptime d'avant le lancement ne mesure que le build
+          while true; do echo "$(date +%T) $(cat /proc/loadavg)" >> e2e-charge.log; sleep 2; done &
+          sampler=$!
+          trap 'kill $sampler 2>/dev/null' EXIT
+          DEBUG=pw:api npm run test:e2e -- --reporter=default --reporter=junit --outputFile.junit=e2e-junit.xml 2>&1 | tee e2e-pwapi.log
+
+      - name: Durées des cas e2e
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-junit-${{ matrix.partie }}
+          path: |
+            frontend/e2e-junit.xml
+            frontend/e2e-pwapi.log
+            frontend/e2e-charge.log
+          if-no-files-found: ignore

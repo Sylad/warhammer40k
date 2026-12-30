@@ -48,7 +48,7 @@ describe('vitest.e2e.config.ts — un navigateur à la fois (L166)', () => {
   // Le remède est une hypothèse tant qu'un rouge n'a pas laissé de mesure : la CI doit conserver la durée de
   // chaque cas et la charge du runner, pour qu'un rouge qui revient soit diagnostiquable.
   it('R2 — la CI garde les durées par cas (rapport junit) et la charge du runner, même en cas d\'échec', () => {
-    const wf = readFileSync(new URL('../../.github/workflows/frontend-checks.yml', import.meta.url), 'utf8');
+    const wf = readFileSync(new URL('../../.github/workflows/controles-complets.yml', import.meta.url), 'utf8');
     expect(wf).toMatch(/npm run test:e2e -- --reporter=default --reporter=junit --outputFile\.junit=\S+/);
     expect(wf).toMatch(/nproc/);
     expect(wf).toMatch(/if: always\(\)[\s\S]*actions\/upload-artifact@v4/);
@@ -60,7 +60,7 @@ describe('vitest.e2e.config.ts — un navigateur à la fois (L166)', () => {
   // `uptime` relevé une seule fois avant vitest reflète le build qui précède, pas le cas qui expire :
   // un échantillon horodaté pendant toute l'exécution, joint à l'artefact, donne la charge au moment du rouge.
   it('R4 — la CI échantillonne la charge pendant les e2e (fichier horodaté joint à l\'artefact)', () => {
-    const wf = readFileSync(new URL('../../.github/workflows/frontend-checks.yml', import.meta.url), 'utf8');
+    const wf = readFileSync(new URL('../../.github/workflows/controles-complets.yml', import.meta.url), 'utf8');
     expect(wf).toMatch(/while [^\n]*do[^\n]*\n?[^\n]*(date|uptime)[\s\S]*>>\s*(e2e-charge\.log)/);
     expect(wf).toMatch(/actions\/upload-artifact@v4[\s\S]*path:[\s\S]*?frontend\/e2e-charge\.log/);
   });
@@ -69,7 +69,7 @@ describe('vitest.e2e.config.ts — un navigateur à la fois (L166)', () => {
   // ouvert, waitForEvent) avec son horodatage, sans modifier un test : c'est ce qui sépare « clic jamais fait »,
   // « clic fait sans onglet » et « onglet en retard ». Le journal doit être joint à l'artefact même en échec.
   it('R3 — la CI journalise les appels Playwright (DEBUG=pw:api) dans un fichier joint à l\'artefact, même en échec', () => {
-    const wf = readFileSync(new URL('../../.github/workflows/frontend-checks.yml', import.meta.url), 'utf8');
+    const wf = readFileSync(new URL('../../.github/workflows/controles-complets.yml', import.meta.url), 'utf8');
     expect(wf).toMatch(/DEBUG=pw:api\s+npm run test:e2e[^\n]*\|\s*tee\s+(\S+)/);
     const log = wf.match(/\|\s*tee\s+(\S+)/)[1];
     expect(wf).toMatch(/shell: bash/);

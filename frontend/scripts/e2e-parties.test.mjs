@@ -1,5 +1,5 @@
 // @vitest-environment node
-// L256 — partage des e2e entre les jobs parallèles de frontend-checks.yml, par durées mesurées.
+// L256 — partage des e2e entre les jobs parallèles de controles-complets.yml, par durées mesurées.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

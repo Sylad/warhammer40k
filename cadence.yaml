@@ -31,7 +31,7 @@ porte:
   # Porte de tests de la vague (L203), lancée après chaque implement/fix : la CI « Contrôles frontend » a été rouge
   # 4 fois du 18 au 23-10 faute que la vague lance la suite. Commandes vérifiées vertes sur main le 25-10 :
   # backend 121 tests, frontend 1041 tests. Les `*.e2e.spec.ts` (Chromium + dist) sont exclus : sous la charge de
-  # la suite complète l'un d'eux a expiré (section-anchor-href-l160), ils tournent en CI (`npm run test:e2e`).
+  # la suite complète l'un d'eux a expiré (section-anchor-href-l160), ils suivent le build (`npm run test:e2e`, ci-dessous).
   # Les acceptations rouges (vert: false) restent exclues par vitest.config.ts et ne passent que par `accept:`.
   # Porte déclarée en parties (cadence L512, 01-11) : chaque partie est lancée seule dans son dossier, un rouge
   # est attribué à la partie qui l'a imprimé, et le frontend rejoue seuls ses rouges (faux rouges sous charge :
@@ -41,15 +41,19 @@ porte:
     - { dir: frontend, run: "npx vitest run --exclude '**/*.e2e.spec.ts'", replay: "npx vitest run --minWorkers=1 --maxWorkers=$CADENCE_TEST_WORKERS {files}" }
   # Build backend (nest build) puis frontend (ng build + contrôle de fuite du plan), verts le 25-10.
   # L244 (22-11) : puis les e2e de navigateur sur ce dist (`npm run test:e2e` = vitest -c vitest.e2e.config.ts), comme
-  # l'étape « Acceptation de bout en bout » de frontend-checks.yml : un e2e rouge ne se découvrait qu'en CI (credits-l238,
-  # 21-11). Ici et pas dans `test:` : ils lisent le dist que ce build vient de produire. ~4 min 30 s sur Big-Blue
+  # l'étape « Acceptation de bout en bout » de la CI (controles-complets.yml depuis L296) : un e2e rouge ne se
+  # découvrait qu'en CI (credits-l238, 21-11). Ici et pas dans `test:` : ils lisent le dist que ce build vient de produire. ~4 min 30 s sur Big-Blue
   # (15 fichiers, 230 cas, verts le 22-11) ; un fichier à la fois (fileParallelism: false), Chromium de playwright-core requis.
   # L245 (22-11) : + ancres.e2e.spec.ts et section-anchor-href-l160.e2e.spec.ts (le cas #subfactions était rouge hors
   # porte depuis L94) → 18 fichiers, 300 cas, ~8 min 40 s sur Big-Blue.
   # L219 r2 / L281 (03-12) : + search-hint.e2e.spec.ts (~7 min) et R4 de texte-200-l250 → 37 fichiers, ~12 min sur
   # Big-Blue en un seul passage (la CI les partage en trois jobs ; somme de scripts/e2e-durees.json, mesurée chargée : 1594 s).
   # L282 (03-12) : + R5 de texte-200-l250 (~152 s dans la table, somme 1659 s) ; porte mesurée 778 s (~13 min).
-  build: (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
+  # L296 (30-12) : le plan publié d'abord (moins d'une seconde) : périmé, il arrête la porte ici, avant l'envoi, avec la
+  # commande qui le régénère. La CI le recontrôle à chaque push : un commit de plan peut suivre la porte (rouge du 09-12).
+  # La CI ne rejoue plus ni vitest, ni les e2e, ni l'analyse (controles-complets.yml, à la main) : ne rien retirer d'ici
+  # sans le remettre dans frontend-checks.yml.
+  build: (cd frontend && node scripts/plan-data.mjs --check) && (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
   # Étape spec d'un lot à écran (screen:) : fiche + maquette sous docs/specs/<écran>/, revue de maquette,
   # puis tests d'acceptation rouges lancés par la commande dédiée ci-dessous (lanceur dans frontend/).
   spec: { dir: docs/specs }

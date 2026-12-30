@@ -14,7 +14,7 @@ sansEcran();
 // expirées au hasard.
 const root = path.resolve(__dirname, '..');
 const pending = new Set(acceptationIgnored(root));
-// L256 : E2E_PARTIE=k/n (job matriciel de frontend-checks.yml) ne garde que la k-ième part, partagée par durées
+// L256 : E2E_PARTIE=k/n (job matriciel de controles-complets.yml) ne garde que la k-ième part, partagée par durées
 // mesurées (scripts/e2e-parties.mjs) ; sans la variable, tous les fichiers (npm run test:e2e, porte de cadence).
 const partie = lirePartie(process.env.E2E_PARTIE);
 const E2E_FICHIERS = [

@@ -12,7 +12,7 @@ citée et datée, et la date de la dernière revue affichée.
   faite ») : une information ancienne n'est jamais présentée comme à jour.
 - `frontend/public/jeux-data/jeux.json` → `verifieLe` est une **copie** de `revueLe`, écrite par
   `cd frontend && npm run veille` (la page Jeux vidéo l'affiche : « Informations vérifiées le … »).
-- `scripts/veille-data.test.mjs` (Vitest, donc `npm test` et « Contrôles frontend ») échoue si les
+- `scripts/veille-data.test.mjs` (Vitest, donc `npm test` et la porte de `cadence.yaml`) échoue si les
   deux divergent, ou si un autre fichier de `public/` porte sa propre date de revue.
 
 ## Aucun fait sans source https datée

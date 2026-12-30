@@ -1,12 +1,13 @@
 // @vitest-environment node
 // L30 — la CI doit rendre ROUGE le run d'un commit dont le plan publié est périmé
-// (commit qui ne touche que .cadence, ex. `raf done`), dont un test Vitest échoue,
-// ou dont l'application construite contient un texte privé du plan. Sans toucher
-// aux images : deploy.sh ne lit que les runs de build.yml.
+// (commit qui ne touche que .cadence, ex. `raf done`) ou dont l'application construite
+// contient un texte privé du plan. Sans toucher aux images : deploy.sh ne lit que les
+// runs de build.yml. L296 (D-135) : Vitest, les e2e et l'analyse, joués par la porte de
+// cadence.yaml avant l'envoi, ne partent plus à chaque push (controles-complets.yml, à la main).
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -16,13 +17,27 @@ import { dureesMesurees, partager } from './e2e-parties.mjs';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const frontend = fileURLToPath(new URL('..', import.meta.url));
 const budget = JSON.parse(readFileSync(new URL('./e2e-durees.json', import.meta.url), 'utf8')).budget;
-const WORKFLOW = `${root}/.github/workflows/frontend-checks.yml`;
+const WORKFLOWS = `${root}/.github/workflows`;
+const lireWorkflow = (nom) => {
+  const wf = parse(readFileSync(`${WORKFLOWS}/${nom}`, 'utf8'));
+  const steps = Object.values(wf.jobs).flatMap((j) => j.steps ?? []);
+  return { wf, steps, jobDe: (step) => Object.values(wf.jobs).find((j) => (j.steps ?? []).includes(step)) };
+};
+const etapeDe = (steps, re) => steps.find((s) => re.test(String(s.run ?? '')));
+/** R3 de L245 : chaque job vaut la somme des timeouts d'étape d'un même passage (Chromium : une installation ou l'autre). */
+const verifierTimeouts = (wf) => {
+  for (const job of Object.values(wf.jobs)) {
+    const js = job.steps ?? [];
+    const installs = js.filter((s) => /playwright-core install/.test(String(s.run ?? '')));
+    const autres = js.filter((s) => !installs.includes(s));
+    const somme = autres.reduce((t, s) => t + (s['timeout-minutes'] ?? 0), 0) + Math.max(0, ...installs.map((s) => s['timeout-minutes']));
+    expect(job['timeout-minutes']).toBeGreaterThanOrEqual(somme);
+    for (const s of js) if (s['timeout-minutes'] !== undefined) expect(s['timeout-minutes']).toBeLessThan(job['timeout-minutes']);
+  }
+};
 
 describe('workflow frontend-checks.yml', () => {
-  const wf = parse(readFileSync(WORKFLOW, 'utf8'));
-  const steps = Object.values(wf.jobs).flatMap((j) => j.steps ?? []);
-  const commands = steps.map((s) => String(s.run ?? '')).join('\n');
-  const jobDe = (step) => Object.values(wf.jobs).find((j) => (j.steps ?? []).includes(step));
+  const { wf, steps } = lireWorkflow('frontend-checks.yml');
 
   it('tourne à CHAQUE push sur main, sans filtre de chemins (un commit de plan seul compte)', () => {
     expect(wf.on.push.branches).toEqual(['main']);
@@ -30,20 +45,27 @@ describe('workflow frontend-checks.yml', () => {
     expect(wf.on.push['paths-ignore']).toBeUndefined();
   });
 
-  it('vérifie que plan.json est à jour, PUIS lance les tests Vitest, PUIS le build (qui contrôle les fuites)', () => {
-    const at = (re) => steps.findIndex((s) => re.test(String(s.run ?? '')));
-    const check = at(/node scripts\/plan-data\.mjs --check/);
-    const tests = at(/npx vitest run|npm test/);
-    const build = at(/npm run build/);
-    expect(check).toBeGreaterThan(-1);
-    expect(tests).toBeGreaterThan(check);
-    expect(build).toBeGreaterThan(tests);
-    for (const s of steps) expect(s['continue-on-error']).toBeUndefined();
+  it('L296 — ne joue QUE ce que la porte ne peut pas dire : plan publié, PUIS build (fuites, dist), PUIS nginx', () => {
+    expect(steps.filter((s) => s.run).map((s) => s.run)).toEqual([
+      'npm ci --no-audit --no-fund',
+      'node scripts/plan-data.mjs --check',
+      'npm run build',
+      'scripts/test-nginx-cache.sh',
+    ]);
+    // une étape ou un job sauté rendrait la CI verte sans avoir contrôlé
+    for (const s of steps) {
+      expect(s['continue-on-error']).toBeUndefined();
+      expect(s.if).toBeUndefined();
+    }
     for (const j of Object.values(wf.jobs)) {
       expect(j['continue-on-error']).toBeUndefined();
       expect(j.if).toBeUndefined();
     }
-    expect(commands).toMatch(/npm ci/);
+  });
+
+  it('L245 — le build a son timeout, et le job vaut au moins la somme des timeouts d’étape', () => {
+    expect(etapeDe(steps, /npm run build/)['timeout-minutes']).toBeGreaterThan(0);
+    verifierTimeouts(wf);
   });
 
   it('ne conditionne pas les images : build.yml n’en dépend pas, deploy.sh ne le lit pas', () => {
@@ -58,6 +80,30 @@ describe('workflow frontend-checks.yml', () => {
     const pkg = JSON.parse(readFileSync(`${root}/frontend/package.json`, 'utf8'));
     expect(pkg.scripts.build).toMatch(/plan-data\.mjs --leaks dist\/frontend\/browser$/);
     expect(pkg.scripts.plan).toBe('node scripts/plan-data.mjs');
+  });
+
+  // L52 — la preuve de nginx.conf sur un vrai nginx n'était jouée qu'à la main.
+  it('L52 — scripts/test-nginx-cache.sh est joué APRÈS le build (il sert dist) et à la racine du dépôt', () => {
+    const at = steps.findIndex((s) => /scripts\/test-nginx-cache\.sh/.test(String(s.run ?? '')));
+    const build = steps.findIndex((s) => /npm run build/.test(String(s.run ?? '')));
+    expect(at, 'étape manquante').toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(build);
+    expect(steps[at]['working-directory']).toBe('.');
+    expect(steps[at]['continue-on-error']).toBeUndefined();
+    expect(steps[at]['timeout-minutes']).toBeGreaterThan(0);
+  });
+});
+
+describe('workflow controles-complets.yml (à la main, L296)', () => {
+  const { wf, steps, jobDe } = lireWorkflow('controles-complets.yml');
+
+  it('ne part QUE à la main : ni push, ni demande de fusion, ni horaire', () => {
+    expect(Object.keys(wf.on)).toEqual(['workflow_dispatch']);
+    for (const s of steps) expect(s['continue-on-error']).toBeUndefined();
+    for (const j of Object.values(wf.jobs)) {
+      expect(j['continue-on-error']).toBeUndefined();
+      expect(j.if).toBeUndefined();
+    }
   });
 
   // L188 — « Chromium pour l'acceptation de bout en bout » se bloquait (timeout du job à 10 min).
@@ -124,14 +170,7 @@ describe('workflow frontend-checks.yml', () => {
     });
 
     it('R3 — chaque job vaut au moins la somme des timeouts d’étape d’un même passage (installations de Chromium : l’une ou l’autre)', () => {
-      for (const job of Object.values(wf.jobs)) {
-        const js = job.steps ?? [];
-        const installs = js.filter((s) => /playwright-core install/.test(String(s.run ?? '')));
-        const autres = js.filter((s) => !installs.includes(s));
-        const somme = autres.reduce((t, s) => t + (s['timeout-minutes'] ?? 0), 0) + Math.max(0, ...installs.map((s) => s['timeout-minutes']));
-        expect(job['timeout-minutes']).toBeGreaterThanOrEqual(somme);
-        for (const s of js) if (s['timeout-minutes'] !== undefined) expect(s['timeout-minutes']).toBeLessThan(job['timeout-minutes']);
-      }
+      verifierTimeouts(wf);
     });
   });
 
@@ -218,22 +257,24 @@ describe('workflow frontend-checks.yml', () => {
   it('L260 — les « Timeouts actuels » du README sont ceux du workflow', () => {
     const readme = readFileSync(`${root}/README.md`, 'utf8');
     const m = readme.match(
-      /Timeouts actuels : job de contrôles (\d+) min \(Vitest (\d+), build (\d+), nginx (\d+)\) ; job e2e (\d+) min \(build (\d+), Chromium (\d+), e2e (\d+),/,
+      /Timeouts actuels : « Contrôles frontend » (\d+) min \(build (\d+), nginx (\d+)\) ; à la main, job de tests (\d+) min \(Vitest (\d+)\) ; job e2e (\d+) min \(build (\d+), Chromium (\d+), e2e (\d+),/,
     );
     expect(m, 'phrase « Timeouts actuels : … » introuvable ou reformulée dans README.md').not.toBeNull();
     const lu = m.slice(1).map(Number);
     const t = (re, job) => (job ?? steps).find((s) => re.test(String(s.run ?? '')))['timeout-minutes'];
     const vitest = steps.find((s) => /npx vitest run/.test(String(s.run ?? '')));
     const e2e = steps.find((s) => /test:e2e/.test(String(s.run ?? '')));
-    const controles = jobDe(vitest);
+    const leger = lireWorkflow('frontend-checks.yml');
+    const nginx = etapeDe(leger.steps, /test-nginx-cache\.sh/);
     const jobE2e = jobDe(e2e);
     const installs = jobE2e.steps.filter((s) => /playwright-core install/.test(String(s.run ?? ''))).map((s) => s['timeout-minutes']);
     expect(new Set(installs).size, 'les deux installations de Chromium n’ont plus le même timeout : préciser le README').toBe(1);
     expect(lu).toEqual([
-      controles['timeout-minutes'],
+      leger.jobDe(nginx)['timeout-minutes'],
+      t(/npm run build/, leger.steps),
+      nginx['timeout-minutes'],
+      jobDe(vitest)['timeout-minutes'],
       vitest['timeout-minutes'],
-      t(/npm run build/, controles.steps),
-      t(/test-nginx-cache\.sh/, controles.steps),
       jobE2e['timeout-minutes'],
       t(/npm run build/, jobE2e.steps),
       installs[0],
@@ -243,7 +284,8 @@ describe('workflow frontend-checks.yml', () => {
 
   // L289 (revue L261, 07-12) — cadence analyse ne tournait que dans la porte de `cadence run` : un commit poussé hors run
   // pouvait ajouter une erreur de type dans un spec (tsc-frontend-tests) sans que rien ne rougisse. Recette de
-  // docs/analyse.md de cadence : `cadence analyse --contre <commit avant le push>`, jamais `--contre origin/main`.
+  // docs/analyse.md de cadence : `cadence analyse --contre <commit de départ>`. L296 : à la main seulement, le départ est
+  // l'entrée `contre` (github.event.before n'existe pas sur workflow_dispatch).
   describe('cadence analyse en CI (L289)', () => {
     const etape = steps.find((s) => /cadence analyse/.test(String(s.run ?? '')));
     const job = etape && jobDe(etape);
@@ -261,9 +303,11 @@ describe('workflow frontend-checks.yml', () => {
       expect(job.if).toBeUndefined();
     });
 
-    it('R2 — le point de départ est le commit d’avant le push, ou la base de la demande de fusion', () => {
-      expect(etape.env.AVANT).toBe("${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}");
+    it('R2 — le point de départ est l’entrée `contre`, facultative, passée par l’environnement (jamais dans le script)', () => {
+      expect(wf.on.workflow_dispatch.inputs.contre.required).toBe(false);
+      expect(etape.env.CONTRE).toBe('${{ inputs.contre }}');
       expect(etape.env.DEFAUT).toBe('${{ github.event.repository.default_branch }}');
+      expect(etape.run).not.toMatch(/\$\{\{/);
     });
 
     it('R3 — cadence vient du registre npm à une version EXACTE (le paquet « cadence » tout court est celui d’un autre)', () => {
@@ -315,6 +359,7 @@ describe('workflow frontend-checks.yml', () => {
       };
       const jouer = (d, env) => {
         const args = join(d.dir, 'args.txt');
+        rmSync(args, { force: true });
         const r = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', etape.run], {
           cwd: d.travail,
           encoding: 'utf8',
@@ -324,7 +369,7 @@ describe('workflow frontend-checks.yml', () => {
         try {
           lus = readFileSync(args, 'utf8').trim().split('\n');
         } catch {}
-        return { code: r.status, args: lus, contre: lus.includes('--contre') ? lus[lus.indexOf('--contre') + 1] : null };
+        return { code: r.status, erreurs: r.stderr, args: lus, contre: lus.includes('--contre') ? lus[lus.indexOf('--contre') + 1] : null };
       };
       let d;
       let a;
@@ -340,31 +385,38 @@ describe('workflow frontend-checks.yml', () => {
       });
       afterAll(() => rmSync(d.dir, { recursive: true, force: true }));
 
-      it('push de deux commits : jugé contre le commit d’avant le push (pas contre HEAD~1 ni origin/main)', () => {
-        const r = jouer(d, { AVANT: a });
-        expect(r.code).toBe(0);
-        expect(r.args.slice(0, 5)).toEqual(['--yes', '--package=@sylad/cadence@9.9.9', 'cadence', 'analyse', '--contre']);
-        expect(r.contre).toBe(a);
-        expect(r.contre).not.toBe(b);
-      });
-
-      it('cadence rouge (1) ou empêchée (2) : l’étape rend le même code, la CI rougit', () => {
-        expect(jouer(d, { AVANT: a, NPX_CODE: '1' }).code).toBe(1);
-        expect(jouer(d, { AVANT: a, NPX_CODE: '2' }).code).toBe(2);
-      });
-
-      it('pas de commit d’avant (nouvelle branche 000…, vide, ou disparu après un push forcé) sur main : son parent', () => {
-        for (const AVANT of ['0000000000000000000000000000000000000000', '', 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef']) {
-          expect(jouer(d, { AVANT }).contre, AVANT).toBe(b);
+      it('départ demandé : jugé contre lui (sha court compris), pas contre HEAD~1 ni origin/main', () => {
+        for (const CONTRE of [a, a.slice(0, 10)]) {
+          const r = jouer(d, { CONTRE });
+          expect(r.code).toBe(0);
+          expect(r.args.slice(0, 5)).toEqual(['--yes', '--package=@sylad/cadence@9.9.9', 'cadence', 'analyse', '--contre']);
+          expect(r.contre).toBe(a);
+          expect(r.contre).not.toBe(b);
         }
       });
 
-      it('pas de commit d’avant sur une autre branche que main : comparée à origin/main', () => {
+      it('départ demandé mais introuvable : rouge et nommé, cadence n’est pas lancée contre un autre commit', () => {
+        const r = jouer(d, { CONTRE: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef' });
+        expect(r.code).toBe(1);
+        expect(r.erreurs).toContain('deadbeef');
+        expect(r.args).toEqual([]);
+      });
+
+      it('cadence rouge (1) ou empêchée (2) : l’étape rend le même code', () => {
+        expect(jouer(d, { CONTRE: a, NPX_CODE: '1' }).code).toBe(1);
+        expect(jouer(d, { CONTRE: a, NPX_CODE: '2' }).code).toBe(2);
+      });
+
+      it('sans départ, sur main : son parent', () => {
+        expect(jouer(d, { CONTRE: '' }).contre).toBe(b);
+      });
+
+      it('sans départ, sur une autre branche que main : comparée à origin/main ; un départ demandé l’emporte', () => {
         git(d.travail, 'checkout', '-q', '-b', 'branche');
         d.commit('d');
         try {
-          expect(jouer(d, { AVANT: '0000000000000000000000000000000000000000' }).contre).toBe('origin/main');
-          expect(jouer(d, { AVANT: c }).contre).toBe(c);
+          expect(jouer(d, { CONTRE: '' }).contre).toBe('origin/main');
+          expect(jouer(d, { CONTRE: c }).contre).toBe(c);
         } finally {
           git(d.travail, 'checkout', '-q', 'main');
         }
@@ -372,14 +424,86 @@ describe('workflow frontend-checks.yml', () => {
     });
   });
 
-  // L52 — la preuve de nginx.conf sur un vrai nginx n'était jouée qu'à la main.
-  it('L52 — scripts/test-nginx-cache.sh est joué APRÈS le build (il sert dist) et à la racine du dépôt', () => {
-    const at = steps.findIndex((s) => /scripts\/test-nginx-cache\.sh/.test(String(s.run ?? '')));
-    const build = steps.findIndex((s) => /npm run build/.test(String(s.run ?? '')));
-    expect(at, 'étape manquante').toBeGreaterThan(-1);
-    expect(at).toBeGreaterThan(build);
-    expect(steps[at]['working-directory']).toBe('.');
-    expect(steps[at]['continue-on-error']).toBeUndefined();
-    expect(steps[at]['timeout-minutes']).toBeGreaterThan(0);
+});
+
+// L296 (D-135) — la CI ne rejoue plus la porte : ce qui lui est retiré doit rester joué par la porte.
+describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
+  const { steps: complets } = lireWorkflow('controles-complets.yml');
+  const cadence = parse(readFileSync(`${root}/cadence.yaml`, 'utf8'));
+
+  it('Vitest : la même commande, dans porte.test ; à la main, avec l’historique que lit la preuve du 09-12', () => {
+    const { wf } = lireWorkflow('controles-complets.yml');
+    expect(wf.jobs.tests.steps.find((s) => /^actions\/checkout@/.test(s.uses ?? '')).with['fetch-depth']).toBe(0);
+    expect(cadence.porte.test.find((p) => p.dir === 'frontend').run).toBe(etapeDe(complets, /npx vitest run/).run);
+  });
+
+  it('e2e : la liste ENTIÈRE (sans E2E_PARTIE), après le build du même dossier, dans porte.build', () => {
+    expect(cadence.porte.build).toMatch(/\(cd frontend && npm run build && npm run test:e2e\)$/);
+    expect(cadence.porte.build).not.toMatch(/E2E_PARTIE/);
+  });
+
+  it('analyse : les cinq outils sont déclarés sous analyse:, la clé que lit la porte', () => {
+    expect(cadence.analyse.map((o) => o.name)).toEqual(['eslint-backend', 'tsc-backend', 'eslint-frontend', 'tsc-frontend', 'tsc-frontend-tests']);
+  });
+
+  it('cadence deliver (deliver.ci: github) : les deux workflows de chaque push gardent leur nom et n’ont aucun filtre', () => {
+    expect(cadence.deliver.ci).toBe('github');
+    const chaquePush = readdirSync(WORKFLOWS)
+      .map((f) => lireWorkflow(f).wf)
+      .filter((wf) => wf.on.push && !wf.on.push.paths && !wf.on.push['paths-ignore'])
+      .map((wf) => wf.name);
+    expect(chaquePush.sort()).toEqual(['Build & push to GHCR', 'Contrôles frontend']);
+  });
+
+  // Données réelles : le plan, les Nouveautés et plan.json tels que commités le 09-12. 005f36030a (« plan: L287 et L291
+  // vérifiés en prod (UX) et terminés ») a rendu « Plan publié à jour » rouge ; son parent 2c2c336b2b était à jour.
+  describe('le plan périmé du 09-12 (005f36030a)', () => {
+    const PERIME = '005f36030a';
+    const A_JOUR = '2c2c336b2b';
+    const FICHIERS = ['.cadence/raf.yaml', 'frontend/public/plan-data/plan.json', 'frontend/public/nouveautes-data/nouveautes.json'];
+    const dossiers = [];
+    /** Le dépôt réduit à ce que lit le contrôle, au commit donné, avec le plan-data.mjs d'aujourd'hui. */
+    const depotAu = (sha) => {
+      const dir = mkdtempSync(join(tmpdir(), 'l296-'));
+      dossiers.push(dir);
+      for (const f of FICHIERS) {
+        mkdirSync(dirname(join(dir, f)), { recursive: true });
+        writeFileSync(join(dir, f), execFileSync('git', ['show', `${sha}:${f}`], { cwd: root, maxBuffer: 1 << 28 }));
+      }
+      for (const d of ['frontend/scripts', 'backend', 'bin']) mkdirSync(join(dir, d), { recursive: true });
+      copyFileSync(`${frontend}/scripts/plan-data.mjs`, join(dir, 'frontend/scripts/plan-data.mjs'));
+      symlinkSync(`${frontend}/node_modules`, join(dir, 'frontend/node_modules'));
+      writeFileSync(join(dir, 'bin/npm'), `#!/bin/sh\necho "$(basename "$PWD") $*" >> "${dir}/npm.txt"\n`);
+      chmodSync(join(dir, 'bin/npm'), 0o755);
+      return dir;
+    };
+    const lancer = (dir, cwd, shell, commande) =>
+      spawnSync(shell[0], [...shell.slice(1), commande], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}` } });
+    /** Une étape du workflow : bash -e, dans frontend/. */
+    const jouer = (dir, commande) => lancer(dir, join(dir, 'frontend'), ['bash', '-eo', 'pipefail', '-c'], commande);
+    /** porte.build : shell ordinaire, sans -e — seuls les && de la commande l'arrêtent. */
+    const jouerPorte = (dir) => lancer(dir, dir, ['sh', '-c'], cadence.porte.build);
+    const etape = etapeDe(lireWorkflow('frontend-checks.yml').steps, /plan-data\.mjs --check/).run;
+    afterAll(() => dossiers.forEach((d) => rmSync(d, { recursive: true, force: true })));
+
+    it('CI : l’étape rend 1 sur ce commit, 0 sur son parent ; la commande conseillée le répare', () => {
+      const dir = depotAu(PERIME);
+      const r = jouer(dir, etape);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain('npm run plan');
+      expect(jouer(dir, JSON.parse(readFileSync(`${frontend}/package.json`, 'utf8')).scripts.plan).status).toBe(0);
+      expect(jouer(dir, etape).status).toBe(0);
+      const sain = depotAu(A_JOUR);
+      expect(jouer(sain, etape).status).toBe(0);
+    });
+
+    it('porte : porte.build s’arrête sur ce commit avant tout build ; à jour, elle joue les deux builds puis les e2e', () => {
+      const dir = depotAu(PERIME);
+      expect(jouerPorte(dir).status).toBe(1);
+      expect(existsSync(join(dir, 'npm.txt'))).toBe(false);
+      const sain = depotAu(A_JOUR);
+      expect(jouerPorte(sain).status).toBe(0);
+      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual(['backend run build', 'frontend run build', 'frontend run test:e2e']);
+    });
   });
 });

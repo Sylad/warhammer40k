@@ -232,12 +232,21 @@
   mutés ; `mesurer` + `ecarts` sur 5 pages synthétiques à 1440 et 390 px ; sonde Playwright de /lore/galaxy sur le dist
   (69 zones, tracés, popups et CTA de chaque zone, plein écran, filtres, calibration, journaux console) — identiques.
 
+## CI — ce qui part à chaque push, ce qui part à la main (L296, D-135)
+
+- `.github/workflows/frontend-checks.yml` (« Contrôles frontend », push / PR) : `plan-data.mjs --check`, build (fuites, dist),
+  `scripts/test-nginx-cache.sh`. Rien d'autre : le reste vient d'être joué par la porte de `cadence.yaml`.
+- `.github/workflows/controles-complets.yml` (workflow_dispatch seul) : Vitest, `analyse`, e2e en six parties.
+- `porte.build` commence par le contrôle du plan : plan périmé → porte rouge avant les builds. La CI le garde quand même,
+  un commit de plan (`raf done`) pouvant partir après la porte (rouge du 09-12, `005f36030a`).
+- Garde : `ci-frontend-checks.test.mjs` (bloc L296 : ce plan du 09-12 rejoué par l'étape de CI et par `porte.build` ; chaque
+  commande retirée de la CI retrouvée dans la porte). `cadence spec check` et `cadence analyse` ne valident pas la clé `porte`.
+
 ## CI — analyse statique (L289)
 
-- Job `analyse` de `.github/workflows/frontend-checks.yml` : `npm ci` backend et frontend, puis
-  `npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse --contre "$AVANT"`, AVANT = commit d'avant le
-  push (`github.event.before`) ou base de la PR ; repli : `origin/main` hors de main, `HEAD~1` sur main (recette de
-  docs/analyse.md de cadence). Jamais `--contre origin/main`.
+- Job `analyse` de `.github/workflows/controles-complets.yml` (à la main depuis L296) : `npm ci` backend et frontend, puis
+  `npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse --contre "$AVANT"`, AVANT = entrée `contre`
+  (introuvable : rouge) ; vide : `origin/main` hors de main, `HEAD~1` sur main.
 - Version de cadence épinglée (3.1.1 au 09-12) : la monter dans le workflow quand Big-Blue change de version.
 - Preuve du 09-12 (copie jetable) : spec avec `const n: number = 'x'` → `tsc-frontend-tests … TS2322 : 0 → 1`, code 1 ;
   même erreur + base relevée dans le commit suivant → « remonte par rapport à 671e1ac », code 1.
