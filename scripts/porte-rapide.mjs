@@ -15,6 +15,8 @@ import { acceptationBrowser, acceptationIgnored } from '../frontend/scripts/acce
 
 const RACINE = dirname(dirname(fileURLToPath(import.meta.url)));
 const AUCUN = 'No test files found';
+// Ligne entière, et seulement avec le code 0 que rend `vitest related --run` sans test : un titre de test peut citer ce texte.
+const SANS_TEST = /^No test files found, exiting with code 0$/m;
 const CODE = /\.(ts|mjs|js)$/;
 const PARCOURS = /\b(readdirSync|globSync|opendirSync)\b/;
 
@@ -32,6 +34,12 @@ const motifs = (f) => {
   // Un test lit souvent `${nom}.json` : pour une donnée, le nom de son dossier compte aussi (seed, jeux-data, polices…).
   const donnee = f.startsWith('backend/seed/') ? 'seed' : f.match(/^frontend\/public\/([^/]+)\//)?.[1];
   return donnee ? [basename(f), donnee] : [basename(f)];
+};
+
+/** Un test compose aussi un chemin (`${d}/${d}.component.ts`) : le nom sans extension, entre guillemets, dans un test qui lit. */
+const compose = (f, texte) => {
+  const nom = basename(f).split('.')[0];
+  return nom !== '' && texte.includes('readFileSync') && ["'", '"', '`'].some((q) => texte.includes(`${q}${nom}${q}`));
 };
 
 /** { backend, frontend, e2e } : arguments de vitest relatifs au paquet ; `lies` : fichiers liés avant les tests toujours joués. */
@@ -52,6 +60,8 @@ export function selectionner(fichiers, racine = RACINE) {
     const f = isAbsolute(brut) ? relative(racine, brut) : brut.replace(/^\.\//, '');
     if (estE2e(f)) {
       if (!rouges.has(f)) e2e.add(f);
+      // Les tests qui surveillent les e2e (leur liste, leur partage, `networkidle`) : ils nomment la config ou un e2e.
+      for (const [g, texte] of textes) if (estTest(g) && /e2e\.(config|spec)/.test(texte)) lies.add(g);
       continue;
     }
     if (textes.has(f) && !rouges.has(f)) lies.add(f);
@@ -62,6 +72,7 @@ export function selectionner(fichiers, racine = RACINE) {
     for (const [g, texte] of textes) {
       if (g === f || estE2e(g) || rouges.has(g)) continue;
       if ((estTest(g) || parLeCode) && cherches.some((m) => texte.includes(m))) lies.add(g);
+      if (estTest(g) && compose(f, texte)) lies.add(g);
     }
   }
   const joues = new Set(lies);
@@ -88,7 +99,7 @@ const lancer = (racine, paquet, args, muet = false) =>
       p[flux].on('end', () => reste && ecrire(reste));
     }
     p.on('error', (e) => { process.stderr.write(`${e.message}\n`); fini({ code: 1, aucun: false, ...recu }); });
-    p.on('close', (code) => fini({ code: code ?? 1, aucun: code !== null && `${recu.stdout}${recu.stderr}`.includes(AUCUN), ...recu }));
+    p.on('close', (code) => fini({ code: code ?? 1, aucun: code === 0 && [recu.stdout, recu.stderr].some((t) => SANS_TEST.test(t)), ...recu }));
   });
 
 async function main(argv) {
@@ -120,7 +131,7 @@ async function main(argv) {
     console.log(`${AUCUN} — rien de lié aux fichiers donnés`);
     return 1;
   }
-  return resultats.some((r) => r.code !== 0 && !r.aucun) ? 1 : 0;
+  return resultats.some((r) => r.code !== 0) ? 1 : 0;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

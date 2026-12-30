@@ -28,7 +28,7 @@ deliver:
 porte:
   # Un test de la porte lit le plan (plan publié / page Plan) : verify --gate rejoue sous des commits de plan seuls (cadence L450, 30-10).
   gate: { readsPlan: true }
-  # Porte de tests de la vague (L203), lancée après chaque implement/fix : la CI « Contrôles frontend » a été rouge
+  # Porte de tests de la vague (L203), jouée en entier à la livraison (pendant un run : run.fastGate, plus bas) : la CI « Contrôles frontend » a été rouge
   # 4 fois du 18 au 23-10 faute que la vague lance la suite. Commandes vérifiées vertes sur main le 25-10 :
   # backend 121 tests, frontend 1041 tests. Les `*.e2e.spec.ts` (Chromium + dist) sont exclus : sous la charge de
   # la suite complète l'un d'eux a expiré (section-anchor-href-l160), ils passent seuls, en dernière partie (ci-dessous).
@@ -84,6 +84,12 @@ run:
       - frontend/vitest.e2e.config.ts
       - frontend/scripts/acceptation-runner.mjs
       - scripts/porte-rapide.mjs
+      # Outils que partagent au moins dix e2e, et leur setup : les toucher joue tous les e2e.
+      - frontend/src/testing/dist-server.ts
+      - frontend/src/testing/e2e-setup.ts
+      - frontend/src/testing/page-reglee.ts
+      - frontend/src/testing/polices-locales.ts
+      - frontend/src/testing/reseau-change.ts
 
 # Documentation qui suit le code (cadence docs.sync, L307 de cadence, 24-10) : raf check et la revue signalent un lot dont le code laisse sa doc en retard ; docs.articles = étude de cas du projet dans claude-code-codex (le bibliothécaire propose un lot là-bas).
 docs:

@@ -496,6 +496,17 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     expect(full).toEqual(expect.arrayContaining(['frontend/vitest.e2e.config.ts', 'frontend/scripts/acceptation-runner.mjs', 'scripts/porte-rapide.mjs', '.nvmrc']));
   });
 
+  // Relecture de L292 : un run ne joue que les e2e modifiés ; un outil que beaucoup d'e2e partagent les fait tous jouer.
+  it('L292 — run.fastGate.full : les outils partagés par au moins dix e2e, et ce que pose leur setup', () => {
+    const { full } = cadence.run.fastGate;
+    const e2e = readdirSync(`${frontend}/src`, { recursive: true }).map(String).filter((f) => f.endsWith('.e2e.spec.ts'))
+      .map((f) => readFileSync(`${frontend}/src/${f}`, 'utf8'));
+    const outils = readdirSync(`${frontend}/src/testing`).filter((f) => /\.ts$/.test(f) && !f.endsWith('.spec.ts'));
+    const partages = outils.filter((f) => e2e.filter((t) => t.includes(`testing/${f.slice(0, -3)}'`)).length >= 10);
+    expect(partages).toContain('dist-server.ts');
+    expect(full).toEqual(expect.arrayContaining([...partages, 'e2e-setup.ts', 'reseau-change.ts'].map((f) => `frontend/src/testing/${f}`)));
+  });
+
   it('analyse : les cinq outils sont déclarés sous analyse:, la clé que lit la porte, avec leur dossier et leur commande', () => {
     const eslint = 'npx eslint -f json .';
     const tsc = (projet) => `npx tsc --noEmit --pretty false -p ${projet}`;

@@ -299,6 +299,6 @@
 - Les e2e sont la dernière partie de `porte.test`, plus dans `porte.build` (rejoué à chaque porte d'un run) : le run ne joue que
   l'e2e que le lot modifie, la porte de livraison les joue tous après le build.
 - `vitest related` ne suit que les imports : le lanceur ajoute les tests qui citent un fichier touché ou parcourent un dossier.
-  Un test qui bâtit un chemin par morceaux lui échappe, la porte de livraison le joue. « No test files found » dans sa sortie fait
+  Un test qui bâtit un chemin autrement lui échappe, la porte de livraison le joue. « No test files found » dans sa sortie fait
   jouer la suite entière : il ne l'imprime que si rien n'est lié.
 - Tests : `porte-rapide.test.mjs` et bloc L296 de `ci-frontend-checks.test.mjs`. Durées : `docs/mesures/porte.md`.

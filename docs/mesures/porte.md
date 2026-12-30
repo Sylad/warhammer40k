@@ -26,18 +26,18 @@ Les e2e entiers n'ont **pas** été rejoués pour cette page (un seul passage d�
 | | Étapes | Total |
 |---|---|---|
 | Avant | plan, analyse, builds, tests, e2e | ~16 min au repos (somme) ; 24,7 min de médiane relevée |
-| Après, lot de cinq fichiers | plan, analyse (deux fois dans un run, L297), builds, porte rapide | **~1 min 20 s** (somme des médianes) |
+| Après, lot de cinq fichiers | plan, analyse (deux fois dans un run, L297), builds, porte rapide | **~1 min 10 s** (somme des médianes) |
 
-Porte rapide seule sur cinq fichiers : 53,4 · 36,7 · 41,2 s, médiane **41 s** (charge 24 · 38 · 36). Objectif : 8 min ou moins.
+Porte rapide seule sur cinq fichiers : 33,0 · 36,0 · 31,9 s, médiane **33 s** (charge 22 · 27 · 29, vers 19 h 15). Objectif : 8 min ou moins.
 Fichiers : `units.controller.ts`, `unit-detail.component.ts` et `.scss`, `series-constantes.ts`, `CLAUDE.md` ; 4 fichiers de test au
-backend (19 tests), 155 au frontend (1377 tests).
+backend (19 tests), 157 au frontend (1398 tests).
 
 Ce que ces chiffres disent, et ne disent pas :
 
 - Le total « après » est une **somme d'étapes mesurées seules**, pas une porte de run chronométrée : à remplacer par la durée
   réelle des prochains runs.
-- Le gain vient des **e2e**, pas de la sélection : pour ce lot, la porte rapide dure presque autant que les deux suites Vitest
-  entières (47 s). Toucher un composant de page tire la plupart des tests, `setupTestBed` important toutes les pages.
+- Le gain vient des **e2e**, pas de la sélection : pour ce lot, la porte rapide joue 157 des 225 fichiers du frontend et prend
+  33 s, contre 47 s pour les deux suites Vitest entières (charge un peu plus haute). Toucher un composant de page tire la plupart des tests, `setupTestBed` important toutes les pages.
 - Un lot qui modifie un e2e le joue aussi : compter sa durée en plus (`romans-actions-l288` : 21 s ; le plus long : voir la table).
 - Un lot qui touche `cadence.yaml`, un fichier de `run.fastGate.full`, ou qui supprime ou déplace un fichier joue la suite
   entière, e2e compris : la durée d'avant.
@@ -49,15 +49,20 @@ Ce que ces chiffres disent, et ne disent pas :
 | Plan, analyse, builds | oui | oui |
 | Tests backend | touchés par le lot | tous |
 | Tests frontend | touchés par le lot, plus tous ceux de `frontend/scripts` | tous |
-| e2e | ceux que le lot modifie | tous, dernière partie de `porte.test`, sur le `dist` de `porte.build` |
+| e2e | ceux que le lot modifie, et les tests qui surveillent les e2e | tous, dernière partie de `porte.test`, sur le `dist` de `porte.build` |
+
+Preuve à relever : ce passage des e2e par la porte est déclaré et gardé (`ci-frontend-checks.test.mjs`), et la commande de rejeu a
+joué un e2e sur le `dist` construit (5 tests verts, 21 s). Aucune porte entière n'a encore tourné sous cette forme : noter ici la
+durée et le résultat de la première.
 
 `run.fastGate` n'accepte qu'une commande : `scripts/porte-rapide.mjs`, lancée à la racine, couvre **backend et frontend**.
 `node scripts/porte-rapide.mjs --liste <fichiers>` dit ce qu'elle jouerait.
 
 Limites :
 
-- La sélection suit les imports (`vitest related`), les tests qui citent le nom d'un fichier touché et ceux qui parcourent un
-  dossier. Un test qui bâtit un chemin autrement lui échappe jusqu'à la livraison.
+- La sélection suit les imports (`vitest related`), les tests qui citent le nom d'un fichier touché (ou ce nom sans
+  extension, s'ils lisent des fichiers) et ceux qui parcourent un dossier. Un test qui bâtit un chemin autrement lui échappe jusqu'à la livraison.
 - Un e2e que casse le code d'un lot sans que l'e2e soit modifié ne se voit qu'à la livraison.
-- Un rouge de la porte rapide n'est sans doute pas rejoué seul comme ceux de `porte.test` (elle tourne à la racine, sans
-  `testReplay`) : non vérifié.
+- Un outil partagé par au moins dix e2e (`dist-server.ts`, `page-reglee.ts`…) est dans `full` : le toucher joue tout.
+- cadence rejoue d'abord seul un rouge de porte rapide, par `testReplay`, un lanceur déduit ou la partie de même dossier. Lancée
+  à la racine et sans `testReplay`, celle-ci n'a ni le premier ni le troisième ; que le deuxième marche ici n'est pas vérifié.
