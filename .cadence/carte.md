@@ -242,6 +242,8 @@
   un commit de plan (`raf done`) pouvant partir après la porte (rouge du 09-12, `005f36030a`).
 - Garde : `ci-frontend-checks.test.mjs` (bloc L296 : ce plan du 09-12 rejoué par l'étape de CI et par `porte.build` ; chaque
   commande retirée de la CI retrouvée dans la porte). `cadence spec check` et `cadence analyse` ne valident pas la clé `porte`.
+- La porte est seule à jouer les e2e : sans Chromium sur la machine, elle est rouge (cache partagé vidé par un autre projet ;
+  réparation : « Pièges connus » de `CLAUDE.md`, « Executable doesn't exist »).
 
 ## CI — analyse statique (L289)
 
