@@ -15,7 +15,7 @@ Charge relevée au début de chaque étape : 7 à 24 au premier tirage, 32 à 38
 | Build frontend | `npm run build` | 7,6 · 8,1 · 8,4 | 8,1 s |
 | Tests backend | `npm test` (34 fichiers, 259 tests) | 1,4 · 2,1 · 2,1 | 2,1 s |
 | Tests frontend | `npx vitest run --exclude '**/*.e2e.spec.ts'` (225 fichiers, 1894 tests) | 42,1 · 48,8 · 44,8 | 44,8 s |
-| e2e | `npm run test:e2e` | non remesuré ce jour | ~15 min |
+| e2e | `npx vitest run -c ../vitest.e2e.config.ts` depuis `frontend/src` (mêmes fichiers que `npm run test:e2e`) | non remesuré ce jour | ~15 min |
 
 Les e2e entiers n'ont **pas** été rejoués pour cette page (un seul passage dépasse le temps de mesure du lot). Relevés antérieurs :
 880 s de bout en bout au repos le 07-12 (`frontend/scripts/e2e-durees.json`), 778 s à la porte le 03-12 ; avant, ~8 min 40 s pour
@@ -52,7 +52,7 @@ Ce que ces chiffres disent, et ne disent pas :
 | e2e | ceux que le lot modifie, et les tests qui surveillent les e2e | tous, dernière partie de `porte.test`, sur le `dist` de `porte.build` |
 
 Preuve à relever : ce passage des e2e par la porte est déclaré et gardé (`ci-frontend-checks.test.mjs`), et la commande de rejeu a
-joué un e2e sur le `dist` construit (5 tests verts, 21 s). Aucune porte entière n'a encore tourné sous cette forme : noter ici la
+joué deux e2e depuis `frontend/src` sur le `dist` construit (8 tests verts). Aucune porte entière n'a encore tourné sous cette forme : noter ici la
 durée et le résultat de la première.
 
 `run.fastGate` n'accepte qu'une commande : `scripts/porte-rapide.mjs`, lancée à la racine, couvre **backend et frontend**.

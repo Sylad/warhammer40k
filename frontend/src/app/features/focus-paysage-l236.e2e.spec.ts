@@ -24,7 +24,7 @@ try {
   chromium = null;
 }
 
-const PIECES = (JSON.parse(readFileSync(join(process.cwd(), '../backend/seed/equipment.json'), 'utf8')) as unknown[]).length;
+const PIECES = (JSON.parse(readFileSync(join(__dirname, '../../../../backend/seed/equipment.json'), 'utf8')) as unknown[]).length;
 
 /** L'élément qui porte le focus : son nom, et ce qui le couvre (9 points de sa boîte, 1 px en retrait) ; null hors de la page. */
 function focusCouvert() {

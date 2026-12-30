@@ -476,13 +476,28 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
   // un run joue run.fastGate à la place de porte.test. Dans porte.build, ils seraient rejoués à chaque porte d'un run.
   it('L292 — e2e : la liste ENTIÈRE (sans E2E_PARTIE), dernière partie de porte.test ; plus dans porte.build, qui produit le dist', () => {
     const e2e = cadence.porte.test.at(-1);
-    expect(e2e.dir).toBe('frontend');
-    expect(e2e.run).toBe('npm run test:e2e');
+    expect(e2e.dir).toBe('frontend/src');
+    expect(e2e.run).toBe('npx vitest run -c ../vitest.e2e.config.ts');
     expect(JSON.parse(readFileSync(`${frontend}/package.json`, 'utf8')).scripts['test:e2e']).toBe('vitest run -c vitest.e2e.config.ts');
-    expect(e2e.replay).toBe('npx vitest run -c vitest.e2e.config.ts {files}');
-    expect(cadence.porte.test.map((p) => p.dir)).toEqual(['backend', 'frontend', 'frontend']);
+    expect(e2e.replay).toBe('npx vitest run -c ../vitest.e2e.config.ts {files}');
+    expect(cadence.porte.test.map((p) => p.dir)).toEqual(['backend', 'frontend', 'frontend/src']);
     expect(cadence.porte.build).toMatch(/\(cd frontend && npm run build\)$/);
     expect(cadence.porte.build).not.toMatch(/e2e/i);
+  });
+
+  // 30-12 : deux parties sur « frontend », et `cadence verify --gate` refusait cadence.yaml (« dir invalide […] chemin relatif,
+  // sans « .. », unique ») : un run vert n'aurait pas pu être livré.
+  it('L292 — porte.test : le dir de chaque partie est relatif, sans « .. », unique et existant', () => {
+    const dirs = cadence.porte.test.map((p) => p.dir);
+    expect(dirs.filter((d) => d.startsWith('/') || d.split('/').includes('..') || !existsSync(`${root}/${d}`))).toEqual([]);
+    expect(new Set(dirs).size).toBe(dirs.length);
+  });
+
+  // La porte les lance depuis frontend/src, `npm run test:e2e` et la CI depuis frontend.
+  it('L292 — aucun e2e ne dépend du dossier de lancement', () => {
+    const e2e = readdirSync(`${frontend}/src`, { recursive: true }).map(String).filter((f) => /\.(e2e|acceptation)\.spec\.ts$/.test(f));
+    expect(e2e.length).toBeGreaterThan(50);
+    expect(e2e.filter((f) => readFileSync(`${frontend}/src/${f}`, 'utf8').includes('process.cwd()'))).toEqual([]);
   });
 
   it('L292 — run.fastGate : forme longue, lancée à la racine pour couvrir les deux paquets, sur un script qui existe', () => {

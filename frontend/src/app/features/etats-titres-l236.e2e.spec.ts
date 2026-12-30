@@ -36,7 +36,7 @@ try {
 }
 
 const TAILLES = [[390, 844], [1440, 900]] as const;
-const PIECES = (JSON.parse(readFileSync(join(process.cwd(), '../backend/seed/equipment.json'), 'utf8')) as unknown[]).length;
+const PIECES = (JSON.parse(readFileSync(join(__dirname, '../../../../backend/seed/equipment.json'), 'utf8')) as unknown[]).length;
 /** Une adresse et ce qui prouve que ses données sont à l'écran (les cartes portent des titres). */
 const TITRES = [
   ['/romans', '.card-title'], ['/videos', '.channel-card'], ['/gallery', '.art-card'],

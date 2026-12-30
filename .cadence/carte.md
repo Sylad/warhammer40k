@@ -298,6 +298,8 @@
   fichier hors de son `dir` ferait jouer la suite entière, or presque chaque lot touche `CLAUDE.md` ou `.cadence/`).
 - Les e2e sont la dernière partie de `porte.test`, plus dans `porte.build` (rejoué à chaque porte d'un run) : le run ne joue que
   l'e2e que le lot modifie, la porte de livraison les joue tous après le build.
+- Leur `dir` est `frontend/src` (`-c ../vitest.e2e.config.ts`) : cadence refuse `cadence.yaml` si deux parties ont le même `dir`.
+  Un e2e se lance donc de `frontend/src` comme de `frontend` : ses chemins partent de `__dirname`, jamais de `process.cwd()` (gardé).
 - `vitest related` ne suit que les imports : le lanceur ajoute les tests qui citent un fichier touché ou parcourent un dossier.
   Un test qui bâtit un chemin autrement lui échappe, la porte de livraison le joue. « No test files found » dans sa sortie fait
   jouer la suite entière : il ne l'imprime que si rien n'est lié.
