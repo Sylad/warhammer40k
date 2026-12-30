@@ -34,7 +34,7 @@
 - Redimensionnement / polices tardives : `realign()` recale l'espace puis le défilement, seulement si la carte
   a le focus et que le visiteur n'a pas fait défiler depuis (`pinned`, levé par wheel/touchstart/keydown/
   pointerdown : la barre d'adresse d'un téléphone émet `resize` pendant un défilement au doigt).
-- Garde : `plan.e2e.spec.ts`, joué en CI par `npm run test:e2e` (include de `vitest.e2e.config.ts`).
+- Garde : `plan.e2e.spec.ts`, joué par `npm run test:e2e` (porte ; CI à la main depuis L296) (include de `vitest.e2e.config.ts`).
 - Nouveautés écrites à la main sans cadence : ajouter l'entrée en tête de `nouveautes.json` (même forme que
   `cadence news build`, `<p>` par paragraphe), copier les captures, `node scripts/nouveautes-tailles.mjs` ;
   `nouveautes-data.spec.ts` compare au rendu de cadence quand il est installé.
@@ -237,7 +237,8 @@
 - `.github/workflows/frontend-checks.yml` (« Contrôles frontend », push / PR) : `plan-data.mjs --check`, build (fuites, dist),
   `scripts/test-nginx-cache.sh`. Rien d'autre : le reste vient d'être joué par la porte de `cadence.yaml`.
 - `.github/workflows/controles-complets.yml` (workflow_dispatch seul) : Vitest, `analyse`, e2e en six parties.
-- `porte.build` commence par le contrôle du plan : plan périmé → porte rouge avant les builds. La CI le garde quand même,
+- `porte.build` commence par le contrôle du plan : plan périmé → porte rouge avant les builds (`plan-data.test.mjs`, dans
+  `porte.test`, le voyait déjà). La CI le garde quand même,
   un commit de plan (`raf done`) pouvant partir après la porte (rouge du 09-12, `005f36030a`).
 - Garde : `ci-frontend-checks.test.mjs` (bloc L296 : ce plan du 09-12 rejoué par l'étape de CI et par `porte.build` ; chaque
   commande retirée de la CI retrouvée dans la porte). `cadence spec check` et `cadence analyse` ne valident pas la clé `porte`.

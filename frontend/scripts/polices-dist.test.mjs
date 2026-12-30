@@ -101,7 +101,7 @@ describe('L278 — polices du build', () => {
     expect(pkg.scripts.build).toMatch(/^ng build && node scripts\/polices-dist\.mjs dist\/frontend\/browser && /);
   });
 
-  // Sauté sans dist, ou s'il est plus ancien que les sources des polices (la CI joue les tests avant le build ;
+  // Sauté sans dist, ou s'il est plus ancien que les sources des polices (la porte joue les tests avant le build ;
   // le build lui-même finit par `polices-dist.mjs`).
   const distAJour = existsSync(join(DIST, 'index.html'))
     && ['src/index.html', 'src/styles/_polices.scss'].every((f) => statSync(join(FRONTEND, f)).mtimeMs <= statSync(join(DIST, 'index.html')).mtimeMs);

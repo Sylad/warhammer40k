@@ -1,5 +1,5 @@
 // @vitest-environment node
-// L266 — garde des fiches d'écran (docs/specs/<écran>/fiche.yaml), jouée en CI sans cadence.
+// L266 — garde des fiches d'écran (docs/specs/<écran>/fiche.yaml), jouée par `npm test` sans cadence.
 // La fiche unit-detail-datasheet est restée invalide un mois sur main (4e285d7, L161 → 1dc970f, L133) :
 // des tests cités par une règle Rn n'étaient pas nommés « Rn — … », et rien ne rejouait
 // `cadence spec check` hors d'un run. Ce test reprend cette règle de nommage et vérifie en plus

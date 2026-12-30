@@ -3,7 +3,7 @@
 // contre la réalité (routes, identifiants des données, ancres, fichiers). Aucun réseau, aucun serveur.
 //
 // Utilisée par `scripts/liens.mjs` (rapport à la demande), `scripts/liens-crawl.mjs` (parcours de
-// l'application en marche) et le test de garde `scripts/liens.test.mjs` (Vitest, CI).
+// l'application en marche) et le test de garde `scripts/liens.test.mjs` (Vitest, porte).
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

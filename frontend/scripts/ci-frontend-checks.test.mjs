@@ -63,6 +63,11 @@ describe('workflow frontend-checks.yml', () => {
     }
   });
 
+  it('L296 — part à chaque push, sur une demande de fusion et à la main, rien d’autre', () => {
+    expect(Object.keys(wf.on)).toEqual(['push', 'pull_request', 'workflow_dispatch']);
+    expect(wf.on.pull_request ?? {}).toEqual({});
+  });
+
   it('L245 — le build a son timeout, et le job vaut au moins la somme des timeouts d’étape', () => {
     expect(etapeDe(steps, /npm run build/)['timeout-minutes']).toBeGreaterThan(0);
     verifierTimeouts(wf);
@@ -442,8 +447,16 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     expect(cadence.porte.build).not.toMatch(/E2E_PARTIE/);
   });
 
-  it('analyse : les cinq outils sont déclarés sous analyse:, la clé que lit la porte', () => {
-    expect(cadence.analyse.map((o) => o.name)).toEqual(['eslint-backend', 'tsc-backend', 'eslint-frontend', 'tsc-frontend', 'tsc-frontend-tests']);
+  it('analyse : les cinq outils sont déclarés sous analyse:, la clé que lit la porte, avec leur dossier et leur commande', () => {
+    const eslint = 'npx eslint -f json .';
+    const tsc = (projet) => `npx tsc --noEmit --pretty false -p ${projet}`;
+    expect(cadence.analyse.map((o) => [o.name, o.dir, o.command, o.format])).toEqual([
+      ['eslint-backend', 'backend', eslint, 'eslint-json'],
+      ['tsc-backend', 'backend', tsc('tsconfig.json'), 'tsc'],
+      ['eslint-frontend', 'frontend', eslint, 'eslint-json'],
+      ['tsc-frontend', 'frontend', tsc('tsconfig.app.json'), 'tsc'],
+      ['tsc-frontend-tests', 'frontend', tsc('tsconfig.spec.json'), 'tsc'],
+    ]);
   });
 
   it('cadence deliver (deliver.ci: github) : les deux workflows de chaque push gardent leur nom et n’ont aucun filtre', () => {

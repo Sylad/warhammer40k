@@ -7,7 +7,7 @@
 //
 // Compléments à la demande : `npm run liens:crawl` (application en marche) et
 // `npm run liens:externes` (liens externes, avec ménagement). Le test de garde
-// `scripts/liens.test.mjs` rejoue la vérification interne à chaque `npm test` (CI comprise).
+// `scripts/liens.test.mjs` rejoue la vérification interne à chaque `npm test` (porte comprise).
 import { writeFileSync } from 'node:fs';
 import { CLASSES, checkInternal, inventory, unlinkedData } from './liens-lib.mjs';
 

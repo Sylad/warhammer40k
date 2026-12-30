@@ -113,7 +113,7 @@ celle d'une image intercalée sans `aspect-ratio` en dépend : la garde e2e mesu
 Garde : `src/app/features/densite-pilotes-l40.e2e.spec.ts` mesure **chaque** faction et
 **chaque** primarque des données à 1440 et 390 px (application construite), sans puis avec images
 (une image grise servie pour le wiki : les encarts ont leur vraie hauteur), et échoue au moindre
-écart, dont un repli à moins de 3 lignes gagnées ; il tourne dans `npm run test:e2e` (CI).
+écart, dont un repli à moins de 3 lignes gagnées ; il tourne dans `npm run test:e2e` (porte).
 
 ## Appliquer aux autres pages (revues L2 à L21)
 

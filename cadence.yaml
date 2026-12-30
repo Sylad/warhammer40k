@@ -47,10 +47,12 @@ porte:
   # L245 (22-11) : + ancres.e2e.spec.ts et section-anchor-href-l160.e2e.spec.ts (le cas #subfactions était rouge hors
   # porte depuis L94) → 18 fichiers, 300 cas, ~8 min 40 s sur Big-Blue.
   # L219 r2 / L281 (03-12) : + search-hint.e2e.spec.ts (~7 min) et R4 de texte-200-l250 → 37 fichiers, ~12 min sur
-  # Big-Blue en un seul passage (la CI les partage en trois jobs ; somme de scripts/e2e-durees.json, mesurée chargée : 1594 s).
+  # Big-Blue en un seul passage (la CI, à la main depuis L296, les partage en six jobs ;
+  # somme de scripts/e2e-durees.json, mesurée chargée : 1594 s).
   # L282 (03-12) : + R5 de texte-200-l250 (~152 s dans la table, somme 1659 s) ; porte mesurée 778 s (~13 min).
-  # L296 (30-12) : le plan publié d'abord (moins d'une seconde) : périmé, il arrête la porte ici, avant l'envoi, avec la
-  # commande qui le régénère. La CI le recontrôle à chaque push : un commit de plan peut suivre la porte (rouge du 09-12).
+  # L296 (30-12) : le plan publié d'abord (moins d'une seconde), par la même commande que la CI : périmé, il arrête la
+  # porte avant les builds et dit la commande qui le régénère. plan-data.test.mjs (porte.test) le voyait déjà.
+  # La CI le recontrôle à chaque push : un commit de plan peut suivre la porte (rouge du 09-12).
   # La CI ne rejoue plus ni vitest, ni les e2e, ni l'analyse (controles-complets.yml, à la main) : ne rien retirer d'ici
   # sans le remettre dans frontend-checks.yml.
   build: (cd frontend && node scripts/plan-data.mjs --check) && (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
