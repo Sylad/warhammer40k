@@ -242,6 +242,8 @@
   un commit de plan (`raf done`) pouvant partir après la porte (rouge du 09-12, `005f36030a`).
 - Garde : `ci-frontend-checks.test.mjs` (bloc L296 : ce plan du 09-12 rejoué par l'étape de CI et par `porte.build` ; chaque
   commande retirée de la CI retrouvée dans la porte). `cadence spec check` et `cadence analyse` ne valident pas la clé `porte`.
+- L297 : `porte.build` joue ensuite `cadence analyse --contre origin/main` (~16 s) — `cadence verify --gate` ne lit que
+  `porte` (étapes « build » puis « tests »), pas la clé `analyse:` ; dans un run, l'analyse passe donc deux fois.
 - La porte est seule à jouer les e2e : sans Chromium sur la machine, elle est rouge (cache partagé vidé par un autre projet ;
   réparation : « Pièges connus » de `CLAUDE.md`, « Executable doesn't exist »).
 
@@ -249,7 +251,7 @@
 
 - Job `analyse` de `.github/workflows/controles-complets.yml` (à la main depuis L296) : `npm ci` backend et frontend, puis
   `npx --yes --package="@sylad/cadence@$CADENCE_VERSION" cadence analyse --contre "$AVANT"`, AVANT = entrée `contre`
-  (introuvable : rouge) ; vide : `origin/main` hors de main, `HEAD~1` sur main.
+  (introuvable, ou le commit jugé lui-même, L297 : rouge) ; vide : `origin/main` hors de main, `HEAD~1` sur main.
 - Version de cadence épinglée (3.1.1 au 09-12) : la monter dans le workflow quand Big-Blue change de version.
 - Preuve du 09-12 (copie jetable) : spec avec `const n: number = 'x'` → `tsc-frontend-tests … TS2322 : 0 → 1`, code 1 ;
   même erreur + base relevée dans le commit suivant → « remonte par rapport à 671e1ac », code 1.

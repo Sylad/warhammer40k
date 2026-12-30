@@ -55,7 +55,10 @@ porte:
   # La CI le recontrôle à chaque push : un commit de plan peut suivre la porte (rouge du 09-12).
   # La CI ne rejoue plus ni vitest, ni les e2e, ni l'analyse (controles-complets.yml, à la main) : ne rien retirer d'ici
   # sans le remettre dans frontend-checks.yml.
-  build: (cd frontend && node scripts/plan-data.mjs --check) && (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
+  # L297 (30-12) : puis `cadence analyse` contre origin/main (~16 s) : `cadence verify --gate` ne joue que cette clé-ci,
+  # pas la clé analyse: plus bas, que seule la porte de `cadence run` lit. Sans cela, une erreur de type dans un spec
+  # corrigé à la main partait sur main sans rouge. Dans un run, l'analyse passe donc deux fois.
+  build: (cd frontend && node scripts/plan-data.mjs --check) && cadence analyse --contre origin/main && (cd backend && npm run build) && (cd frontend && npm run build && npm run test:e2e)
   # Étape spec d'un lot à écran (screen:) : fiche + maquette sous docs/specs/<écran>/, revue de maquette,
   # puis tests d'acceptation rouges lancés par la commande dédiée ci-dessous (lanceur dans frontend/).
   spec: { dir: docs/specs }
@@ -78,7 +81,7 @@ docs:
 # Analyse statique (L254, D-31 du registre parent ; cadence analyse, L801 de cadence) : ESLint + typescript-eslint +
 # sonarjs aux seuils de cadence (fichier 400 lignes, fonction 80, profondeur 4, 5 paramètres, complexité 15, complexité
 # cognitive 15 ; tests non mesurés) et tsc, par paquet. L'existant est figé dans .cadence/analyse/<name>.json : seules les
-# violations nouvelles font échouer la porte de `cadence run`. Mesuré le 25-11 : ~12 s ajoutées à la porte pour les quatre.
+# violations nouvelles font échouer la porte de `cadence run` et, par porte.build (L297), `cadence verify --gate`. Mesuré le 25-11 : ~12 s ajoutées à la porte pour les quatre.
 analyse:
   - name: eslint-backend
     dir: backend

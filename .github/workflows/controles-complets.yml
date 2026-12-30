@@ -1,7 +1,7 @@
 name: Contrôles complets (à la main)
 
-# L296 (D-135) : ce que la porte de cadence.yaml joue déjà avant chaque envoi (Vitest, e2e, analyse statique), rejouable
-# sur un runner neuf — un rouge qu'on ne reproduit pas en local, un doute sur l'environnement :
+# L296 (D-135) : ce que jouent porte.test et porte.build de cadence.yaml (Vitest, e2e, analyse statique), rejouable sur un
+# runner neuf — un commit poussé sans la porte, un rouge qu'on ne reproduit pas en local, un doute sur l'environnement :
 #   gh workflow run controles-complets.yml [--ref <branche>] [-f contre=<sha>]
 # Jamais sur push ni pull_request. Garde : ci-frontend-checks.test.mjs.
 
@@ -78,6 +78,7 @@ jobs:
         run: |
           if [ -n "$CONTRE" ]; then
             AVANT=$(git rev-parse --verify --quiet "$CONTRE^{commit}") || { echo "commit de départ introuvable : $CONTRE" >&2; exit 1; }
+            if [ "$AVANT" = "$(git rev-parse HEAD)" ]; then echo "commit de départ $CONTRE = commit jugé lui-même, rien à comparer : donner un commit antérieur, ou laisser l'entrée vide" >&2; exit 1; fi
           elif [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$DEFAUT")" ]; then AVANT="origin/$DEFAUT"
           else AVANT=$(git rev-parse --verify --quiet HEAD~1 || true); fi
           echo "cadence analyse jugée contre : ${AVANT:-(ligne de base seule)}"

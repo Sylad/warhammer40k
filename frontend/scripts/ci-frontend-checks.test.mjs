@@ -407,6 +407,21 @@ describe('workflow controles-complets.yml (à la main, L296)', () => {
         expect(r.args).toEqual([]);
       });
 
+      // Revue de L296 : le sha du commit à contrôler donné comme départ (0a286c0 sur lui-même) passait sans rien comparer.
+      it('L297 — départ égal au commit jugé (sha entier, court, nom de branche) : rouge, cadence n’est pas lancée ; vide, comme conseillé, ou son parent : lancée', () => {
+        for (const CONTRE of [c, c.slice(0, 10), 'main', 'HEAD']) {
+          const r = jouer(d, { CONTRE });
+          expect(r.code, CONTRE).toBe(1);
+          expect(r.erreurs, CONTRE).toContain('commit jugé lui-même');
+          expect(r.args, CONTRE).toEqual([]);
+        }
+        for (const CONTRE of ['', b]) {
+          const r = jouer(d, { CONTRE });
+          expect(r.code).toBe(0);
+          expect(r.contre).toBe(b);
+        }
+      });
+
       it('cadence rouge (1) ou empêchée (2) : l’étape rend le même code', () => {
         expect(jouer(d, { CONTRE: a, NPX_CODE: '1' }).code).toBe(1);
         expect(jouer(d, { CONTRE: a, NPX_CODE: '2' }).code).toBe(2);
@@ -459,6 +474,14 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     ]);
   });
 
+  // Revue de L296 : `cadence verify --gate` ne joue que `porte` (étapes « build » et « tests »), pas la clé analyse: —
+  // une erreur de type dans un spec corrigé à la main passait la porte, puis la CI. Le plan périmé du 09-12 et son
+  // parent, plus bas, jouent la commande entière.
+  it('L297 — analyse : porte.build la joue elle-même, contre origin/main et sur tous les outils, avant les builds', () => {
+    const etapes = cadence.porte.build.split(' && (cd backend')[0].split(' && ');
+    expect(etapes.at(-1)).toBe('cadence analyse --contre origin/main');
+  });
+
   it('cadence deliver (deliver.ci: github) : les deux workflows de chaque push gardent leur nom et n’ont aucun filtre', () => {
     expect(cadence.deliver.ci).toBe('github');
     const chaquePush = readdirSync(WORKFLOWS)
@@ -474,6 +497,7 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     const PERIME = '005f36030a';
     const A_JOUR = '2c2c336b2b';
     const FICHIERS = ['.cadence/raf.yaml', 'frontend/public/plan-data/plan.json', 'frontend/public/nouveautes-data/nouveautes.json'];
+    const ANALYSE = 'cadence analyse --contre origin/main';
     const dossiers = [];
     /** Le dépôt réduit à ce que lit le contrôle, au commit donné, avec le plan-data.mjs d'aujourd'hui. */
     const depotAu = (sha) => {
@@ -487,15 +511,16 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
       copyFileSync(`${frontend}/scripts/plan-data.mjs`, join(dir, 'frontend/scripts/plan-data.mjs'));
       symlinkSync(`${frontend}/node_modules`, join(dir, 'frontend/node_modules'));
       writeFileSync(join(dir, 'bin/npm'), `#!/bin/sh\necho "$(basename "$PWD") $*" >> "${dir}/npm.txt"\n`);
-      chmodSync(join(dir, 'bin/npm'), 0o755);
+      writeFileSync(join(dir, 'bin/cadence'), `#!/bin/sh\necho "cadence $*" >> "${dir}/npm.txt"\nexit "\${CADENCE_CODE:-0}"\n`);
+      for (const f of ['npm', 'cadence']) chmodSync(join(dir, 'bin', f), 0o755);
       return dir;
     };
-    const lancer = (dir, cwd, shell, commande) =>
-      spawnSync(shell[0], [...shell.slice(1), commande], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}` } });
+    const lancer = (dir, cwd, shell, commande, env = {}) =>
+      spawnSync(shell[0], [...shell.slice(1), commande], { cwd, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, ...env } });
     /** Une étape du workflow : bash -e, dans frontend/. */
     const jouer = (dir, commande) => lancer(dir, join(dir, 'frontend'), ['bash', '-eo', 'pipefail', '-c'], commande);
     /** porte.build : shell ordinaire, sans -e — seuls les && de la commande l'arrêtent. */
-    const jouerPorte = (dir) => lancer(dir, dir, ['sh', '-c'], cadence.porte.build);
+    const jouerPorte = (dir, env) => lancer(dir, dir, ['sh', '-c'], cadence.porte.build, env);
     const etape = etapeDe(lireWorkflow('frontend-checks.yml').steps, /plan-data\.mjs --check/).run;
     afterAll(() => dossiers.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
@@ -510,13 +535,31 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
       expect(jouer(sain, etape).status).toBe(0);
     });
 
-    it('porte : porte.build s’arrête sur ce commit avant tout build ; à jour, elle joue les deux builds puis les e2e', () => {
+    it('porte : porte.build s’arrête sur ce commit avant tout build ; à jour, elle joue l’analyse, les deux builds puis les e2e', () => {
       const dir = depotAu(PERIME);
       expect(jouerPorte(dir).status).toBe(1);
       expect(existsSync(join(dir, 'npm.txt'))).toBe(false);
       const sain = depotAu(A_JOUR);
       expect(jouerPorte(sain).status).toBe(0);
-      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual(['backend run build', 'frontend run build', 'frontend run test:e2e']);
+      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual([ANALYSE, 'backend run build', 'frontend run build', 'frontend run test:e2e']);
+    });
+
+    it('L297 — porte : une analyse rouge (1, violation neuve) ou empêchée (2) l’arrête avec son code, avant tout build', () => {
+      for (const code of [1, 2]) {
+        const dir = depotAu(A_JOUR);
+        expect(jouerPorte(dir, { CADENCE_CODE: String(code) }).status).toBe(code);
+        expect(readFileSync(join(dir, 'npm.txt'), 'utf8').trim()).toBe(ANALYSE);
+      }
     });
   });
+});
+
+// Revue de L296 : un commentaire disait que la porte joue les tests avant le build. Ses étapes sont, dans l'ordre, « build »
+// puis « tests » (relevé dans .cadence/revues/warhammer40k-L296.md, second avis) : le dist y est donc construit et contrôlé.
+it('L297 — aucun script du frontend ne dit que la porte joue les tests avant le build', () => {
+  const FAUX = /porte\s+joue\s+les\s+tests\s+avant\s+le\s+build/;
+  const scripts = readdirSync(`${frontend}/scripts`).filter((f) => f.endsWith('.mjs'));
+  expect(scripts).toContain('polices-dist.test.mjs');
+  const texte = (f) => readFileSync(`${frontend}/scripts/${f}`, 'utf8').replace(/\n\s*\/\/ ?/g, ' ');
+  expect(scripts.filter((f) => f !== 'ci-frontend-checks.test.mjs' && FAUX.test(texte(f)))).toEqual([]);
 });
