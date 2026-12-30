@@ -92,7 +92,7 @@ const HAUTEUR_BULLE = 480;
       </main>
 
       <aside class="legend">
-        <h3>Les 5 Segmenta</h3>
+        <h2>Les 5 Segmenta</h2>
         <div class="seg-grid">
           @for (seg of segmenta; track seg.id) {
             <div class="seg-card" [style.--seg-color]="seg.color" [style.--seg-text]="lisible(seg.color)">
@@ -105,7 +105,7 @@ const HAUTEUR_BULLE = 480;
           }
         </div>
 
-        <h3>Failles warp</h3>
+        <h2>Failles warp</h2>
         <div class="rift-card eye">
           <div class="rift-name">Œil de la Terreur</div>
           <p>Plaie warp permanente née de la naissance de Slaanesh (M30).</p>
@@ -122,7 +122,7 @@ const HAUTEUR_BULLE = 480;
           <a class="rift-link" routerLink="/lore/concepts" fragment="cicatrix-maledictum">Voir lore →</a>
         </div>
 
-        <h3>Hot zones cliquables</h3>
+        <h2>Hot zones cliquables</h2>
         <ul class="hz-list">
           @for (hz of hotZones; track hz.id) {
             <li>

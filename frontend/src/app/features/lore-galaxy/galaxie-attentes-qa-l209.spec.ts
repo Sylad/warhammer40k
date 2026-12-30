@@ -34,7 +34,7 @@ describe('attendus QA de /lore/galaxy', () => {
   });
   it('R5 — légende « Les 5 Segmenta »', () => {
     expect(ligne(/légende/)).toMatch(/Les 5 Segmenta/);
-    expect(composant).toContain('<h3>Les 5 Segmenta</h3>');
+    expect(composant).toContain('<h2>Les 5 Segmenta</h2>');
   });
   it('R6 — jamais .map-calib sans PIN', () => {
     expect(section).toMatch(/never:[^\n]*\.map-calib[^\n]*PIN/);

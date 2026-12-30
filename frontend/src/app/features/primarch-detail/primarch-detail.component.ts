@@ -352,7 +352,7 @@ const STATUS_LABEL: Record<PrimarchStatus, string> = {
             </section>
           }
 
-          <a class="cta cta-outline cta-block" routerLink="/lore/primarchs">RETOUR LISTE PRIMARQUES</a>
+          <a class="cta cta-outline cta-block" routerLink="/lore/primarchs">RETOUR AUX PRIMARQUES</a>
           <a class="cta cta-outline cta-block" routerLink="/lore/emperor">LE TRÔNE D'OR →</a>
         </aside>
       </section>

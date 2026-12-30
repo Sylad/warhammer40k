@@ -191,7 +191,7 @@
       font-weight: 700;
     }
     .card-body { position: relative; z-index: 1; padding: 14px 16px 18px; flex: 1; display: flex; flex-direction: column; }
-    .card-body h3 {
+    .card-body h2 {
       margin: 0 0 4px;
       font-family: var(--serif);
       font-size: 1.125rem;
@@ -303,13 +303,14 @@
     .quote { color: var(--t-color, var(--gold)); font-size: 1.5rem; font-style: normal; margin: 0 4px; }
 
     .empty {
-      grid-column: 1 / -1;
       padding: 40px 20px;
       text-align: center;
       color: var(--muted);
       border: 1px dashed rgba(201,162,74,0.3);
       font-size: 0.875rem;
     }
+
+    .empty p { margin: 0 0 14px; overflow-wrap: anywhere; }
 
     @media (max-width: 600px) {
       .hero { padding: 32px 24px 28px; min-height: 240px; }

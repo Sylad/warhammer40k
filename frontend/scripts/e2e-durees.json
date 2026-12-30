@@ -56,6 +56,7 @@
     "src/app/features/plan/plan.e2e.spec.ts": 9,
     "src/app/features/primarch-detail/primarch-chronologie-l224.e2e.spec.ts": 8,
     "src/app/features/texte-200-suites-l255.e2e.spec.ts": 7,
+    "src/app/features/etats-titres-l236.e2e.spec.ts": 9,
     "src/app/core/utils/morceau-absent.e2e.spec.ts": 7,
     "src/app/layout/credits-page/credits-l238.e2e.spec.ts": 7,
     "src/app/layout/main-layout/search-hint-balayage-bloquees.e2e.spec.ts": 6,

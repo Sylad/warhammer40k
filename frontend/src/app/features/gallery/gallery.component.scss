@@ -354,7 +354,7 @@
       padding: 18px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
     }
-    .side-panel h3 {
+    .side-panel :is(h2, h3) {
       margin: 0 0 14px;
       color: var(--gold-bright);
       font-family: var(--serif);
@@ -368,7 +368,7 @@
       align-items: center;
       margin-bottom: 14px;
     }
-    .panel-head h3 { margin: 0; }
+    .panel-head h2 { margin: 0; }
     .reset-btn {
       font-size: 0.75rem;
       font-weight: 900;

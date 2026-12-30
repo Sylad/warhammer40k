@@ -240,3 +240,13 @@
   même erreur + base relevée dans le commit suivant → « remonte par rapport à 671e1ac », code 1.
 - Garde : bloc L289 de `frontend/scripts/ci-frontend-checks.test.mjs` (structure, et script de l'étape joué avec un faux
   `npx` dans des dépôts jetables : chaque branche du choix du départ, code de sortie propagé).
+
+## États vides, niveaux de titres, libellés de retour (L236/t7)
+
+- Garde : `features/etats-titres-l236.e2e.spec.ts` (un cas par critère, seed réel, dist).
+- `/lore/equipment` : le `role=status` est TOUJOURS dans le DOM, vide tant qu'il y a des cartes (une région insérée déjà
+  remplie n'est pas annoncée) ; « Effacer les filtres » disparaît à son clic, le focus va à la première carte (`focusAuPlusPres`).
+- Titres : sous le h1 de Romans, Vidéos, Galerie, Galaxie, Équipement, le premier titre de section ou de carte est un h2 ;
+  leurs styles visent `h2` (ou `:is(h2, h3)` dans `.side-panel` de la galerie, où l'aside reste en h3).
+- Retours du lore, un libellé par destination : « Retour aux archives lore » (/lore), « Retour aux Primarques »,
+  « Retour à la chronologie ». Une nouvelle page reprend le libellé existant.

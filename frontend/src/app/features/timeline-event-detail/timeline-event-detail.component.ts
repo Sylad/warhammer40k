@@ -74,7 +74,7 @@ const ERA_LABEL: Record<TimelineEra, string> = {
             <div class="info-row"><strong>Date</strong><span>{{ e.date }}</span></div>
           </section>
 
-          <a class="cta" routerLink="/lore/timeline">RETOUR CHRONOLOGIE</a>
+          <a class="cta" routerLink="/lore/timeline">RETOUR À LA CHRONOLOGIE</a>
         </aside>
       </section>
     } @else if (event.failed()) {

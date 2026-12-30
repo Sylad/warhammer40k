@@ -64,7 +64,7 @@ import { toSafeSignal } from '../../shared/safe-signal';
         </div>
       </section>
     } @else if (emperor.failed()) {
-      <app-load-error (retry)="emperor.retry()" />
+      <app-load-error heading="Empereur indisponible" (retry)="emperor.retry()" />
     } @else {
       <div class="loading">Chargement des archives sacrées…</div>
     }

@@ -125,7 +125,7 @@ import { couperAncrage } from '../../core/utils/focus-au-plus-pres';
                   @if (wikiImages().get(s.id)) { <span class="card-zoom">⛶</span> }
                 </button>
                 <div class="card-body">
-                  <h3 class="card-title">{{ s.titre }}</h3>
+                  <h2 class="card-title">{{ s.titre }}</h2>
                   <div class="card-author">{{ formatAuthors(s.auteurs) }}</div>
                   <div class="card-epoque">{{ s.epoque }}</div>
                   <p class="card-desc">{{ s.description }}</p>
@@ -186,7 +186,7 @@ import { couperAncrage } from '../../core/utils/focus-au-plus-pres';
         <aside class="sidebar">
 
           <div class="panel">
-            <h4 class="panel-title">Votre progression</h4>
+            <h2 class="panel-title">Votre progression</h2>
             <div class="progression-row">
               <div class="donut">
                 <svg viewBox="0 0 80 80">
@@ -224,12 +224,12 @@ import { couperAncrage } from '../../core/utils/focus-au-plus-pres';
           </div>
 
           <div class="panel actions-panel">
-            <h4 class="panel-title">Actions rapides</h4>
+            <h2 class="panel-title">Actions rapides</h2>
             <ng-container [ngTemplateOutlet]="actionsRapides" />
           </div>
 
           <div class="panel">
-            <h4 class="panel-title">Séries populaires</h4>
+            <h2 class="panel-title">Séries populaires</h2>
             @if (statsAvailable()) {
               <ol class="popular">
                 @for (p of popular(); track p.id; let i = $index) {
@@ -246,7 +246,7 @@ import { couperAncrage } from '../../core/utils/focus-au-plus-pres';
           </div>
 
           <div class="panel">
-            <h4 class="panel-title">Légende</h4>
+            <h2 class="panel-title">Légende</h2>
             <ul class="legend">
               @for (b of legendBadges; track b) {
                 <li>

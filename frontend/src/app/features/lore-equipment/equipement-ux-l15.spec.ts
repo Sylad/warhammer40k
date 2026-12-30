@@ -54,7 +54,7 @@ describe('Équipement, liste (L15)', () => {
   it('R3 — chaque carte a un bouton d\'ouverture au clavier nommé par la pièce, aria-expanded suit l\'état', async () => {
     const f = await monter();
     const carte = el(f).querySelector<HTMLElement>('article.card')!;
-    const bouton = carte.querySelector<HTMLButtonElement>('h3 button.card-toggle')!;
+    const bouton = carte.querySelector<HTMLButtonElement>('h2 button.card-toggle')!;
     expect(bouton.textContent!.trim()).toBe(seed[0].name);
     expect(bouton.getAttribute('aria-expanded')).toBe('false');
     bouton.click();

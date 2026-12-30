@@ -2035,7 +2035,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "justify-content": "space-between",
     "margin-bottom": "14px",
   },
-  ".panel-head h3": {
+  ".panel-head h2": {
     "margin": "0",
   },
   ".reddit-card": {
@@ -2207,7 +2207,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "box-shadow": "0 20px 60px rgba(0, 0, 0, 0.55)",
     "padding": "18px",
   },
-  ".side-panel h3": {
+  ".side-panel :is(h2, h3)": {
     "color": "var(--gold-bright)",
     "font-family": "var(--serif)",
     "font-size": "14px",
@@ -2482,7 +2482,7 @@ exports[`styles de composants — déclarations effectives inchangées (L29) > a
     "flex-direction": "column",
     "min-height": "8rem",
   },
-  "@media (min-width: 1024.02px) .gallery-page .layout .sidebar .side-panel h3": {
+  "@media (min-width: 1024.02px) .gallery-page .layout .sidebar .side-panel :is(h2, h3)": {
     "flex": "none",
   },
   "app-gallery": {},

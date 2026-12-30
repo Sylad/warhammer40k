@@ -125,6 +125,7 @@ Ajouté par L235 (QA prod du 17-11, L68).
 - shows: 6 sections, chacune avec son h2 et son image (`.section-img`, fond chargé ; 7 images de fond avec le bandeau le 17-11) : « Origine mystique », « La Grande Croisade », « L'Hérésie d'Horus », « Le Trône d'Or », « Apparitions au M42 », « Statut actuel — un dieu en gestation ? »
 - shows: le lien « Voir les vingt Primarques → » vers /lore/primarchs
 - never: « Chargement des archives sacrées… » sans fin ; une section sans image alors que sa requête /api/wiki-image a rendu une imageUrl
+- 500 ou backend absent : h1 « Empereur indisponible » + bouton Réessayer (L236/t7)
 - api: /api/lore/emperor (un objet, 6 sections) ; 7 requêtes /api/wiki-image?q= (le bandeau, puis une par section)
 
 ## /lore/chaos-gods
@@ -168,7 +169,7 @@ Visiter lion-eljonson (`/lore/primarchs/lion-eljonson`), ou une carte de /lore/p
 - shows: le h1 « Lion El'Jonson » (titre de l'onglet « Lion El'Jonson — Warhammer 40 000 »), jamais le titre générique « Primarque » ni « introuvable »
 - shows: la barre d'ancres « Sommaire de la page » (`.anchor-nav`, aria-label) : Description, Personnalité, Origines, Grande Croisade, Hérésie, Destin, Héritage, Timeline, Autres citations (et Iconographie quand des images sont arrivées du wiki)
 - shows: les panneaux h2 Description, Personnalité, Origines & Monde Natal, Grande Croisade, Hérésie d'Horus, Destin, Héritage, Chronologie · Batailles Notables (5 batailles), Autres citations (1 citation : les 3 autres sont dans le récit)
-- shows: la colonne « Données vitales » (Légion « Dark Angels ») ; le bloc « Légion » avec le lien « Voir la Légion … » vers /subfactions/dark-angels ; « Primarques liés » : Horus Lupercal, Roboute Guilliman, Sanguinius, liens vers /lore/primarchs/<id> ; les liens « ← RETOUR AUX PRIMARQUES » et « RETOUR LISTE PRIMARQUES » vers /lore/primarchs et « LE TRÔNE D'OR → » vers /lore/emperor
+- shows: la colonne « Données vitales » (Légion « Dark Angels ») ; le bloc « Légion » avec le lien « Voir la Légion … » vers /subfactions/dark-angels ; « Primarques liés » : Horus Lupercal, Roboute Guilliman, Sanguinius, liens vers /lore/primarchs/<id> ; les liens « ← RETOUR AUX PRIMARQUES » et « RETOUR AUX PRIMARQUES » vers /lore/primarchs et « LE TRÔNE D'OR → » vers /lore/emperor
 - shows: la barre d'ancres (`.anchor-nav`) collée juste sous l'en-tête, après défilement comme au chargement : son haut à la hauteur de l'en-tête (`.topbar`, --topbar-h), à 1 px près, sans recouvrement ni écart ; la colonne latérale collante sous elle (son haut ≥ le bas de `.anchor-nav`) ; un clic sur un lien de la barre amène le titre de la section visée à moins de 40 px sous le bas de la barre (sauf les dernières sections quand la fin de page est atteinte) (L103, L89)
 - never: une section cible cachée derrière l'en-tête ou la barre après un clic d'ancre ; une barre d'ancres à top 0
 - never: « Chargement… » sans fin ; un message d'erreur pour un primarque du seed
@@ -179,6 +180,7 @@ Visiter lion-eljonson (`/lore/primarchs/lion-eljonson`), ou une carte de /lore/p
 ## /lore/equipment
 - shows: 69 équipements
 - shows: 5 filtres de type « Tous · 69 », « Armes à distance · 26 », « Armes de mêlée · 16 », « Armures · 15 », « Reliques · 12 » : boutons type="button" avec aria-pressed, « Tous » seul à true au chargement ; puis la liste « Filtrer par faction » (« Toutes les factions » au départ) et le champ « Rechercher dans l'arsenal » (L235, 17-11)
+- shows: recherche sans résultat (« zzzz ») : « Aucune pièce ne correspond à la recherche « zzzz ». » dans une région role=status, et le bouton « Effacer les filtres », qui rend les 69 cartes et met le focus sur la première (L236/t7)
 - api: /api/lore/equipment, /api/factions, /api/wiki-image?q= (une image par carte)
 
 ## /lore/equipment/:id
@@ -209,7 +211,7 @@ Visiter boltgun-astartes (`/lore/equipment/boltgun-astartes`), ou une carte de /
 ## /lore/timeline/:id
 Visiter siege-of-terra (`/lore/timeline/siege-of-terra`), ou déplier une carte de /lore/timeline et suivre « Lire la fiche complète → » (le seul lien vers une fiche, visible seulement dans une carte dépliée). Ajouté par L235 (QA prod du 17-11 : la page n'avait pas été parcourue, faute d'id).
 - shows: le h1 « Le Siège de Terra » (titre de l'onglet « Le Siège de Terra — Warhammer 40 000 »), l'ère « Hérésie d'Horus » et la date 014.M31 dans le bandeau
-- shows: les panneaux h2 Récit Complet, Tags (5), Sources (2) en liens externes ; la colonne « Données » (Ère, Date) ; les liens « ← RETOUR À LA CHRONOLOGIE » et « RETOUR CHRONOLOGIE » vers /lore/timeline
+- shows: les panneaux h2 Récit Complet, Tags (5), Sources (2) en liens externes ; la colonne « Données » (Ère, Date) ; les liens « ← RETOUR À LA CHRONOLOGIE » et « RETOUR À LA CHRONOLOGIE » vers /lore/timeline
 - never: « Chargement de l'événement... » sans fin ; le titre générique de la route ou « introuvable » pour un id du seed
 - 404 (visiter /lore/timeline/n-existe-pas) : h1 « Événement introuvable » + lien « Toute la chronologie » vers /lore/timeline, pas de Réessayer ; l'erreur 404 de `/api/timeline-events/n-existe-pas` dans la console est permise
 - api: /api/timeline-events/siege-of-terra (un objet), /api/wiki-image?q= (image du bandeau)

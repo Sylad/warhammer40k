@@ -1,5 +1,5 @@
 import { subCategoryLabel } from '../../shared/sub-category-label';
-import { afterNextRender, Component, computed, inject, Injector, signal, effect, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WarhammerService } from '../../core/services/warhammer.service';
@@ -8,6 +8,7 @@ import { FigureLightboxComponent, LightboxState } from '../../shared/components/
 import { LightboxDialogDirective } from '../../shared/lightbox-dialog.directive';
 import { LoadErrorComponent } from '../../shared/components/load-error/load-error.component';
 import { compteur, retryAll, toSafeSignal } from '../../shared/safe-signal';
+import { focusAuPlusPres } from '../../core/utils/focus-au-plus-pres';
 import { teinteLisible } from '../../core/utils/teinte-lisible';
 
 const TYPE_LABEL: Record<EquipmentType, string> = {
@@ -86,6 +87,18 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
       </div>
     </section>
 
+    <!-- L236/t7 (WCAG 4.1.3) : région persistante, vide tant qu'il y a des cartes ; le message est annoncé quand il y entre. -->
+    <div role="status">
+      @if (items().length > 0 && filtered().length === 0) {
+        <div class="empty">
+          <p>Aucune pièce ne correspond à {{ filtresActifs() }}.</p>
+          <button type="button" class="filter" data-testid="effacer-etat-vide" (click)="effacerFiltres()">Effacer les filtres</button>
+        </div>
+      } @else if (items().length === 0 && !items.pending() && !items.failed()) {
+        <div class="empty"><p>Aucune pièce dans l'arsenal pour le moment.</p></div>
+      }
+    </div>
+
     <section class="grid">
       @for (item of filtered(); track item.id) {
         <article class="card" [class.expanded]="expandedId() === item.id" [style.--t-color]="typeColor(item.type)" [style.--t-text]="typeText(item.type)" (click)="toggle(item.id)">
@@ -99,7 +112,7 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
             <span class="card-type">{{ subCategoryLabel(item) }}</span>
           </div>
           <div class="card-body">
-            <h3><button type="button" class="card-toggle" [attr.aria-expanded]="expandedId() === item.id" (click)="$event.stopPropagation(); toggle(item.id)">{{ item.name }}</button></h3>
+            <h2><button type="button" class="card-toggle" [attr.aria-expanded]="expandedId() === item.id" (click)="$event.stopPropagation(); toggle(item.id)">{{ item.name }}</button></h2>
             @if (item.nameVO && item.nameVO !== item.name) {
               <div class="card-vo">{{ item.nameVO }}</div>
             }
@@ -143,9 +156,6 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
           <div class="card-arrow" aria-hidden="true" [class.flipped]="expandedId() === item.id">›</div>
         </article>
       }
-      @if (filtered().length === 0 && !items.failed()) {
-        <div class="empty">Aucune pièce ne correspond aux filtres sélectionnés.</div>
-      }
     </section>
 
     <app-figure-lightbox [state]="lightbox()" (closed)="closeLightbox()" (thumbSelected)="selectThumb($event)"
@@ -157,6 +167,7 @@ const TYPE_COLOR: Record<EquipmentType, string> = {
 export class LoreEquipmentComponent {
   private readonly service = inject(WarhammerService);
   private readonly injector = inject(Injector);
+  private readonly hote = inject<ElementRef<HTMLElement>>(ElementRef);
   private opener: HTMLElement | null = null;
 
   readonly typeKeys: EquipmentType[] = ['ranged', 'melee', 'armor', 'relic'];
@@ -193,6 +204,19 @@ export class LoreEquipmentComponent {
     return list;
   });
 
+  /** L236/t7 : ce qui a vidé la liste, nommé comme sur Factions. */
+  readonly filtresActifs = computed(() => {
+    const parts: string[] = [];
+    const q = this.searchQuery().trim();
+    const t = this.filterType();
+    const f = this.filterFaction();
+    if (q) parts.push(`la recherche «\u202f${q}\u202f»`);
+    if (t !== 'all') parts.push(`le filtre ${TYPE_LABEL[t]}`);
+    if (f !== 'all') parts.push(`la faction ${this.factionName(f)}`);
+    const dernier = parts.pop();
+    return parts.length ? `${parts.join(', ')} et ${dernier}` : dernier ?? 'ces filtres';
+  });
+
   readonly factionList = computed(() => {
     const ids = new Set<string>();
     for (const i of this.items()) {
@@ -227,6 +251,14 @@ export class LoreEquipmentComponent {
 
   factionName(fid: string): string {
     return this.factions().find(f => f.id === fid)?.nom ?? fid;
+  }
+
+  /** L236/t7 : le bouton disparaît avec l'état vide ; le focus va à la première carte revenue, jamais à body (WCAG 2.4.3). */
+  effacerFiltres(): void {
+    this.filterType.set('all');
+    this.filterFaction.set('all');
+    this.searchQuery.set('');
+    afterNextRender(() => focusAuPlusPres(this.hote.nativeElement.querySelector<HTMLElement>('.card-toggle')), { injector: this.injector });
   }
 
   toggle(id: string): void {

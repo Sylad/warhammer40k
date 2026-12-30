@@ -33,7 +33,7 @@ const ALIGNMENT_BY_FACTION: Record<string, string> = {
   standalone: true,
   imports: [LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
-    <a class="back-btn" routerLink="/lore">← RETOUR AU CODEX</a>
+    <a class="back-btn" routerLink="/lore">← Retour aux archives lore</a>
 
     <header class="hero">
       <h1 [style.--longest-word]="11">Vaisseaux Légendaires</h1>

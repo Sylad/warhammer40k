@@ -62,7 +62,7 @@ const TELEPHONE = '(max-width: 760px)';
             </p>
           </div>
           <aside class="hero-panel">
-            <h3>Chaînes prioritaires</h3>
+            <h2>Chaînes prioritaires</h2>
             @for (ch of priorityChannels(); track ch.id) {
               <!-- L141 : un vrai lien (clic du milieu, copier l'adresse), ouvert dans un nouvel onglet, et dit tel -->
               <a class="channel-mini" [href]="ch.url" target="_blank" rel="noopener noreferrer">

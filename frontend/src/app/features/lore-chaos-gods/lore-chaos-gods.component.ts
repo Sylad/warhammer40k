@@ -147,7 +147,7 @@ const COMPTES = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit',
       </p>
       <div class="cta-actions">
         <a routerLink="/lore/primarchs" class="cta-link">Voir les vingt Primarques →</a>
-        <a routerLink="/lore" class="cta-link secondary">Retour Lore Hub</a>
+        <a routerLink="/lore" class="cta-link secondary">Retour aux archives lore →</a>
       </div>
     </section>
 

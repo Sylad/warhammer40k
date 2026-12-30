@@ -130,7 +130,7 @@ describe.skipIf(!built || !chromium)('Vidéos, lisibilité des chaînes et des c
     const page = await ouvrir(390);
     const m = await page.evaluate(() => ({
       panneau: document.querySelector('.hero-panel')!.getBoundingClientRect().height,
-      visible: [...document.querySelectorAll('h3')].some((h) => h.textContent === 'Chaînes prioritaires' && (h as HTMLElement).offsetParent !== null),
+      visible: [...document.querySelectorAll('h2')].some((h) => h.textContent === 'Chaînes prioritaires' && (h as HTMLElement).offsetParent !== null),
       premiere: Math.round(document.querySelector('[data-testid="carte-video"]')!.getBoundingClientRect().top + scrollY),
     }));
     await page.close();

@@ -3,6 +3,23 @@
   "generated": "2026-12-08 13:11",
   "entries": [
     {
+      "slug": "2026-12-30-armement-une-recherche-sans-resultat-s-efface-d-un-bouton",
+      "title": "Armement : une recherche sans résultat s'efface d'un bouton",
+      "date": "2026-12-30",
+      "lots": [
+        "L236"
+      ],
+      "captures": [
+        "captures/l236-armement-sans-resultat-1440.png",
+        "captures/l236-armement-sans-resultat-telephone.png"
+      ],
+      "alts": [
+        "Page Armement & Reliques à 1440 px de large : la recherche « zzzz » ne donne rien, un encadré dit « Aucune pièce ne correspond à la recherche « zzzz ». » au-dessus du bouton « Effacer les filtres »",
+        "La même recherche sur téléphone, à 390 px de large : les filtres, puis l'encadré avec le message et le bouton « Effacer les filtres »"
+      ],
+      "html": "<p>Sur la page Armement &amp; Reliques, une recherche ou des filtres qui ne donnent rien laissaient un simple message, et il fallait tout remettre à la main. Le message dit maintenant ce qui est cherché, il est lu par les lecteurs d'écran, et le bouton « Effacer les filtres » fait revenir toutes les pièces d'un coup.</p>\n<p>D'autres détails s'accordent au passage : les pages du lore nomment leurs liens de retour de la même façon (« Retour aux archives lore », « Retour aux Primarques », « Retour à la chronologie »), la page de l'Empereur dit clairement quand elle ne peut pas se charger, et les titres de Romans, Vidéos, Galerie, Carte galactique et Armement se suivent dans l'ordre pour qui navigue de titre en titre.</p>"
+    },
+    {
       "slug": "2026-12-09-page-qui-ne-se-charge-pas-le-codex-le-dit",
       "title": "Page qui ne se charge pas : le codex le dit au lieu d'une page vide",
       "date": "2026-12-09",

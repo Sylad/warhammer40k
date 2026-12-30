@@ -20,7 +20,7 @@ const CATEGORY_LABEL: Record<SaintCategory, string> = {
   standalone: true,
   imports: [LoadErrorComponent, RouterLink, FigureLightboxComponent, LightboxDialogDirective],
   template: `
-    <a class="back-btn" routerLink="/lore">← RETOUR AU CODEX</a>
+    <a class="back-btn" routerLink="/lore">← Retour aux archives lore</a>
 
     <header class="hero">
       <h1 [style.--longest-word]="10">Saintes & Saints de l'Imperium</h1>

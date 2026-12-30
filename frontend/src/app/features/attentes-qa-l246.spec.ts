@@ -41,7 +41,7 @@ describe('L246 — attendus QA de /videos', () => {
 
   it('sélecteurs et libellés écrits = gabarit', () => {
     for (const t of ['data-testid="carte-video"', 'class="video-title"', 'class="channel-mini"', 'class="channel-card"',
-      '<h3>Chaînes prioritaires</h3>', '<h2>Chaînes recommandées</h2>', '<h2>Incontournables</h2>', '<h2>Toutes les vidéos</h2>',
+      '<h2>Chaînes prioritaires</h2>', '<h2>Chaînes recommandées</h2>', '<h2>Incontournables</h2>', '<h2>Toutes les vidéos</h2>',
       'Charger plus de chaînes (', 'Impossible de charger les vidéos', 'Le codex ne contient encore aucune vidéo']) {
       expect(gabarit, t).toContain(t);
     }

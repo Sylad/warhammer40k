@@ -117,6 +117,8 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/series/romans-actions-l288.e2e.spec.ts'),
   // L287 : titres de la galerie liée (fiche unité) et des vidéos récentes entiers, sans ellipse (1440, 390, 320 px ; 100 et 200 %).
   path.resolve(__dirname, 'src/app/features/titres-vignettes-l287.e2e.spec.ts'),
+  // L236/t7 : équipement sans résultat (statut, « Effacer les filtres »), niveaux de titre, h1 de l'empereur en panne, libellés de retour.
+  path.resolve(__dirname, 'src/app/features/etats-titres-l236.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

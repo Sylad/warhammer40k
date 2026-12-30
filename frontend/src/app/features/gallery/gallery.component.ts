@@ -135,7 +135,7 @@ type SortBy = 'catalogue' | 'alpha' | 'artiste';
              la grille CSS le replace en haut de la colonne de droite. -->
         <section class="side-panel p-filtres" [class.ferme]="!filtersOpen()" id="panneau-filtres" data-testid="panneau-filtres" aria-labelledby="filtres-titre">
           <div class="panel-head">
-            <h3 id="filtres-titre">Filtres</h3>
+            <h2 id="filtres-titre">Filtres</h2>
             @if (hasActiveFilters()) {
               <button class="reset-btn" type="button" data-testid="bouton-reinitialiser" (click)="resetFilters()">Réinitialiser</button>
             }
