@@ -2798,8 +2798,8 @@ lots:
       - { id: t4, title: Page « introuvable » pour les adresses inconnues (C4) au lieu du repli silencieux vers /factions ; relire npm run liens, status: done }
       - { id: t5, title: "Contrastes 4,5:1 (C5) : Segmenta, .ch-info, .donut-sub, .sf-type, .eyebrow de l'accueil au téléphone ; icônes ⛶ à 3:1 ; garde par pixels", status: done }
       - { id: t6, title: "Cibles d'au moins 24 px (C6) : liens Sources, fil d'Ariane, liens de retour, .primarch-go, .rift-link, .card-toggle, liens de crédits ; garde e2e", status: done }
-      - { id: t7, title: "Cohérence des états et des titres (C7, C8, C11) : état vide de l'Équipement en role=status avec « Effacer les filtres », niveaux de titre sans saut, h1 de l'Empereur indisponible, libellés de retour unifiés", status: todo }
-      - { id: t8, title: "Focus et paysage (C9, C10) : anneau de 2 px de la recherche des Romans ; filtres de l'Équipement non collants sous ~500 px de haut", status: todo }
+      - { id: t7, title: "Cohérence des états et des titres (C7, C8, C11) : état vide de l'Équipement en role=status avec « Effacer les filtres », niveaux de titre sans saut, h1 de l'Empereur indisponible, libellés de retour unifiés", status: done }
+      - { id: t8, title: "Focus et paysage (C9, C10) : anneau de 2 px de la recherche des Romans ; filtres de l'Équipement non collants sous ~500 px de haut", status: done }
       - { id: t9, title: "Garde du plancher 12 px durcie : lire var() et $var, déclarations sur deux lignes, font: en px, min() avec vw, fit-title(), gabarits .html et .ts sans styles (revue de L236/t2)", status: todo }
       - { id: t10, title: "t6 : l'exception « lien en ligne » de cibles-24-l236.e2e.spec.ts dispense .rift-link (lien seul sous un <p> de .rift-card) — la garde reste verte si on retire sa correction ; ne dispenser que si du texte partage sa boîte de ligne ; repartir de la branche dark-blue/L236_t6", status: done }
       - { id: t11, title: "Garde cibles-24 durcie : l'exception en ligne ignore le texte des autres cibles et l'aria-hidden, boîte ::after prise sur l'élément s'il est positionné (rangée « Un · Deux » à 15 px verte, mesuré le 07-12) ; largeurs 600, 840 et 1280 ajoutées ; distState suit tous les .scss touchés par t6", status: todo }
@@ -2810,8 +2810,10 @@ lots:
       - { date: 2026-12-06, text: "t5 : revue de code conforme (06-12 17 h 51) — garde contrastes-l236.e2e.spec.ts par pixels rendus, seuils WCAG 4,5/3, rouge sur l'ancien code (Segmenta 2,88-4,33), verte après ; chaque élément de C5 couvert à 1440 et 390. Revue UX en cours." }
       - { date: 2026-12-06, text: "t5 revue UX conforme (06-12 17 h 55, tmp/ux-L236-t5/rapport.md) : axe 0 violation sur 8 pages ; pire pixel sur vraies images Segmenta 6,23 (2,89), .ch-info 5,39, sur-titre accueil 7,59, ⛶ 6,23-6,46. Hors lot, lisibles à l'œil : sur-titre /subfactions/ultramarines p10 1,65, .hero-sub space-marines à 390 p10 1,97." }
       - { date: 2026-12-06, text: "t6 (branche dark-blue/L236_t6, 453af2e) revue 06-12 19 h 27 NON CONFORME : correction juste (mutation = 398 lignes rouges), mais l'exception « lien en ligne » de cibles-24-l236.e2e.spec.ts:63-68 dispense .rift-link (lien seul sous un <p> de .rift-card) — la garde reste verte si on retire sa correction. Branche gardée, à reprendre : ne dispenser que si du texte partage la boîte de ligne du lien (getClientRects)." }
-    review: { date: 2026-12-07, verdict: "conforme t6/t10 (Opus, 07-12) : .rift-link n'est plus dispensé, mutation → rouge à 1440/390/320 ; exception inline juste sur les 30 pages (seuls /about et /plan dispensés) ; les deux gardes tournent (7/7) ; aucune cible < 24 px sans raison écrite aux 6 largeurs ; Nouveauté et capture conformes ; search-hint sans cause dans ces commits. 3 mineurs → t11", commit: 11de9b996544a7db8cfb1ba7c2e33806cb6c90d2 }
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: e6b5f02e9777a5462f1109378e7a1c570dd978e2, time: "14:47", instant: "2026-12-31T13:47:45.760Z" }
     ux: { date: 2026-12-05, verdict: "conforme t2 conforme : e2e 30 pages × 390/1440 vert (aucun texte < 12 px, ni coupé, ni chevauché, ni défilement), captures 390 relues par le lead (accueil, escouade tactique, primarques)" }
+    prior_reviews:
+      - { date: 2026-12-07, verdict: "conforme t6/t10 (Opus, 07-12) : .rift-link n'est plus dispensé, mutation → rouge à 1440/390/320 ; exception inline juste sur les 30 pages (seuls /about et /plan dispensés) ; les deux gardes tournent (7/7) ; aucune cible < 24 px sans raison écrite aux 6 largeurs ; Nouveauté et capture conformes ; search-hint sans cause dans ces commits. 3 mineurs → t11", commit: 11de9b996544a7db8cfb1ba7c2e33806cb6c90d2 }
   - id: L237
     title: "Fiche faction Chaos Space Marines : le sujet « Croisades Noires d'Abaddon » disparaît des liens rapides (renommé « Chronologie générale » puis retiré comme doublon par sansDoublon, faction-detail.component.ts:77 et :880) alors que la Nouveauté de L94 dit que les autres sujets restent en texte simple — revue r1 de L94"
     status: done
@@ -3385,12 +3387,15 @@ lots:
     finished: 2026-12-09
   - id: L292
     title: "Porte plus courte (D-130) : 24,7 min de médiane, 10,2 h sur 13 lots depuis le 08-12 — porte rapide run.fastGate (forme longue, backend et frontend) pendant le run, suite entière et e2e une seule fois à la porte de livraison"
-    status: todo
+    status: done
     estimate: 1
     created: 2026-12-30
     notes:
       - { date: 2026-12-30, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : qui note dans docs/mesures/porte.md la durée et le résultat de la première porte entière qui joue les e2e (preuve du critère 3) ? Recommandation : le lead, après la porte de fin de ce run, complète car cadence.yaml est touché." }
       - { date: 2026-12-30, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : qui note dans docs/mesures/porte.md la durée et le résultat de la première porte entière qui joue les e2e (preuve du critère 3) ? Recommandation : le lead, après la porte de fin de ce run, complète car cadence.yaml est touché." }
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: fb3c293567f95dfcbc6ebbf5d1395923e54e32dd, time: "14:47", instant: "2026-12-31T13:47:51.786Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L293
     title: "Vidéo Astartes supprimée de YouTube et trois images vides (Le Warp, Tyranides, Knight Paladin) : les remplacer, et voir seul le prochain média mort (contrôle QA du 30-12)"
     public: Une vidéo et trois illustrations manquantes remplacées
@@ -3399,6 +3404,7 @@ lots:
     visible: true
     screen: component
     created: 2026-12-30
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 42013ff93d6a3c647ddc073d7400497b986fd955, time: "14:47", instant: "2026-12-31T13:47:44.690Z" }
   - id: L294
     title: "Fiche d'unité à 390 px : toucher « Équipement » ou « Histoire & Lore » amène le contenu dans la vue ; « L'Œil de la Terreur » dans la chronologie (contrôle QA du 30-12)"
     public: Sur téléphone, les onglets d'une unité montrent tout de suite leur contenu
@@ -3407,6 +3413,7 @@ lots:
     visible: true
     screen: component
     created: 2026-12-30
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 6d760ffad50751e782ed1d4205e4748c93f23efe, time: "14:47", instant: "2026-12-31T13:47:58.873Z" }
   - id: L295
     title: "Revue des actualités prévue le 22-12, pas faite : l'accueil le dit aux visiteurs — vérifier chaque actualité à sa source et avancer la date"
     public: Actualités vérifiées de nouveau
@@ -3415,31 +3422,43 @@ lots:
     visible: true
     screen: component
     created: 2026-12-30
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 311a0185db6deaa908561cd8f2574009fdf34284, time: "14:48", instant: "2026-12-31T13:48:04.206Z" }
   - id: L296
     title: La CI GitHub ne rejoue plus les tests que la porte vient de jouer (D-135)
     status: done
     estimate: 1
     created: 2026-12-30
-    review: { date: 2026-12-30, verdict: "conforme : revue auto 0a286c0f4144131532cf8fa5081897dffc645d6c (.cadence/revues/warhammer40k-L296.md), reporté sur main 5aa128c", commit: 5aa128cd5dbe5234eb6d782664f59d2b134fa49d, time: "17:13", instant: "2026-12-30T16:13:53.509Z" }
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 5aa128cd5dbe5234eb6d782664f59d2b134fa49d, time: "14:47", instant: "2026-12-31T13:47:47.195Z" }
     started: 2026-12-30
     finished: 2026-12-30
+    prior_reviews:
+      - { date: 2026-12-30, verdict: "conforme : revue auto 0a286c0f4144131532cf8fa5081897dffc645d6c (.cadence/revues/warhammer40k-L296.md), reporté sur main 5aa128c", commit: 5aa128cd5dbe5234eb6d782664f59d2b134fa49d, time: "17:13", instant: "2026-12-30T16:13:53.509Z" }
   - id: L297
     title: "Lot à part de l'arbitrage de L296 (.cadence/revues/warhammer40k-L296.md) : reprendre les 3 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2026-12-30
     notes:
       - { date: 2026-12-30, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-L296.md" }
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: c408a4315bec7fe0a249e6d5085b4a5ef87e3eb2, time: "14:47", instant: "2026-12-31T13:47:48.393Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L298
     title: "Porte bloquée par elle-même : build: joue « cadence analyse --contre origin/main », refusée dès que main a des commits non poussés, et la garde d'envoi exige cette porte verte"
-    status: todo
+    status: done
     estimate: 0.2
     created: 2026-12-31
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: ec81266c4bb0dfa53f9cde062acbfbc79e443585, time: "14:47", instant: "2026-12-31T13:47:54.897Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L299
     title: "Porte : les tests de navigateur en parts parallèles, loin sous le délai de 30 min (D-130, D-135)"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2026-12-31
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: faade10eea0e363a66c676c129369e509c22d6b7, time: "14:48", instant: "2026-12-31T13:48:00.120Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L300
     title: "CLAUDE.md réduit : 69 Ko lus à chaque session (D-138 du registre parent), règles gardées, récits déplacés"
     status: todo
