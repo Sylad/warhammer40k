@@ -4,3 +4,4 @@
 - les tests d’intégration de L299 supposent trois parts même lorsque Node détecte moins de douze cœurs. (VERSION, 2026-12-31)
 - les titres wiki `File:…` sont contrôlés même lorsqu’ils se terminent par `.png` ou `.jpg`, contrairement aux fichiers locaux. (VERSION, 2026-12-31)
 - la porte distante ne reçoit `origin/main` que si `porte.gate.refs` le déclare dans cadence.yaml. (VERSION, 2026-12-31)
+- `npm --prefix frontend run plan -- --hidden` ignore les lots dépourvus de `visible: true`, même lorsqu’ils concernent une interface. (VERSION, 2026-12-31)
