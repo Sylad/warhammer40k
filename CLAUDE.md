@@ -300,6 +300,9 @@ dans le même commit. Sinon `scripts/plan-data.test.mjs` et le workflow « Contr
 (`.github/workflows/frontend-checks.yml`, à chaque push, séparé de `build.yml` que lit `deploy.sh`)
 passent au rouge — et `cadence deliver` attend tous les runs du sha.
 
+Un lot visible clos (`done`) sans entrée dans `nouveautes.json` fait échouer `npm run plan` et `--check` (L305) : rien
+n'est écrit, `/plan` garde l'état d'avant. Écrire la Nouveauté AVANT de clore le lot (seule exception, ancienne : L43).
+
 Liste d'autorisation : id, titre public, état, dates, avancement `{ done, total }` (sous-tâches
 abandonnées exclues) — jamais les notes, verdicts UX, raisons, titres bruts ni titres de
 sous-tâches. Titre public = champ `public:` du lot (texte pour le visiteur, ≤ 80 caractères,

@@ -3,6 +3,7 @@
 // ol-companion L23 / finance-tracker L48) et preuve qu'aucun texte privé du plan
 // (notes, verdicts UX, raisons d'abandon, titres bruts, titres de sous-tâches)
 // n'atteint le JSON publié ni l'application construite.
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildPlan,
   checkPublicTitle,
+  closSansNouveaute,
   findLeaks,
   hiddenVisibleLots,
   isDenied,
@@ -403,6 +405,59 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
     it('aucun lot visible du plan réel n’est clos sans avis UX', () => {
       expect(realRaf.lots.filter((l) => l.visible === true && l.status === 'done').length).toBeGreaterThan(100);
       expect(closSansAvis(realRaf.lots)).toEqual([]);
+    });
+  });
+
+  // L305 (revue de VERSION, second avis, 31-12) — « le responsable enregistre l'avis UX puis clôture chaque lot sans avoir rédigé
+  // sa Nouveauté ». La clôture écrit le plan, donc joue `npm run plan` (cadence.yaml, plan.onWrite) : la commande refuse, et /plan
+  // garde le lot ouvert. Données : raf.yaml et nouveautes.json du dépôt ; L302 et L303 recopiés de raf.yaml au commit 2338023983,
+  // pour que le cas tienne une fois ces lots livrés ou archivés. Seuls leur état, leur avis UX et leur Nouveauté sont posés ici.
+  describe('clôture sans Nouveauté (L305)', () => {
+    const LOTS = [
+      { id: 'L302', title: 'Iconographie (dieux-machines, vaisseaux, saints) : la vignette coupe le haut et les jambes', public: "Vaisseaux, dieux-machines et saints : l'image entière, à agrandir d'un clic", visible: true, status: 'todo' },
+      { id: 'L303', title: 'Vidéos à 390 px : choisir un filtre fait sauter la page de 160 px quand la liste raccourcit', public: 'Vidéos au téléphone : la page ne saute plus quand on choisit un filtre', visible: true, status: 'todo' },
+    ];
+    const ids = LOTS.map((l) => l.id);
+    const news = JSON.parse(readFileSync(NEWS, 'utf8')).entries.filter((e) => !e.lots.some((id) => ids.includes(id)));
+    const clos = { status: 'done', finished: '2026-12-31', ux: { date: '2026-12-31', verdict: 'conforme' } };
+
+    /** Plan réel où `id` prend `etat`, joué par la vraie commande sur un dossier temporaire qui publie déjà les deux lots « prévus ». */
+    const jouer = (id, etat, { annonce = false, options = [] } = {}) => {
+      const dir = mkdtempSync(join(tmpdir(), 'plan-l305-'));
+      const [entree, nouveautes, sortie] = ['raf.yaml', 'nouveautes.json', 'plan.json'].map((f) => join(dir, f));
+      const plan = (lots) => ({ ...realRaf, lots: [...realRaf.lots.filter((l) => !ids.includes(l.id)), ...lots] });
+      const entries = annonce ? [{ slug: 'essai', title: 'Essai', date: '2026-12-31', lots: [id] }, ...news] : news;
+      writeFileSync(nouveautes, JSON.stringify({ entries }));
+      writeFileSync(sortie, renderPlan(buildPlan(plan(LOTS), { newsTitles: readNewsTitles(nouveautes) })));
+      writeFileSync(entree, JSON.stringify(plan(LOTS.map((l) => (l.id === id ? { ...l, ...etat } : l))))); // JSON : du YAML valable
+      const r = spawnSync(process.execPath, [`${root}/frontend/scripts/plan-data.mjs`, '--in', entree, '--news', nouveautes, '--out', sortie, ...options], { encoding: 'utf8' });
+      return { code: r.status, err: r.stderr, publie: JSON.parse(readFileSync(sortie, 'utf8')).lots.find((l) => l.id === id).status };
+    };
+
+    it.each(ids)('%s : avis UX sans Nouveauté = refus qui le nomme, /plan le garde ouvert ; avec sa Nouveauté, il passe', (id) => {
+      const refus = jouer(id, clos);
+      expect(refus).toMatchObject({ code: 1, publie: 'todo' });
+      expect(refus.err).toContain(`${id} est clos sans Nouveauté`);
+      expect(jouer(id, clos, { annonce: true })).toMatchObject({ code: 0, err: '', publie: 'done' });
+    });
+
+    it('--check (début de la porte et CI) refuse pour la même raison, pas pour un plan.json en retard', () => {
+      const refus = jouer('L302', clos, { options: ['--check'] });
+      expect(refus.code).toBe(1);
+      expect(refus.err).toContain('L302 est clos sans Nouveauté');
+    });
+
+    it('un lot visible encore ouvert ne demande pas de Nouveauté', () => {
+      expect(jouer('L302', { status: 'doing' })).toMatchObject({ code: 0, publie: 'doing' });
+    });
+
+    it('seul un lot visible et clos est refusé ; L43 (clos le 30-10, avant la règle) est la seule exception', () => {
+      const [l] = LOTS;
+      const refuses = (...lots) => closSansNouveaute({ lots }, new Map([['L293', 'Annoncé']]));
+      expect(refuses({ ...l, ...clos }, { ...l, ...clos, id: 'L293' })).toEqual(['L302']);
+      expect(refuses({ ...l, ...clos, visible: false }, { ...l, status: 'dropped' }, { ...l, status: 'todo' })).toEqual([]);
+      expect(refuses({ ...l, ...clos, id: 'L43' })).toEqual([]);
+      expect(closSansNouveaute(realRaf, readNewsTitles(NEWS))).toEqual([]);
     });
   });
 

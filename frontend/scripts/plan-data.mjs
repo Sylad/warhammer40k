@@ -10,6 +10,7 @@
 //   node scripts/plan-data.mjs --hidden   (lots visibles masqués faute de titre public)
 //
 // --check n'écrit rien et sort en code 1 si le JSON versionné n'est plus à jour.
+// Sans option comme avec --check : code 1, rien d'écrit, si un lot visible est clos sans Nouveauté (L305).
 // --leaks sort en code 1 si un texte privé du plan (note, verdict UX, raison
 // d'abandon, titre brut, titre de sous-tâche) se trouve dans un fichier construit.
 //
@@ -157,6 +158,17 @@ export function readNewsTitles(file) {
     for (const id of e.lots.map(String)) if (!m.has(id)) m.set(id, e.title);
   }
   return m;
+}
+
+/** Clos le 30-10 sans Nouveauté, avant la règle (L305). Rien ne s'ajoute ici : un lot clos a son entrée. */
+const CLOS_AVANT_LA_REGLE = ['L43'];
+
+/** Lots visibles clos sans entrée dans nouveautes.json (L305) : l'avis UX ne suffit pas, la commande refuse d'écrire le plan. */
+export function closSansNouveaute(raf, newsTitles) {
+  return raf.lots
+    .filter((l) => l?.visible === true && l.status === 'done')
+    .map((l) => String(l.id))
+    .filter((id) => !newsTitles.has(id) && !CLOS_AVANT_LA_REGLE.includes(id));
 }
 
 /** Longueur minimale d'une note, d'un verdict ou d'une raison recherchés (en deçà, coïncidences). */
@@ -313,6 +325,12 @@ function main(argv) {
     return;
   }
   const json = renderPlan(buildPlan(raf, { newsTitles }));
+  const sansNouveaute = closSansNouveaute(raf, newsTitles);
+  if (sansNouveaute.length > 0) {
+    for (const id of sansNouveaute) console.error(`${id} est clos sans Nouveauté : ${output} n'est pas régénéré.`);
+    console.error(`Écrire l'entrée dans docs/nouveautes/ et régénérer ${newsDir}, puis lancer « cd frontend && npm run plan ».`);
+    process.exit(1);
+  }
   if (argv.includes('--check')) {
     let current = '';
     try { current = readFileSync(output, 'utf8'); } catch { /* absent = pas à jour */ }

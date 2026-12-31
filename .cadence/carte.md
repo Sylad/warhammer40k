@@ -351,6 +351,10 @@
 - Garde : `plan-data.test.mjs`, bloc L304 — aucun lot visible clos sans `ux.verdict` ; L302 et L303 pas clos sans Nouveauté ; un lot
   qui porte `screen:` est visible. Non détecté : un lot d'écran ajouté sans `visible` NI `screen` (le cas de L302 et L303).
 - Non vérifié : le refus de `raf done` lui-même et `raf show` (`raf` interdit pendant un run) ; la garde est à la porte.
+- L305 : `npm run plan` (joué par `plan.onWrite` à chaque écriture du plan) et `--check` sortent en code 1, sans rien écrire, tant
+  qu'un lot visible clos n'a pas sa Nouveauté : `/plan` le garde ouvert, la porte et la CI rougissent. Exception : L43 (30-10).
+  Ordre d'une clôture : avis UX, Nouveauté et `nouveautes.json`, puis clôture. Non vérifié (`raf` interdit pendant un run) : si
+  `raf` annule la clôture quand `onWrite` échoue. Une sous-tâche ouverte ne retient pas la clôture (L240 clos avec t1 ouverte, `2d8f2370b2`).
 - Tests ciblés seulement. Relecture unique par un sous-agent neuf, avec la demande et le diff, chaque défaut avec sa commande :
   4 défauts, 4 corrigés (Nouveauté non gardée, `screen:` oublié, phrase de cette section, « titans » pour les dieux-machines).
 
