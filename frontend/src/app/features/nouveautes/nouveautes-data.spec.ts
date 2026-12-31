@@ -139,9 +139,10 @@ describe('données des Nouveautés (public/nouveautes-data) — L23', () => {
   // /api/wiki-image?q=… répond imageUrl: null à chacune. Sans image, la fiche n'affiche pas la section « Iconographie ».
   // Les requêtes « Knight Warden », « Knight Gallant » et « Knight Crusader » n'ont jamais été mises en ligne.
   it('L301 : la Nouveauté du Knight Paladin dit ce que le visiteur voyait avant (galerie absente), pas une version jamais mise en ligne', () => {
-    const entries: (Entry & { html: string })[] = JSON.parse(readFileSync(JSON_FILE, 'utf8')).entries;
-    const html = entries.find((e) => e.slug.startsWith('2026-12-31-knight-paladin'))!.html;
-    expect(html).not.toMatch(/Warden|Gallant|Crusader/);
+    const entries: (Entry & { title: string; html: string })[] = JSON.parse(readFileSync(JSON_FILE, 'utf8')).entries;
+    const { title, html } = entries.find((e) => e.slug.startsWith('2026-12-31-knight-paladin'))!;
+    expect(`${title} ${html}`).not.toMatch(/Warden|Gallant|Crusader/);
+    expect(title).toBe('Knight Paladin : la galerie est revenue');
     expect(html).toMatch(/section «\u202fIconographie\u202f» manquait/);
   });
 

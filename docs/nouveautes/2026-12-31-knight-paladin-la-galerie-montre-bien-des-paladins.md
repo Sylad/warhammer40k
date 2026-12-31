@@ -1,5 +1,5 @@
 ---
-title: "Knight Paladin : la galerie montre bien des Paladins"
+title: "Knight Paladin : la galerie est revenue"
 date: 2026-12-31
 created: 2026-12-31T14:05+01:00
 lots: [L293]
