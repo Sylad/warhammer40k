@@ -395,7 +395,7 @@ describe('fiche unité — fiche technique en figure agrandissable (L120)', () =
       || r.some((x) => /^none$/.test(x.decls['background'] ?? x.decls['background-image'] ?? ''));
     expect(noBg).toBe(true);
   });
-  it('R11 — l\'ordre Informations clés / onglets de L128 est inchangé', async () => {
+  it('R11 — l\'ordre du téléphone tient : Informations clés en tête (L128), avant les onglets depuis L294', async () => {
     const { root } = await mount();
     expect(heroFigure(root)).not.toBeNull();
     const media = '(max-width: 760px)';

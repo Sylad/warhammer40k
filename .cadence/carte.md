@@ -307,6 +307,12 @@
   tabulation, flèches, Début et Fin. Le clic ou la touche passe par `choisirOnglet()`, jamais par `chosenTab.set` seul.
 - Garde : `unit-detail-onglets-l294.e2e.spec.ts`, joué par `npm run test:e2e` (dernière partie de `porte.test`, à la livraison ;
   dans un run, seulement si le lot le modifie). Articles de la chronologie : `backend/src/modules/timeline/timeline.service.spec.ts`.
+  `unit-detail-l120-mesures.e2e.spec.ts` (écart bandeau → Informations clés) est dans la même liste depuis L294 : hors
+  d'elle, la porte ne le jouait jamais.
+- Relevé du 31-12 : e2e rouge sur le dist d'avant (titre 396 à 522 px sous l'écran), vert après ; à 840, 1280 et 1440 px,
+  39 vues (quatre unités, chaque onglet), 5949 boîtes comparées avant et après, aucune différence. Relecture par un
+  sous-agent neuf : 3 défauts corrigés. Laissé : l'onglet Aperçu défile en largeur à 320 px sur quelques unités (2 à
+  25 px, `inq-vindicare` le pire), antérieur à L294.
 
 ## Porte rapide d'un run (L292)
 

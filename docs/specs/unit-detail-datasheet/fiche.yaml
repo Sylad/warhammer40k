@@ -158,7 +158,7 @@ regles:
     enonce: "Sous 761 px (≤ 760 px, seuil déjà codé), le hero n'a plus d'image derrière le texte (--hero-img non appliquée) et la figure passe pleine largeur juste sous le hero, environ 259 px de haut ; viennent ensuite Informations clés, les onglets, leur panneau, puis la sidebar (L128, L294)."
     statut: sourcee
     source: "notes du lot L120 (390 px) ; seuil unit-detail.component.scss:693 ; L128 : unit-detail-telephone.spec.ts"
-    tests: ["R11 — ≤ 760 px : le hero n'applique plus l'image de fond", "R11 — ≤ 760 px : la figure est en pleine largeur et fait 259 px de haut (e2e Playwright à 390 px, npm run test:e2e)", "R11 — l'ordre Informations clés / onglets de L128 est inchangé"]
+    tests: ["R11 — ≤ 760 px : le hero n'applique plus l'image de fond", "R11 — ≤ 760 px : la figure est en pleine largeur et fait 259 px de haut (e2e Playwright à 390 px, npm run test:e2e)", "R11 — l'ordre du téléphone tient : Informations clés en tête (L128), avant les onglets depuis L294"]
   - id: R12
     cas: [C1, C2]
     enonce: "Le texte de gauche du hero (titre, badges dédoublonnés, rôle, description, boutons) garde son contenu ; il occupe 44 % de la largeur au lieu de 56 % (max-width)."

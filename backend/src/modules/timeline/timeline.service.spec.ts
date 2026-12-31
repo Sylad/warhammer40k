@@ -65,4 +65,15 @@ describe('TimelineService — seed integrity', () => {
       [ev.title, ev.shortDescription, ev.longDescription].flatMap((t) => (t.match(faute) ?? []).map((m) => `${ev.id} : ${m}`)));
     expect(trouvees).toEqual([]);
   });
+
+  // L294 (relecture) : « l'Imperial Fists sont décimés ». Noms réels de seed/subfactions.json ; un nom de Chapitre au
+  // pluriel (Fists, Warriors…) prend « les ». « Adeptus », « Imperatus » : latin singulier, « l' » est juste.
+  it('un nom de Chapitre au pluriel ne prend pas « l\' »', () => {
+    const noms = (JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../seed/subfactions.json'), 'utf8')) as { name: string }[])
+      .map((x) => x.name).filter((n) => /^[AEIOUYÉÈÊH].*[^u]s$/.test(n));
+    expect(noms).toContain('Imperial Fists');
+    const trouvees = seed.flatMap((ev) => [ev.title, ev.shortDescription, ev.longDescription]
+      .flatMap((t) => noms.filter((n) => new RegExp(`(?<!\\p{L})l['’]${n}`, 'iu').test(t)).map((n) => `${ev.id} : l'${n}`)));
+    expect(trouvees).toEqual([]);
+  });
 });

@@ -48,6 +48,13 @@ describe('table e2e-durees.json contre la liste des e2e (vitest.e2e.config.ts)',
     expect(fichiers.filter((f) => !(f in durees))).toEqual([]);
   });
 
+  it('L294 — les deux e2e de l’ordre de la fiche unité au téléphone sont joués (hors liste, la porte ne les joue jamais)', () => {
+    expect(fichiers).toEqual(expect.arrayContaining([
+      'src/app/features/unit-detail/unit-detail-onglets-l294.e2e.spec.ts',
+      'src/app/features/unit-detail/unit-detail-l120-mesures.e2e.spec.ts',
+    ]));
+  });
+
   it('la table ne garde aucun fichier qui n’est plus dans la liste', () => {
     expect(Object.keys(durees).filter((f) => !fichiers.includes(f))).toEqual([]);
   });
