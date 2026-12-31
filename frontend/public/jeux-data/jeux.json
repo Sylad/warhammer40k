@@ -1,33 +1,20 @@
 {
-  "verifieLe": "2026-11-22",
+  "verifieLe": "2026-12-31",
   "aVenir": [
-    {
-      "id": "dawn-of-war-4",
-      "titre": "Warhammer 40,000: Dawn of War IV",
-      "statut": "Annoncé",
-      "sortie": "3 décembre 2026",
-      "genre": "Stratégie en temps réel",
-      "plateformes": [
-        "PC (Steam)"
-      ],
-      "resume": "Développé par King Art Games, édité par Deep Silver. Quatre factions au lancement (Space Marines, Adeptus Mechanicus, Nécrons, Orks), une cinquième prévue la première année. Campagne sur Kronus, jouable en coopération, escarmouche, Dernier Rempart et multijoueur compétitif en 1c1, 2c2 et 3c3. Sortie repoussée du 17 septembre au 3 décembre 2026 ; accès anticipé le 30 novembre pour l’édition Commandant.",
-      "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dawn_of_War_IV",
-      "consulteLe": "2026-11-22"
-    },
     {
       "id": "total-war-warhammer-40000",
       "titre": "Total War: Warhammer 40,000",
       "statut": "Annoncé",
-      "sortie": null,
+      "sortie": "2027",
       "genre": "Stratégie au tour par tour et batailles en temps réel",
       "plateformes": [
         "PC",
         "PlayStation 5",
         "Xbox Series"
       ],
-      "resume": "Le premier Total War dans l’univers de Warhammer 40 000, développé par Creative Assembly et révélé aux Game Awards en décembre 2025. Campagne galactique sur plusieurs mondes, avec économie de guerre et flottes ; quatre factions au lancement : Space Marines, Astra Militarum, Aeldari et Orks. Aucune date de sortie n’est annoncée.",
-      "source": "https://www.wargamer.com/total-war-warhammer-40k/release-date",
-      "consulteLe": "2026-11-22"
+      "resume": "Le premier Total War dans l’univers de Warhammer 40 000, développé par Creative Assembly et révélé aux Game Awards en décembre 2025. Campagne galactique sur plusieurs mondes, avec gestion des ressources et des flottes ; quatre factions au lancement : Space Marines, Astra Militarum, Aeldari et Orks. Sortie prévue en 2027, sans jour annoncé.",
+      "source": "https://en.wikipedia.org/wiki/Total_War:_Warhammer_40,000",
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "space-marine-3",
@@ -38,10 +25,21 @@
       "plateformes": [],
       "resume": "Suite de Space Marine 2, annoncée le 13 mars 2025 par Saber Interactive, Focus Entertainment et Games Workshop. Ni plateformes ni date : le jeu est « sans doute à plusieurs années de sa sortie », selon l’annonce.",
       "source": "https://www.warhammer-community.com/en-gb/articles/glahjvsr/space-marine-3-is-officially-in-development/",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     }
   ],
   "existants": [
+    {
+      "id": "dawn-of-war-4",
+      "titre": "Warhammer 40,000: Dawn of War IV",
+      "annee": 2026,
+      "resume": "Stratégie en temps réel de King Art Games, sortie le 3 décembre 2026 : quatre factions (Space Marines, Adeptus Mechanicus, Nécrons, Orks) et une campagne sur Kronus, jouable en coopération. Une cinquième faction est prévue la première année.",
+      "plateformes": [
+        "PC"
+      ],
+      "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dawn_of_War_IV",
+      "consulteLe": "2026-12-31"
+    },
     {
       "id": "boltgun-2",
       "titre": "Warhammer 40,000: Boltgun 2",
@@ -54,7 +52,7 @@
         "Switch 2"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Boltgun_2",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "mechanicus-2",
@@ -67,7 +65,7 @@
         "Xbox Series"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Mechanicus_II",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "space-marine-2",
@@ -80,7 +78,7 @@
         "Xbox Series"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Space_Marine_2",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "rogue-trader",
@@ -95,7 +93,7 @@
         "Switch 2"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Rogue_Trader_(video_game)",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "boltgun",
@@ -103,10 +101,18 @@
       "annee": 2023,
       "resume": "Tir rétro rapide et brutal, dans l’esprit des classiques des années 1990.",
       "plateformes": [
-        "PC"
+        "PC",
+        "PlayStation 5",
+        "PlayStation 4",
+        "Xbox Series",
+        "Xbox One",
+        "Switch 2",
+        "Switch",
+        "iOS",
+        "Android"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Boltgun",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "darktide",
@@ -119,7 +125,7 @@
         "PlayStation 5"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Darktide",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "chaos-gate",
@@ -127,10 +133,14 @@
       "annee": 2022,
       "resume": "Tactique au tour par tour : les Chevaliers Gris affrontent la Peste de Nurgle.",
       "plateformes": [
-        "PC"
+        "PC",
+        "PlayStation 5",
+        "PlayStation 4",
+        "Xbox Series",
+        "Xbox One"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Chaos_Gate_%E2%80%93_Daemonhunters",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "battlesector",
@@ -138,21 +148,29 @@
       "annee": 2021,
       "resume": "Tactique au tour par tour : Blood Angels contre Tyranides.",
       "plateformes": [
-        "PC"
+        "PC",
+        "PlayStation 4",
+        "Xbox Series",
+        "Xbox One"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Battlesector",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "mechanicus",
       "titre": "Warhammer 40,000: Mechanicus",
       "annee": 2018,
-      "resume": "Tactique au tour par tour menée par le Techno-prêtre Dominus, face aux Nécrons.",
+      "resume": "Tactique au tour par tour de Bulwark Studios, premier jeu vidéo à mettre en scène l’Adeptus Mechanicus.",
       "plateformes": [
-        "PC"
+        "PC",
+        "macOS",
+        "Linux",
+        "PlayStation 4",
+        "Xbox One",
+        "Switch"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Mechanicus",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "dawn-of-war-2",
@@ -160,10 +178,12 @@
       "annee": 2009,
       "resume": "Stratégie en temps réel centrée sur de petites escouades de héros.",
       "plateformes": [
-        "PC"
+        "PC",
+        "macOS",
+        "Linux"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dawn_of_War_II",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "space-marine",
@@ -171,21 +191,24 @@
       "annee": 2011,
       "resume": "Action à la troisième personne : le capitaine Titus défend un monde forge contre les Orks.",
       "plateformes": [
-        "PC"
+        "PC",
+        "PlayStation 3",
+        "Xbox 360",
+        "Xbox Series"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Space_Marine",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "dawn-of-war",
       "titre": "Warhammer 40,000: Dawn of War",
       "annee": 2004,
-      "resume": "Stratégie en temps réel qui a lancé la série, sur Tarsis Ultra et ses extensions.",
+      "resume": "Stratégie en temps réel qui a lancé la série : les Blood Ravens du capitaine Gabriel Angelos défendent la planète Tartarus contre les Orks.",
       "plateformes": [
         "PC"
       ],
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dawn_of_War",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     }
   ]
 }

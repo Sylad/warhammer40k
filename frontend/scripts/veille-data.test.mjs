@@ -17,6 +17,16 @@ const JEUX = {
   aVenir: [{ id: 'v', source: 'https://exemple.org/v', consulteLe: '2026-11-22' }],
   existants: [{ id: 'e', source: 'https://exemple.org/e', consulteLe: '2026-11-22' }],
 };
+/** Verdicts d'un fait publiable ; « introuvable » n'en est pas un : la date n'avance pas. */
+const VERDICTS = ['juste', 'dépassée, corrigée', 'inexacte, corrigée'];
+/** Faits sans ligne « | `id` | verdict | source | » sous les verdicts de la revue du jour donné. */
+const sansVerdict = (readme, jour, faits) => {
+  const section = readme.split(/^### /m).find((s) => s.startsWith(`Verdicts de la revue du ${jour}\n`)) ?? '';
+  const lignes = section.split('\n').filter((l) => l.startsWith('|')).map((l) => l.split('|').map((c) => c.trim()));
+  return faits
+    .filter((f) => !lignes.some((c) => c[1] === `\`${f.id}\`` && VERDICTS.includes(c[2]) && c[3] === f.source))
+    .map((f) => f.id);
+};
 const avec = (fn) => {
   const v = structuredClone(VEILLE);
   const j = structuredClone(JEUX);
@@ -43,6 +53,28 @@ describe('veille du contenu (public/veille-data/veille.json) — L44', () => {
       }
     }
     expect(trouves.sort()).toEqual(['jeux-data/jeux.json', 'veille-data/veille.json']);
+  });
+
+  // L295 — la date de revue n'avance pas sans la preuve de la relecture : docs/veille/README.md, « Verdicts ».
+  it('le journal porte la dernière revue, avec un verdict et la source pour chaque fait publié', () => {
+    const readme = readFileSync(resolve(VEILLE_JSON, '../../../../docs/veille/README.md'), 'utf8');
+    const veille = lire(VEILLE_JSON);
+    const jeux = lire(JEUX_JSON);
+    const faits = [...veille.actualites, ...jeux.aVenir, ...jeux.existants];
+    expect(faits.length).toBeGreaterThan(0);
+    expect(sansVerdict(readme, veille.revueLe, faits)).toEqual([]);
+    expect(readme).toContain(`\n| ${veille.revueLe} | `);
+  });
+
+  it('sansVerdict : un fait absent, sans verdict connu, lu à une autre adresse ou d’une autre revue est signalé', () => {
+    const fait = { id: 'a', source: 'https://exemple.org/a' };
+    const readme = (l) => `### Verdicts de la revue du 2026-12-31\n\n${l}\n\n### Verdicts de la revue du 2026-11-22\n\n| \`b\` | juste | https://exemple.org/b |\n`;
+    const bon = readme('| `a` | dépassée, corrigée | https://exemple.org/a |');
+    expect(sansVerdict(bon, '2026-12-31', [fait])).toEqual([]);
+    expect(sansVerdict(bon, '2027-01-30', [fait])).toEqual(['a']);
+    expect(sansVerdict(bon, '2026-12-31', [{ id: 'b', source: 'https://exemple.org/b' }])).toEqual(['b']);
+    expect(sansVerdict(readme('| `a` | introuvable | https://exemple.org/a |'), '2026-12-31', [fait])).toEqual(['a']);
+    expect(sansVerdict(readme('| `a` | juste | https://exemple.org/ab |'), '2026-12-31', [fait])).toEqual(['a']);
   });
 
   it('le modèle de test est conforme', () => {

@@ -47,3 +47,26 @@ describe('L35 — horloge de la page', () => {
     expect(now.getTime()).toBe(new Date(2026, 9, 12).getTime());
   });
 });
+
+// L295 — données réelles : public/jeux-data/jeux.json (Dawn of War IV, sorti le 3 décembre 2026, y restait « à venir »).
+describe('L295 — le fichier du site ne garde pas « à venir » un jeu sorti avant la dernière vérification', () => {
+  const reel = JSON.parse(readFileSync(resolve(__dirname, '../../../../public/jeux-data/jeux.json'), 'utf8')) as JeuxData;
+  /** Jeux que la page doit déplacer elle-même, le jour où les informations ont été vérifiées. */
+  const oublies = (d: JeuxData): string[] => {
+    const [a, m, j] = d.verifieLe.split('-').map(Number);
+    const restent = repartirJeux(d, new Date(a, m - 1, j)).aVenir.map((g) => g.id);
+    return d.aVenir.map((g) => g.id).filter((id) => !restent.includes(id));
+  };
+
+  it('aucun jeu à venir n’a sa date de sortie atteinte au jour de la vérification', () => {
+    expect(reel.aVenir.length).toBeGreaterThan(0);
+    expect(oublies(reel)).toEqual([]);
+  });
+
+  it('la garde voit un jeu oublié, et laisse un jeu du lendemain', () => {
+    const avec = (sortie: string): JeuxData => ({ ...reel, verifieLe: '2026-12-31', aVenir: [{ ...reel.aVenir[0], id: 'x', sortie }] });
+    expect(oublies(avec('3 décembre 2026'))).toEqual(['x']);
+    expect(oublies(avec('31 décembre 2026'))).toEqual(['x']);
+    expect(oublies(avec('1 janvier 2027'))).toEqual([]);
+  });
+});

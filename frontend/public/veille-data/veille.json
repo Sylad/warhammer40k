@@ -1,30 +1,38 @@
 {
-  "revueLe": "2026-11-22",
+  "revueLe": "2026-12-31",
   "rythmeJours": 30,
   "actualites": [
     {
       "id": "throne-questoris",
-      "date": "2026-10-07",
-      "titre": "Black Library annonce « Throne Questoris »",
-      "resume": "Nouveau roman de Victoria Hayward : l’héritier d’une maison de Chevaliers Impériaux, aux commandes de son antique machine de guerre, doit défendre un monde mourant où des Chevaliers disparaissent dans les tempêtes de neige. Précommandes annoncées pour bientôt, sans date de sortie.",
-      "source": "https://www.warhammer-community.com/en-gb/articles/cz327wys/imperial-knights-star-in-a-new-black-library-novel/",
-      "consulteLe": "2026-11-22"
+      "date": "2026-12-05",
+      "titre": "« Throne Questoris », le roman des Chevaliers Impériaux, est paru",
+      "resume": "Dans ce roman de Victoria Hayward, Asrien Bataleur doit hériter du trône de Bayoux, un monde de Chevaliers mourant, et d’une antique machine de guerre hantée par la mémoire de ses ancêtres. Mais des Chevaliers Impériaux disparaissent, et des neiges étranges étouffent les étoiles.",
+      "source": "https://www.overdrive.com/media/13818679",
+      "consulteLe": "2026-12-31"
     },
     {
-      "id": "crucible-of-fire-raptors",
-      "date": "2026-09-09",
-      "titre": "Deux romans révélés : « Crucible of Fire » et « Raptors: War and Shadow »",
-      "resume": "Premier roman complet de Tom R Pike, « Crucible of Fire » suit le lieutenant Kallisto Rytsar de l’Astra Militarum, qui défend un manufactorum contre les Orks avec les survivants de sa compagnie. William Crowe raconte une demi-compagnie de Raptors face à une vrille de la flotte-ruche Léviathan. Sans date de sortie annoncée.",
-      "source": "https://www.warhammer-community.com/en-gb/articles/30qnykae/revealed-new-warhammer-40000-novels/",
-      "consulteLe": "2026-11-22"
+      "id": "crucible-of-fire",
+      "date": "2026-11-07",
+      "titre": "« Crucible of Fire », de Tom R Pike, est paru",
+      "resume": "La compagnie de Kallisto Rytsar, lieutenant de l’Astra Militarum, est décimée. Avec les chars et les équipages survivants, il faut tenir un manufactorum jusqu’à l’arrivée des renforts, face à une bande d’Orks venue le piller.",
+      "source": "https://www.overdrive.com/media/13759747/crucible-of-fire",
+      "consulteLe": "2026-12-31"
+    },
+    {
+      "id": "raptors-war-and-shadow",
+      "date": "2026-11-07",
+      "titre": "« Raptors: War and Shadow », de William Crowe, est paru",
+      "resume": "Sur le monde isolé de Jaskar, le lieutenant Chandrel Voise et sa demi-compagnie du chapitre des Raptors doivent détruire une vrille de la flotte-ruche Léviathan, sans renforts ni ravitaillement à espérer.",
+      "source": "https://www.overdrive.com/media/13759752/raptors-war-and-shadow",
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "serie-animee-deathwatch",
       "date": "2026-08-03",
       "titre": "Une série animée Warhammer 40 000 en préparation chez Amazon",
-      "resume": "Amazon MGM Studios, Blur Studios et Games Workshop développent une série animée centrée sur la Deathwatch, dérivée de l’épisode Warhammer 40 000 de l’anthologie « Secret Level ». Henry Cavill, attendu dans la série en prises de vues réelles préparée en parallèle chez Amazon, en est producteur exécutif.",
+      "resume": "Amazon MGM Studios, Blur Studios et Games Workshop développent une série animée centrée sur la Deathwatch, dérivée de l’épisode Warhammer 40 000 de l’anthologie « Secret Level ». Henry Cavill, attendu dans la série en prises de vues réelles préparée en parallèle chez Amazon, en est producteur exécutif.",
       "source": "https://variety.com/2026/tv/news/warhammer-40000-animated-series-amazon-henry-cavill-1236825210/",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "onzieme-edition-sortie",
@@ -32,7 +40,7 @@
       "titre": "La 11e édition du jeu est sortie",
       "resume": "La onzième édition de Warhammer 40 000 est sortie en juin 2026 ; c’est l’édition en cours.",
       "source": "https://en.wikipedia.org/wiki/Warhammer_40,000",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     },
     {
       "id": "onzieme-edition-annonce",
@@ -40,7 +48,7 @@
       "titre": "11e édition annoncée avec la boîte « Armageddon »",
       "resume": "Annoncée en direct à l’AdeptiCon 2026, la onzième édition s’ouvre sur la boîte « Armageddon », Blood Angels contre Orks. Games Workshop la présente comme une évolution des règles, pas une refonte : les codex existants restent utilisables au lancement.",
       "source": "https://www.wargamer.com/warhammer-40k/11th-edition-revealed",
-      "consulteLe": "2026-11-22"
+      "consulteLe": "2026-12-31"
     }
   ]
 }

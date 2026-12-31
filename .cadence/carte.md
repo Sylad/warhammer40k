@@ -37,7 +37,8 @@
 - Garde : `plan.e2e.spec.ts`, joué par `npm run test:e2e` (porte ; CI à la main depuis L296) (include de `vitest.e2e.config.ts`).
 - Nouveautés écrites à la main sans cadence : ajouter l'entrée en tête de `nouveautes.json` (même forme que
   `cadence news build`, `<p>` par paragraphe), copier les captures, `node scripts/nouveautes-tailles.mjs` ;
-  `nouveautes-data.spec.ts` compare au rendu de cadence quand il est installé.
+  `nouveautes-data.spec.ts` compare au rendu de cadence quand il est installé (légendes `alts` : espaces simples,
+  U+202F remplacées ; le `html` les garde).
 
 ## Texte agrandi — contenu en rem (L253)
 
@@ -331,3 +332,13 @@
   des autres rouges rendrait vert. `replay` passe par le même script (un vitest simple rend vert
   un fichier tout sauté). Processus d'une part reconnus par la variable `E2E_PARALLELE_PART` : occupés, ils survivent à leur vitest.
   `e2e-durees.json` est à trois parts parallèles : `facteurCi` 1,37 va avec (les changer ensemble).
+
+## Revue du contenu daté (L44, L295)
+
+- `veille.json` → `revueLe` n'avance qu'avec la preuve de la relecture : `docs/veille/README.md` porte une ligne de journal et un
+  tableau « Verdicts de la revue du <jour> » avec un verdict et l'adresse exacte de chaque actualité et de chaque jeu publiés.
+  `veille-data.test.mjs` le compare au JSON ; « introuvable » n'est pas un verdict admis pour un fait publié.
+- `jeux-video-sorties.spec.ts` (L295) refuse un jeu « à venir » dont le jour annoncé est passé à la date `verifieLe`.
+- Les deux tests tournent à la porte (rapide et de livraison), pas dans la CI à chaque push (L296).
+- Sources lisibles sans navigateur : Wikipédia, Warhammer Community, OverDrive (dates de parution des romans Black Library).
+  Illisibles : boutique warhammer.com, Lexicanum, totalwar.com.
