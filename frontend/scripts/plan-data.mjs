@@ -161,7 +161,7 @@ export function readNewsTitles(file) {
 }
 
 /** Clos le 30-10 sans Nouveauté, avant la règle (L305). Rien ne s'ajoute ici : un lot clos a son entrée. */
-const CLOS_AVANT_LA_REGLE = ['L43'];
+export const CLOS_AVANT_LA_REGLE = ['L43'];
 
 /** Lots visibles clos sans entrée dans nouveautes.json (L305) : l'avis UX ne suffit pas, la commande refuse d'écrire le plan. */
 export function closSansNouveaute(raf, newsTitles) {
@@ -294,6 +294,13 @@ export const renderPlan = (plan) => JSON.stringify(plan, null, 2) + '\n';
 
 export const readPlan = (path) => parse(readFileSync(path, 'utf8'));
 
+function refuserSansNouveaute(ids, output, news) {
+  if (ids.length === 0) return;
+  for (const id of ids) console.error(`${id} est clos sans Nouveauté : ${output} n'est pas régénéré.`);
+  console.error(`Écrire l'entrée dans docs/nouveautes/ et régénérer ${news}, puis lancer « cd frontend && npm run plan ».`);
+  process.exit(1);
+}
+
 function main(argv) {
   const arg = (name, def) => {
     const i = argv.indexOf(name);
@@ -325,12 +332,7 @@ function main(argv) {
     return;
   }
   const json = renderPlan(buildPlan(raf, { newsTitles }));
-  const sansNouveaute = closSansNouveaute(raf, newsTitles);
-  if (sansNouveaute.length > 0) {
-    for (const id of sansNouveaute) console.error(`${id} est clos sans Nouveauté : ${output} n'est pas régénéré.`);
-    console.error(`Écrire l'entrée dans docs/nouveautes/ et régénérer ${newsDir}, puis lancer « cd frontend && npm run plan ».`);
-    process.exit(1);
-  }
+  refuserSansNouveaute(closSansNouveaute(raf, newsTitles), output, newsDir);
   if (argv.includes('--check')) {
     let current = '';
     try { current = readFileSync(output, 'utf8'); } catch { /* absent = pas à jour */ }

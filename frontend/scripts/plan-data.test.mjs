@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  CLOS_AVANT_LA_REGLE,
   buildPlan,
   checkPublicTitle,
   closSansNouveaute,
@@ -414,11 +415,12 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
   // pour que le cas tienne une fois ces lots livrés ou archivés. Seuls leur état, leur avis UX et leur Nouveauté sont posés ici.
   describe('clôture sans Nouveauté (L305)', () => {
     const LOTS = [
-      { id: 'L302', title: 'Iconographie (dieux-machines, vaisseaux, saints) : la vignette coupe le haut et les jambes', public: "Vaisseaux, dieux-machines et saints : l'image entière, à agrandir d'un clic", visible: true, status: 'todo' },
-      { id: 'L303', title: 'Vidéos à 390 px : choisir un filtre fait sauter la page de 160 px quand la liste raccourcit', public: 'Vidéos au téléphone : la page ne saute plus quand on choisit un filtre', visible: true, status: 'todo' },
+      { id: 'L302', title: 'Iconographie (dieux-machines, vaisseaux, saints) : la vignette coupe le haut et les jambes (53 à 76 % visibles) et n\'ouvre pas l\'image entière', public: "Vaisseaux, dieux-machines et saints : l'image entière, à agrandir d'un clic", status: 'todo', estimate: 1, visible: true, created: '2026-12-31' },
+      { id: 'L303', title: 'Vidéos à 390 px : choisir un filtre fait sauter la page de 160 px quand la liste raccourcit', public: 'Vidéos au téléphone : la page ne saute plus quand on choisit un filtre', status: 'todo', estimate: 1, visible: true, created: '2026-12-31' },
     ];
     const ids = LOTS.map((l) => l.id);
-    const news = JSON.parse(readFileSync(NEWS, 'utf8')).entries.filter((e) => !e.lots.some((id) => ids.includes(id)));
+    const sansCesLots = (entries) => entries.map((e) => ({ ...e, lots: e.lots.filter((id) => !ids.includes(id)) }));
+    const news = sansCesLots(JSON.parse(readFileSync(NEWS, 'utf8')).entries);
     const clos = { status: 'done', finished: '2026-12-31', ux: { date: '2026-12-31', verdict: 'conforme' } };
 
     /** Plan réel où `id` prend `etat`, joué par la vraie commande sur un dossier temporaire qui publie déjà les deux lots « prévus ». */
@@ -441,6 +443,11 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
       expect(jouer(id, clos, { annonce: true })).toMatchObject({ code: 0, err: '', publie: 'done' });
     });
 
+    // Relecture de L305 : une entrée peut annoncer plusieurs lots (celle de L31, L32, L33, L36 et L42) ; les autres restent annoncés.
+    it('retirer L302 et L303 des Nouveautés n’en retire pas le lot annoncé avec eux', () => {
+      expect(sansCesLots([{ lots: ['L302', 'L42'] }, { lots: ['L303'] }]).flatMap((e) => e.lots)).toEqual(['L42']);
+    });
+
     it('--check (début de la porte et CI) refuse pour la même raison, pas pour un plan.json en retard', () => {
       const refus = jouer('L302', clos, { options: ['--check'] });
       expect(refus.code).toBe(1);
@@ -456,6 +463,7 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
       const refuses = (...lots) => closSansNouveaute({ lots }, new Map([['L293', 'Annoncé']]));
       expect(refuses({ ...l, ...clos }, { ...l, ...clos, id: 'L293' })).toEqual(['L302']);
       expect(refuses({ ...l, ...clos, visible: false }, { ...l, status: 'dropped' }, { ...l, status: 'todo' })).toEqual([]);
+      expect(CLOS_AVANT_LA_REGLE).toEqual(['L43']);
       expect(refuses({ ...l, ...clos, id: 'L43' })).toEqual([]);
       expect(closSansNouveaute(realRaf, readNewsTitles(NEWS))).toEqual([]);
     });
