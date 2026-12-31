@@ -40,7 +40,7 @@ Ce que ces chiffres disent, et ne disent pas :
   33 s, contre 47 s pour les deux suites Vitest entières (charge un peu plus haute). Toucher un composant de page tire la plupart des tests, `setupTestBed` important toutes les pages.
 - Un lot qui modifie un e2e le joue aussi : compter sa durée en plus (`romans-actions-l288` : 21 s ; le plus long : voir la table).
 - Un lot qui touche `cadence.yaml`, un fichier de `run.fastGate.full`, ou qui supprime ou déplace un fichier joue la suite
-  entière, e2e compris : la durée d'avant.
+  entière, e2e compris (en parts parallèles depuis L299 : 7 à 8 min pour eux).
 
 ## Ce que joue chaque porte
 
@@ -96,8 +96,8 @@ parallèles (`E2E_PARTIE=k/N`, partage de `e2e-parties.mjs`), un Chromium par pa
 - Deux passages au lieu des trois tirages habituels : chacun joue la liste entière. Le second a pris la table des durées du premier.
 - Durées par fichier : `node ../scripts/e2e-parallele.mjs --durees` (depuis `frontend/src`) imprime les lignes de `e2e-durees.json`. La table est
   celle du passage 1 ; au passage 2, plus chargé, `search-hint-balayage-police-20` a pris 93 s au lieu de 33.
-- Rouge : le verdict vient du rapport JSON de chaque part. Une part tuée ou sans résultat met tous ses fichiers en `FAIL`, donc au
-  rejeu, qui reste séquentiel : une part entière ≈ 7 min, les trois ≈ 21 min (somme de la table).
-- Après ces passages, seule la fonction qui juge les rapports (`juger`) a été découpée, à comportement égal (mêmes tests) ; pas de
-  troisième passage.
+- Rouge : le verdict vient du rapport JSON de chaque part. Une part tuée, sans résultat ou avec une erreur hors d'un test met tous
+  ses fichiers en `FAIL`, donc au rejeu (`node ../scripts/e2e-parallele.mjs <fichiers>`, mêmes règles), qui reste séquentiel : une part entière ≈ 7 min, les trois ≈ 21 min (somme de la table).
+- Après ces passages, la relecture a fait changer le lanceur (compte des erreurs hors test, arrêt des processus d'une part morte,
+  rejeu par le même script), pas le partage ni les fichiers joués. Pas de troisième passage complet : la porte de livraison le fera.
 - Non vérifié : `cadence verify --gate` entière, et la façon dont cadence extrait les chemins des lignes `FAIL` (la forme est celle de vitest).

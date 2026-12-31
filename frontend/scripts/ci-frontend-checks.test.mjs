@@ -475,14 +475,14 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
 
   // L292 : les e2e sont une partie de porte.test, que `cadence verify --gate` joue en entier après porte.build (le dist) ;
   // un run joue run.fastGate à la place de porte.test. Dans porte.build, ils seraient rejoués à chaque porte d'un run.
-  // L299 : `run` lance toute la liste en parts parallèles (e2e-parallele.test.mjs) ; `replay` reste un vitest simple.
+  // L299 : `run` lance toute la liste en parts parallèles (e2e-parallele.test.mjs) ; `replay` passe par le même script, donc par les mêmes règles de verdict.
   it('L292, L299 — e2e : la liste ENTIÈRE (sans E2E_PARTIE), dernière partie de porte.test ; plus dans porte.build, qui produit le dist', () => {
     const e2e = cadence.porte.test.at(-1);
     expect(e2e.dir).toBe('frontend/src');
     expect(e2e.run).toBe('node ../scripts/e2e-parallele.mjs');
     expect(existsSync(`${root}/${e2e.dir}/../scripts/e2e-parallele.mjs`)).toBe(true);
     expect(JSON.parse(readFileSync(`${frontend}/package.json`, 'utf8')).scripts['test:e2e']).toBe('vitest run -c vitest.e2e.config.ts');
-    expect(e2e.replay).toBe('npx vitest run -c ../vitest.e2e.config.ts {files}');
+    expect(e2e.replay).toBe('node ../scripts/e2e-parallele.mjs {files}');
     expect(cadence.porte.test.map((p) => p.dir)).toEqual(['backend', 'frontend', 'frontend/src']);
     expect(cadence.porte.build).toMatch(/\(cd frontend && npm run build\)$/);
     expect(cadence.porte.build).not.toMatch(/e2e/i);

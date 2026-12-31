@@ -328,5 +328,6 @@
 - Tests : `porte-rapide.test.mjs` et bloc L296 de `ci-frontend-checks.test.mjs`. Durées : `docs/mesures/porte.md`.
 - L299 : la partie e2e de `porte.test` est `frontend/scripts/e2e-parallele.mjs` (parts `E2E_PARTIE=k/N`, N ≤ 3, un quart des cœurs,
   `CADENCE_TEST_WORKERS`). Verdict tiré du rapport JSON de chaque part ; une part morte met TOUS ses fichiers en `FAIL`, sinon le rejeu
-  des autres rouges rendrait vert. À l'arrêt, tuer aussi les descendants : un processus de tests occupé survit à son vitest.
+  des autres rouges rendrait vert. `replay` passe par le même script (un vitest simple rend vert
+  un fichier tout sauté). Processus d'une part reconnus par la variable `E2E_PARALLELE_PART` : occupés, ils survivent à leur vitest.
   `e2e-durees.json` est à trois parts parallèles : `facteurCi` 1,37 va avec (les changer ensemble).

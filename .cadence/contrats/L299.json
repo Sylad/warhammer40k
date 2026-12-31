@@ -10,7 +10,10 @@
       "ou": "",
       "citation": "Suivre la fiche tmp/fiches/warhammer40k-L299.md : six critères numérotés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:81"
+      }
     },
     {
       "n": 2,
@@ -19,7 +22,10 @@
       "ou": "",
       "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/raf.yaml:3438"
+      }
     },
     {
       "n": 3,
@@ -28,7 +34,10 @@
       "ou": "",
       "citation": "ses critères numérotés sont ceux de l'acceptation",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:26"
+      }
     },
     {
       "n": 4,
@@ -37,7 +46,10 @@
       "ou": "",
       "citation": "ses voisins sont à traiter ou à laisser avec la raison",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche n'a pas de section « voisins »."
+      }
     },
     {
       "n": 5,
@@ -46,7 +58,10 @@
       "ou": "",
       "citation": "la recommandation de chacune de ses questions vaut décision du lead",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche n'a pas de section « questions »."
+      }
     },
     {
       "n": 6,
@@ -55,7 +70,10 @@
       "ou": "",
       "citation": "les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:4"
+      }
     },
     {
       "n": 7,
@@ -64,7 +82,10 @@
       "ou": "",
       "citation": "citée dans le test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:4"
+      }
     },
     {
       "n": 8,
@@ -73,7 +94,10 @@
       "ou": "",
       "citation": "la donnée de ce qui est montré doit se voir (une couche cochée est dessinée sur la carte, jamais une légende seule sur une carte vide)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun écran modifié, aucune capture."
+      }
     },
     {
       "n": 9,
@@ -82,7 +106,10 @@
       "ou": "",
       "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune sonde ni écran."
+      }
     },
     {
       "n": 10,
@@ -91,7 +118,10 @@
       "ou": "",
       "citation": "aucun état déduit d'un texte libre par motif",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.mjs:9"
+      }
     },
     {
       "n": 11,
@@ -100,7 +130,10 @@
       "ou": "",
       "citation": "lire un champ fixe, sinon dire inconnu",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.mjs:52"
+      }
     },
     {
       "n": 12,
@@ -109,7 +142,10 @@
       "ou": "",
       "citation": "relire l'état juste avant d'écrire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lanceur n'écrit aucun état du projet."
+      }
     },
     {
       "n": 13,
@@ -118,7 +154,10 @@
       "ou": "",
       "citation": "jouer la commande que chaque message conseille",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:97"
+      }
     },
     {
       "n": 14,
@@ -127,7 +166,10 @@
       "ou": "",
       "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:81"
+      }
     },
     {
       "n": 15,
@@ -136,7 +178,10 @@
       "ou": "",
       "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manque ; les hypothèses sont notées au commit."
+      }
     },
     {
       "n": 16,
@@ -145,7 +190,10 @@
       "ou": "",
       "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Le critère C4 demande deux passages complets : ils servent de mesure « après » (444 et 494 s) ; l'« avant » est la mesure de la fiche, non refaite."
+      }
     },
     {
       "n": 17,
@@ -154,7 +202,10 @@
       "ou": "",
       "citation": "une seule version de node",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Les deux passages « après » sont sur node 22.23.5 ; la version de l'« avant », pris dans la fiche, est inconnue."
+      }
     },
     {
       "n": 18,
@@ -163,7 +214,10 @@
       "ou": "",
       "citation": "sans charge fabriquée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:92"
+      }
     },
     {
       "n": 19,
@@ -172,7 +226,10 @@
       "ou": "",
       "citation": "en 15 min au plus au total",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "15 min 38 s : la durée des deux passages complets demandés par C4."
+      }
     },
     {
       "n": 20,
@@ -181,7 +238,10 @@
       "ou": "",
       "citation": "écris la charge à côté du chiffre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:90"
+      }
     },
     {
       "n": 21,
@@ -190,7 +250,10 @@
       "ou": "",
       "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "C4 impose un second passage complet ; les tests de frontend/scripts ont aussi été rejoués après chaque correction."
+      }
     },
     {
       "n": 22,
@@ -199,7 +262,10 @@
       "ou": "",
       "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 23,
@@ -208,7 +274,10 @@
       "ou": "",
       "citation": "pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Joué aussi tous les tests de frontend/scripts (20 fichiers, 7 s), que la porte rapide joue à chaque lot, et la liste des e2e deux fois pour C2 et C4."
+      }
     },
     {
       "n": 24,
@@ -217,7 +286,10 @@
       "ou": "",
       "citation": "une suite entière seulement pour comprendre un rouge de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 25,
@@ -226,7 +298,10 @@
       "ou": "",
       "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:4"
+      }
     },
     {
       "n": 26,
@@ -235,7 +310,10 @@
       "ou": "",
       "citation": "Pour chaque règle jugée par un test, nommer quand ce test tourne (porte, report du moteur, CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:2"
+      }
     },
     {
       "n": 27,
@@ -244,7 +322,10 @@
       "ou": "",
       "citation": "vérifier qu'il tourne avant l'arrivée sur main",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:2"
+      }
     },
     {
       "n": 28,
@@ -253,7 +334,10 @@
       "ou": "",
       "citation": "Avant de figer un test sur un commit ancien rejoué avec le script d'aujourd'hui, déplacer une fonction de ce script dans un module voisin et vérifier que le test reste vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:123"
+      }
     },
     {
       "n": 29,
@@ -262,7 +346,10 @@
       "ou": "",
       "citation": "Tester le SHA courant, court puis complet, comme référence de départ",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot ne compare à aucun SHA."
+      }
     },
     {
       "n": 30,
@@ -271,7 +358,10 @@
       "ou": "",
       "citation": "vérifier que le workflow refuse de comparer un commit à lui-même",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le workflow ne change que dans ses commentaires."
+      }
     },
     {
       "n": 31,
@@ -280,7 +370,10 @@
       "ou": "",
       "citation": "Après avoir retiré une étape de la CI, chercher « la CI » et le nom de l'outil dans tests/ et docs/",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune étape de la CI retirée."
+      }
     },
     {
       "n": 32,
@@ -289,7 +382,10 @@
       "ou": "",
       "citation": "corriger chaque phrase devenue fausse",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune étape de la CI retirée."
+      }
     },
     {
       "n": 33,
@@ -298,7 +394,10 @@
       "ou": "",
       "citation": "une fois tes tests verts, une relecture ICI avant de rendre : lance un sous-agent neuf (outil Agent, general-purpose)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 34,
@@ -307,7 +406,10 @@
       "ou": "",
       "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 35,
@@ -316,7 +418,10 @@
       "ou": "",
       "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 36,
@@ -325,7 +430,10 @@
       "ou": "",
       "citation": "rend chaque défaut avec une commande qui le montre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 37,
@@ -334,7 +442,10 @@
       "ou": "",
       "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 38,
@@ -343,7 +454,10 @@
       "ou": "",
       "citation": "avec un test vu rouge puis vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Les trois défauts de comportement ont un test vu rouge puis vert ; les trois phrases fausses (vitest.e2e.config.ts, CLAUDE.md, porte.md) sont corrigées sans test."
+      }
     },
     {
       "n": 39,
@@ -352,7 +466,10 @@
       "ou": "",
       "citation": "en correction de revue, les mineurs anciens restent laissés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun défaut ancien laissé de côté ; les phrases déjà fausses avant le lot ont été corrigées."
+      }
     },
     {
       "n": 40,
@@ -361,7 +478,10 @@
       "ou": "",
       "citation": "une seule relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 41,
@@ -370,7 +490,10 @@
       "ou": "",
       "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:101"
+      }
     },
     {
       "n": 42,
@@ -379,7 +502,10 @@
       "ou": "",
       "citation": "les tests de navigateur en parts parallèles, loin sous le délai\n  de 30 min",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:52"
+      }
     },
     {
       "n": 43,
@@ -388,7 +514,10 @@
       "ou": "But",
       "citation": "`cadence verify --gate` rend un verdict sur warhammer40k",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "`cadence verify --gate` n'est pas joué dans la session (réservé à la porte de fin) ; la partie e2e seule rend un verdict en 7 à 8 min."
+      }
     },
     {
       "n": 44,
@@ -397,7 +526,10 @@
       "ou": "C1",
       "citation": "La partie e2e de porte.test joue TOUTE la liste de vitest.e2e.config.ts",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:56"
+      }
     },
     {
       "n": 45,
@@ -406,7 +538,10 @@
       "ou": "C1",
       "citation": "en N processus parallèles",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.mjs:176"
+      }
     },
     {
       "n": 46,
@@ -415,7 +550,10 @@
       "ou": "C1",
       "citation": "partagés par le découpage existant (frontend/scripts/e2e-parties.mjs, E2E_PARTIE=k/n)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.mjs:149"
+      }
     },
     {
       "n": 47,
@@ -424,7 +562,10 @@
       "ou": "C1",
       "citation": "chaque fichier joué une fois et une seule (test)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:56"
+      }
     },
     {
       "n": 48,
@@ -433,7 +574,10 @@
       "ou": "C2",
       "citation": "Durée totale mesurée de la partie : 12 min au plus sur la machine du run",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:90"
+      }
     },
     {
       "n": 49,
@@ -442,7 +586,10 @@
       "ou": "C2",
       "citation": "écrite avec N, la machine et la charge dans docs/mesures/porte.md",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:81"
+      }
     },
     {
       "n": 50,
@@ -451,7 +598,10 @@
       "ou": "C3",
       "citation": "Un fichier rouge dans une part rend la partie rouge",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:153"
+      }
     },
     {
       "n": 51,
@@ -460,7 +610,10 @@
       "ou": "C3",
       "citation": "son chemin est imprimé sous la forme que `replay` {files} sait reprendre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:141"
+      }
     },
     {
       "n": 52,
@@ -469,7 +622,10 @@
       "ou": "C3",
       "citation": "une part tuée ou sans résultat est rouge, jamais verte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:198"
+      }
     },
     {
       "n": 53,
@@ -478,7 +634,10 @@
       "ou": "C3",
       "citation": "sans résultat est rouge, jamais verte (test pour chaque cas)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:90"
+      }
     },
     {
       "n": 54,
@@ -487,7 +646,10 @@
       "ou": "C4",
       "citation": "Deux passages complets de suite verts avec N parts",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:90"
+      }
     },
     {
       "n": 55,
@@ -496,7 +658,10 @@
       "ou": "C4",
       "citation": "Sinon baisser N et le dire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:90"
+      }
     },
     {
       "n": 56,
@@ -505,7 +670,10 @@
       "ou": "C5",
       "citation": "e2e-durees.json mis à jour avec les durées mesurées",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-durees.json"
+      }
     },
     {
       "n": 57,
@@ -514,7 +682,10 @@
       "ou": "C5",
       "citation": "un fichier de la liste absent de la table est signalé (test)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:70"
+      }
     },
     {
       "n": 58,
@@ -523,7 +694,10 @@
       "ou": "C6",
       "citation": "N borné par les cœurs",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:34"
+      }
     },
     {
       "n": 59,
@@ -532,7 +706,10 @@
       "ou": "C6",
       "citation": "par CADENCE_TEST_WORKERS quand il est posé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:40"
+      }
     },
     {
       "n": 60,
@@ -541,7 +718,10 @@
       "ou": "Contraintes",
       "citation": "cadence refuse deux parties au même `dir`",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:493"
+      }
     },
     {
       "n": 61,
@@ -550,7 +730,10 @@
       "ou": "Contraintes",
       "citation": "les tests qui lisent cadence.yaml (porte-rapide, porte-analyse-l298, ci-frontend-checks) suivent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:485"
+      }
     },
     {
       "n": 62,
@@ -559,7 +742,10 @@
       "ou": "Contraintes",
       "citation": "Commentaires de cadence.yaml",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:44"
+      }
     },
     {
       "n": 63,
@@ -568,7 +754,10 @@
       "ou": "Contraintes",
       "citation": "README à jour",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "README.md:176"
+      }
     },
     {
       "n": 64,
@@ -577,7 +766,10 @@
       "ou": "Hors périmètre",
       "citation": "retirer ou alléger un test e2e",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:56"
+      }
     },
     {
       "n": 65,
@@ -586,7 +778,10 @@
       "ou": "Hors périmètre",
       "citation": "la CI",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".github/workflows/controles-complets.yml"
+      }
     },
     {
       "n": 66,
@@ -595,7 +790,10 @@
       "ou": "Hors périmètre",
       "citation": "relever le délai de 30 min",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:45"
+      }
     }
   ],
   "alertes": [

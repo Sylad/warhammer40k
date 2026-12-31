@@ -14,8 +14,8 @@ sansEcran();
 // expirées au hasard.
 const root = path.resolve(__dirname, '..');
 const pending = new Set(acceptationIgnored(root));
-// L256 : E2E_PARTIE=k/n (job matriciel de controles-complets.yml) ne garde que la k-ième part, partagée par durées
-// mesurées (scripts/e2e-parties.mjs) ; sans la variable, tous les fichiers (npm run test:e2e, porte de cadence).
+// L256 : E2E_PARTIE=k/n (job matriciel de controles-complets.yml ; parts de la porte, L299) ne garde que la k-ième part, partagée par durées
+// mesurées (scripts/e2e-parties.mjs) ; sans la variable, tous les fichiers (npm run test:e2e).
 const partie = lirePartie(process.env.E2E_PARTIE);
 const E2E_FICHIERS = [
   ...acceptationBrowser(root).filter((f) => !pending.has(f)).map((f) => path.resolve(root, f)),

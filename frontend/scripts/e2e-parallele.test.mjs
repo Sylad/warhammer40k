@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import e2eConfig from '../vitest.e2e.config.ts';
 import { COEURS_PAR_PART, horsTable, juger, nombreDeParts, PARTS_MAX } from './e2e-parallele.mjs';
 import { dureesMesurees } from './e2e-parties.mjs';
@@ -79,7 +80,7 @@ describe('C5 — fichier absent de la table des durées', () => {
 describe('C3 — verdict : rapport de chaque part contre la liste attendue', () => {
   const [a, b, c] = liste;
   const vert = (f) => ({ name: f, status: 'passed', assertionResults: [{ status: 'passed' }] });
-  const part = (fichiers, plus = {}) => ({ fichiers, code: 0, signal: null, rapport: { testResults: fichiers.map(vert) }, ...plus });
+  const part = (fichiers, plus = {}) => ({ fichiers, code: 0, signal: null, horsTest: 0, rapport: { testResults: fichiers.map(vert) }, ...plus });
   const rouges = (parts, attendus = [a, b, c]) => juger(parts, attendus).map((r) => r.fichier);
 
   it('tout vert : aucun rouge', () => expect(rouges([part([a, b]), part([c])])).toEqual([]));
@@ -88,6 +89,10 @@ describe('C3 — verdict : rapport de chaque part contre la liste attendue', () 
   it('part tuée, sans rapport : tous ses fichiers', () => expect(rouges([part([a, b], { code: null, signal: 'SIGKILL', rapport: null }), part([c])])).toEqual([a, b]));
   it('part sortie en 0 sans rapport : tous ses fichiers', () => expect(rouges([part([a, b], { rapport: null }), part([c])])).toEqual([a, b]));
   it('part en échec dont le rapport est tout vert (erreur hors d’un test) : tous ses fichiers', () => expect(rouges([part([a, b], { code: 1 }), part([c])])).toEqual([a, b]));
+  it('erreur hors test à côté d’un rouge, ou compte d’erreurs inconnu : tous ses fichiers', () => {
+    const rapport = { testResults: [vert(a), { ...vert(b), status: 'failed' }] };
+    for (const horsTest of [1, null]) expect(new Set(rouges([part([a, b], { code: 1, horsTest, rapport }), part([c])])), String(horsTest)).toEqual(new Set([a, b]));
+  });
   it('fichier de la liste absent des rapports : rouge, même si chaque part est verte', () =>
     expect(rouges([part([a, b], { rapport: { testResults: [vert(a)] } }), part([c])])).toEqual([b]));
   it('fichier joué par deux parts : rouge', () => expect(rouges([part([a, b]), part([b, c])])).toEqual([b]));
@@ -104,6 +109,9 @@ describe('vitest réel, dépôt temporaire', () => {
   const VERT = `import { expect, it } from 'vitest';\nit('va', () => expect(1).toBe(1));\n`;
   const ROUGE = `import { expect, it } from 'vitest';\nit('casse', () => expect(1).toBe(2));\n`;
   const TUE = `import { it } from 'vitest';\nit('tue sa part', async () => { process.kill(process.ppid, 'SIGKILL'); await new Promise((r) => setTimeout(r, 5000)); });\n`;
+  const MEURT = `import { writeFileSync } from 'node:fs';\nimport { it } from 'vitest';\nit('sa part meurt seule', () => { writeFileSync(process.env.TEMOIN, process.ppid + ' ' + process.pid); process.kill(process.ppid, 'SIGKILL'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25000); });\n`;
+  const HORS_TEST = `import { it } from 'vitest';\nit('va, puis une promesse est rejetée', async () => { Promise.reject(new Error('hors test')); await new Promise((r) => setTimeout(r, 50)); });\n`;
+  const SAUTE = `import { it } from 'vitest';\nit.skip('sauté', () => {});\n`;
   const LENT = `import { writeFileSync } from 'node:fs';\nimport { it } from 'vitest';\nit('occupe son processus', () => { writeFileSync(process.env.TEMOIN, process.ppid + ' ' + process.pid); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25000); });\n`;
   // Trois vrais fichiers de la liste, donc un par part à PARTS_MAX = 3.
   const noms = Object.keys(dureesMesurees()).slice(0, 3);
@@ -128,6 +136,10 @@ describe('vitest réel, dépôt temporaire', () => {
   };
   const env = (plus) => envNeuf({ CADENCE_TEST_WORKERS: '3', ...plus });
   const jouer = (f, plus) => spawnSync(process.execPath, ['../scripts/e2e-parallele.mjs'], { cwd: `${f}/src`, encoding: 'utf8', env: env(plus) });
+  // La vraie commande `replay` de cadence.yaml, {files} remplacé par les chemins des lignes FAIL.
+  const { replay } = parse(readFileSync(`${frontend}/../cadence.yaml`, 'utf8')).porte.test.at(-1);
+  const rejouer = (f, chemins) => spawnSync('sh', ['-c', replay.replace('{files}', chemins.join(' '))], { cwd: `${f}/src`, encoding: 'utf8', env: env() });
+  const vivant = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
   const lignesFail = (texte) => [...texte.matchAll(/^ FAIL {2}(\S+)/gm)].map((m) => m[1]);
   const court = (nom) => nom.replace(/^src\//, '');
 
@@ -143,9 +155,44 @@ describe('vitest réel, dépôt temporaire', () => {
     const r = jouer(f);
     expect(r.status).toBe(1);
     expect(new Set(lignesFail(r.stdout))).toEqual(new Set([court(noms[1])]));
-    const rejeu = spawnSync(process.execPath, [`${f}/node_modules/vitest/vitest.mjs`, 'run', '-c', '../vitest.e2e.config.ts', court(noms[1])], { cwd: `${f}/src`, encoding: 'utf8', env: env() });
+    const rejeu = rejouer(f, lignesFail(r.stdout));
     expect(rejeu.status).toBe(1);
     expect(rejeu.stdout).toMatch(/Test Files\s+1 failed \(1\)/);
+    writeFileSync(`${f}/${noms[1]}`, VERT);
+    const repare = rejouer(f, lignesFail(r.stdout));
+    expect(repare.status, repare.stdout + repare.stderr).toBe(0);
+    expect(repare.stdout).toMatch(/Test Files\s+1 passed \(1\)/);
+  }, 60_000);
+
+  it('rejeu : plusieurs fichiers en une seule part ; un chemin hors de la liste est rouge', () => {
+    const f = depot([VERT, VERT, VERT]);
+    const deux = rejouer(f, [court(noms[0]), court(noms[2])]);
+    expect(deux.status, deux.stdout + deux.stderr).toBe(0);
+    expect(deux.stdout).toMatch(/Test Files\s+2 passed \(2\)/);
+    expect(rejouer(f, [court(noms[0]), 'app/absent.e2e.spec.ts']).status).toBe(1);
+  }, 60_000);
+
+  it('fichier tout sauté : rouge, et encore rouge au rejeu', () => {
+    const f = depot([VERT, SAUTE, VERT]);
+    const r = jouer(f);
+    expect(lignesFail(r.stdout)).toEqual([court(noms[1])]);
+    expect(rejouer(f, lignesFail(r.stdout)).status).toBe(1);
+  }, 60_000);
+
+  // Vitest ne nomme pas le fichier d'une erreur hors test : un rouge voisin ne doit pas la cacher au rejeu.
+  it('erreur hors test à côté d’un fichier rouge de la même part : tous les fichiers de la part en FAIL', () => {
+    const r = jouer(depot([HORS_TEST, ROUGE, VERT]), { CADENCE_TEST_WORKERS: '1' });
+    expect(r.status).toBe(1);
+    expect(new Set(lignesFail(r.stdout))).toEqual(new Set(noms.map(court)));
+  }, 60_000);
+
+  it('une part qui meurt seule n’en laisse aucun processus, même occupé', async () => {
+    const f = depot([VERT, MEURT, VERT]);
+    const r = jouer(f, { TEMOIN: `${f}/temoin` });
+    expect(lignesFail(r.stdout)).toEqual([court(noms[1])]);
+    const pids = readFileSync(`${f}/temoin`, 'utf8').split(' ').map(Number);
+    expect(pids).toHaveLength(2);
+    await expect.poll(() => pids.filter(vivant), { timeout: 3000 }).toEqual([]);
   }, 60_000);
 
   it('une part tuée en route : code 1, ses fichiers en FAIL même si les autres parts sont vertes', () => {
@@ -185,7 +232,6 @@ describe('vitest réel, dépôt temporaire', () => {
     expect(await fin).toBe(1);
     expect(lignesFail(sortie)).toContain(court(noms[1]));
     // Le vitest de la part ET son processus de tests, qui tient le Chromium : occupé, celui-ci survivait à la mort du premier.
-    const vivant = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
     const pids = readFileSync(temoin, 'utf8').split(' ').map(Number);
     expect(pids).toHaveLength(2);
     await expect.poll(() => pids.filter(vivant), { timeout: 3000 }).toEqual([]);
