@@ -980,6 +980,16 @@
       "status": "done",
       "started": "2026-12-31",
       "finished": "2026-12-31"
+    },
+    {
+      "id": "L302",
+      "title": "Vaisseaux, titans et saints : des vignettes entières, à agrandir d'un clic",
+      "status": "todo"
+    },
+    {
+      "id": "L303",
+      "title": "Vidéos au téléphone : la page ne saute plus quand on choisit un filtre",
+      "status": "todo"
     }
   ]
 }

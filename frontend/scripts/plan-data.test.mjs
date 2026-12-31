@@ -21,6 +21,7 @@ import {
   renderPlan,
   scanDir,
 } from './plan-data.mjs';
+import { groupPlan } from '../src/app/features/plan/plan.utils.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const RAF = `${root}/.cadence/raf.yaml`;
@@ -356,6 +357,32 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
     expect(notes.length).toBeGreaterThan(5);
     expect(privateTexts(realRaf, committed()).length).toBeGreaterThan(30);
     expect(findLeaks(realRaf, committedText(), committed())).toEqual([]);
+  });
+
+  // L304 (revue de VERSION, 31-12) — L302 (Iconographie) et L303 (Vidéos à 390 px) corrigent un écran mais avaient été
+  // ajoutés au plan sans `visible: true` ni `public:`. Données : ces deux lots tels qu'ils sont dans .cadence/raf.yaml ;
+  // seuls leur état et leur avis UX sont posés ici, pour que le cas tienne une fois les lots commencés, livrés ou abandonnés.
+  describe('L302 et L303, corrections d’écran (L304)', () => {
+    const lots = (etat) => ['L302', 'L303'].map((id) => ({ ...realRaf.lots.find((l) => l.id === id), ux: undefined, ...etat }));
+    /** Lots visibles clos sans avis d'écran : `visible` et `ux` sont les champs du plan, rien n'est lu dans les titres. */
+    const closSansAvis = (l) => l.filter((x) => x.visible === true && x.status === 'done' && !x.ux?.verdict).map((x) => x.id);
+
+    it('prévus, /plan les montre par leur titre public au lieu de « Rien de prévu pour l’instant »', () => {
+      const prevus = lots({ status: 'todo' });
+      const page = groupPlan(buildPlan({ project: 'x', lots: prevus }).lots, new Date());
+      expect(page.todo.map((l) => [l.id, l.title])).toEqual(prevus.map((l) => [l.id, l.public]));
+    });
+
+    it('clos sans avis UX, ils rougissent la porte ; avec un avis, non', () => {
+      expect(closSansAvis(lots({ status: 'done' }))).toEqual(['L302', 'L303']);
+      expect(closSansAvis(lots({ status: 'done', ux: { verdict: 'conforme' } }))).toEqual([]);
+      expect(closSansAvis(lots({ status: 'todo' }))).toEqual([]);
+    });
+
+    it('aucun lot visible du plan réel n’est clos sans avis UX', () => {
+      expect(realRaf.lots.filter((l) => l.visible === true && l.status === 'done').length).toBeGreaterThan(100);
+      expect(closSansAvis(realRaf.lots)).toEqual([]);
+    });
   });
 
   it('plan.json ne porte que les clés autorisées', () => {

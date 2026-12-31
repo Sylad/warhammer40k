@@ -343,6 +343,13 @@
   et se joue avec 1, 2 et 3 parts au plus (`partDuRouge`, `e2e-parallele.test.mjs`).
   `e2e-durees.json` est à trois parts parallèles : `facteurCi` 1,37 va avec (les changer ensemble).
 
+## Lot d'écran dans le plan (L304)
+
+- Un lot qui corrige un écran porte `visible: true` ET `public:` dès son ajout à `raf.yaml` ; sinon /plan ne le montre pas, `--hidden`
+  ne le signale pas et rien n'exige d'avis UX à sa clôture (oubli de L302 et L303, repris par L304).
+- Garde : `plan-data.test.mjs`, bloc L304 — les deux lots prévus sont montrés par leur titre public ; aucun lot visible n'est clos
+  sans `ux.verdict`. Un lot d'écran ajouté SANS `visible` n'est pas détecté : rien, dans ses champs, ne dit qu'il touche un écran.
+
 ## Revue du contenu daté (L44, L295)
 
 - `veille.json` → `revueLe` n'avance qu'avec la preuve de la relecture : `docs/veille/README.md` porte une ligne de journal et un

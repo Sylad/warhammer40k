@@ -3498,13 +3498,17 @@ lots:
     finished: 2026-12-31
   - id: L302
     title: "Iconographie (dieux-machines, vaisseaux, saints) : la vignette coupe le haut et les jambes (53 à 76 % visibles) et n'ouvre pas l'image entière"
+    public: "Vaisseaux, titans et saints : des vignettes entières, à agrandir d'un clic"
     status: todo
     estimate: 1
+    visible: true
     created: 2026-12-31
   - id: L303
     title: "Vidéos à 390 px : choisir un filtre fait sauter la page de 160 px quand la liste raccourcit"
+    public: "Vidéos au téléphone : la page ne saute plus quand on choisit un filtre"
     status: todo
     estimate: 1
+    visible: true
     created: 2026-12-31
   - id: L304
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
