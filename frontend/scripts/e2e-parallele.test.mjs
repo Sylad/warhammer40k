@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symli
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { afterAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import e2eConfig from '../vitest.e2e.config.ts';
@@ -18,8 +19,11 @@ const frontend = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, ''
 const liste = e2eConfig.test.include;
 const VITEST = path.join(frontend, 'node_modules/vitest/vitest.mjs');
 /** Environnement d'un vitest neuf : rien de celui qui joue ce test. */
+// Couleurs comme sous la porte : dans une session d'agent (CLAUDECODE, AI_AGENT), vitest les coupe, et un test qui lit sa
+// sortie y passait vert puis rouge à la porte.
 const envNeuf = (plus = {}) => ({
-  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(VITEST|E2E_PARTIE|CADENCE_TEST_WORKERS|NODE_ENV|NODE_OPTIONS|TEST$)/.test(k))),
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|AI_AGENT$|NO_COLOR$|VITEST|E2E_PARTIE|CADENCE_TEST_WORKERS|NODE_ENV|NODE_OPTIONS|TEST$)/.test(k))),
+  FORCE_COLOR: '1',
   ...plus,
 });
 
@@ -157,18 +161,18 @@ describe('vitest réel, dépôt temporaire', () => {
     expect(new Set(lignesFail(r.stdout))).toEqual(new Set([court(noms[1])]));
     const rejeu = rejouer(f, lignesFail(r.stdout));
     expect(rejeu.status).toBe(1);
-    expect(rejeu.stdout).toMatch(/Test Files\s+1 failed \(1\)/);
+    expect(stripVTControlCharacters(rejeu.stdout)).toMatch(/Test Files\s+1 failed \(1\)/);
     writeFileSync(`${f}/${noms[1]}`, VERT);
     const repare = rejouer(f, lignesFail(r.stdout));
     expect(repare.status, repare.stdout + repare.stderr).toBe(0);
-    expect(repare.stdout).toMatch(/Test Files\s+1 passed \(1\)/);
+    expect(stripVTControlCharacters(repare.stdout)).toMatch(/Test Files\s+1 passed \(1\)/);
   }, 60_000);
 
   it('rejeu : plusieurs fichiers en une seule part ; un chemin hors de la liste est rouge', () => {
     const f = depot([VERT, VERT, VERT]);
     const deux = rejouer(f, [court(noms[0]), court(noms[2])]);
     expect(deux.status, deux.stdout + deux.stderr).toBe(0);
-    expect(deux.stdout).toMatch(/Test Files\s+2 passed \(2\)/);
+    expect(stripVTControlCharacters(deux.stdout)).toMatch(/Test Files\s+2 passed \(2\)/);
     expect(rejouer(f, [court(noms[0]), 'app/absent.e2e.spec.ts']).status).toBe(1);
   }, 60_000);
 
