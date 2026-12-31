@@ -1,0 +1,604 @@
+{
+  "lot": "L299",
+  "consigne": "Avant de finir, écris pour CHAQUE point son champ \"rendu\" dans .cadence/contrats/L299.json, puis commite ce fichier :\n- fait : {\"fait\": true, \"preuve\": \"chemin/du/fichier:ligne\"} — un fichier commité qui le prouve (un test de préférence), la ligne est facultative ;\n- non fait : {\"fait\": false, \"raison\": \"pourquoi\"}.\nNe change ni \"demande\", ni \"n\", ni \"texte\", ni \"source\", ni \"ou\", ni \"citation\", ne retire aucun point. Un point sans rendu valable rend le run « contrat incomplet » : ni intégré, ni fini.",
+  "demande": "Lot L299 : Suivre la fiche tmp/fiches/warhammer40k-L299.md : six critères numérotés ; ce lot débloque 28 commits non poussés. (lire en entier le lot au plan, ses notes et précisions comprises) Fiche du lot : /home/sylvain_ladoire/projects/developpeur/tmp/fiches/warhammer40k-L299.md, jointe en pièce : ses critères numérotés sont ceux de l'acceptation, ses voisins sont à traiter ou à laisser avec la raison, la recommandation de chacune de ses questions vaut décision du lead. Avant de rendre : (1) les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI), citée dans le test ; (1 bis) Capture de preuve d'un écran : la donnée de ce qui est montré doit se voir (une couche cochée est dessinée sur la carte, jamais une légende seule sur une carte vide) ; si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier ; (2) aucun état déduit d'un texte libre par motif : lire un champ fixe, sinon dire inconnu ; (3) relire l'état juste avant d'écrire ; (4) jouer la commande que chaque message conseille ; (5) s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas : finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> » ; (6) une preuve de durée tient en 3 tirages avant et 3 après, une seule version de node, sans charge fabriquée et en 15 min au plus au total : la machine est partagée, écris la charge à côté du chiffre ; un test déjà vert dont le code n'a pas changé ne se rejoue pas ; (7) la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture : la porte de fin la joue une fois, et te rend ses rouges ; pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent, et une suite entière seulement pour comprendre un rouge de la porte. Leçons de nos derniers refus, à contrôler une par une sur ton diff : (a) Pour chaque règle jugée par un test, nommer quand ce test tourne (porte, report du moteur, CI) et vérifier qu'il tourne avant l'arrivée sur main ; (b) Avant de figer un test sur un commit ancien rejoué avec le script d'aujourd'hui, déplacer une fonction de ce script dans un module voisin et vérifier que le test reste vert ; (c) Tester le SHA courant, court puis complet, comme référence de départ et vérifier que le workflow refuse de comparer un commit à lui-même ; (d) Après avoir retiré une étape de la CI, chercher « la CI » et le nom de l'outil dans tests/ et docs/, et corriger chaque phrase devenue fausse. Puis, une fois tes tests verts, une relecture ICI avant de rendre : lance un sous-agent neuf (outil Agent, general-purpose) avec la demande du lot et le diff à lire lui-même, sans ton résumé ; il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un) et rend chaque défaut avec une commande qui le montre. Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand, avec un test vu rouge puis vert (en correction de revue, les mineurs anciens restent laissés) ; une seule relecture. Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) ».",
+  "points": [
+    {
+      "n": 1,
+      "texte": "Suivre la fiche du lot L299 et ses six critères numérotés.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Suivre la fiche tmp/fiches/warhammer40k-L299.md : six critères numérotés",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 2,
+      "texte": "Lire en entier le lot au plan, notes et précisions comprises.",
+      "source": "demande",
+      "ou": "",
+      "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 3,
+      "texte": "Les critères numérotés de la fiche servent de critères d'acceptation.",
+      "source": "demande",
+      "ou": "",
+      "citation": "ses critères numérotés sont ceux de l'acceptation",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 4,
+      "texte": "Traiter chaque voisin de la fiche, ou le laisser en donnant la raison.",
+      "source": "demande",
+      "ou": "",
+      "citation": "ses voisins sont à traiter ou à laisser avec la raison",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 5,
+      "texte": "Appliquer la recommandation de chaque question de la fiche comme décision du lead.",
+      "source": "demande",
+      "ou": "",
+      "citation": "la recommandation de chacune de ses questions vaut décision du lead",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 6,
+      "texte": "Les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI).",
+      "source": "demande",
+      "ou": "",
+      "citation": "les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 7,
+      "texte": "La source réelle des données de test est citée dans le test.",
+      "source": "demande",
+      "ou": "",
+      "citation": "citée dans le test",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 8,
+      "texte": "Sur une capture de preuve d'un écran, la donnée de ce qui est montré se voit (une couche cochée est dessinée sur la carte, jamais une légende seule sur une carte vide).",
+      "source": "demande",
+      "ou": "",
+      "citation": "la donnée de ce qui est montré doit se voir (une couche cochée est dessinée sur la carte, jamais une légende seule sur une carte vide)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 9,
+      "texte": "Si la sonde ne sert pas la donnée montrée, la servir depuis un vrai fichier.",
+      "source": "demande",
+      "ou": "",
+      "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 10,
+      "texte": "Ne déduire aucun état d'un texte libre par motif.",
+      "source": "demande",
+      "ou": "",
+      "citation": "aucun état déduit d'un texte libre par motif",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 11,
+      "texte": "Lire l'état dans un champ fixe, sinon dire inconnu.",
+      "source": "demande",
+      "ou": "",
+      "citation": "lire un champ fixe, sinon dire inconnu",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 12,
+      "texte": "Relire l'état juste avant d'écrire.",
+      "source": "demande",
+      "ou": "",
+      "citation": "relire l'état juste avant d'écrire",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 13,
+      "texte": "Jouer la commande que chaque message conseille.",
+      "source": "demande",
+      "ou": "",
+      "citation": "jouer la commande que chaque message conseille",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 14,
+      "texte": "Ne pas contourner une décision manquante du lead (plafond, choix non écrit, accord).",
+      "source": "demande",
+      "ou": "",
+      "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 15,
+      "texte": "Si une décision du lead manque, finir le message du dernier commit par une ligne « DÉCISION-LEAD : » portant la question et la recommandation.",
+      "source": "demande",
+      "ou": "",
+      "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 16,
+      "texte": "Une preuve de durée tient en 3 tirages avant et 3 après.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 17,
+      "texte": "Une preuve de durée utilise une seule version de node.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une seule version de node",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 18,
+      "texte": "Une preuve de durée se fait sans charge fabriquée.",
+      "source": "demande",
+      "ou": "",
+      "citation": "sans charge fabriquée",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 19,
+      "texte": "Une preuve de durée prend 15 min au plus au total.",
+      "source": "demande",
+      "ou": "",
+      "citation": "en 15 min au plus au total",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 20,
+      "texte": "Écrire la charge de la machine à côté du chiffre de durée.",
+      "source": "demande",
+      "ou": "",
+      "citation": "écris la charge à côté du chiffre",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 21,
+      "texte": "Ne pas rejouer un test déjà vert dont le code n'a pas changé.",
+      "source": "demande",
+      "ou": "",
+      "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 22,
+      "texte": "Ne pas jouer la suite entière du projet dans la session ni par la relecture : la porte de fin la joue une fois.",
+      "source": "demande",
+      "ou": "",
+      "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 23,
+      "texte": "Pendant le lot, jouer seulement les tests des fichiers touchés et de ceux qui les importent.",
+      "source": "demande",
+      "ou": "",
+      "citation": "pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 24,
+      "texte": "Ne jouer une suite entière que pour comprendre un rouge de la porte.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une suite entière seulement pour comprendre un rouge de la porte",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 25,
+      "texte": "Contrôler une par une sur le diff les leçons des derniers refus.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 26,
+      "texte": "Pour chaque règle jugée par un test, nommer quand ce test tourne (porte, report du moteur, CI).",
+      "source": "demande",
+      "ou": "",
+      "citation": "Pour chaque règle jugée par un test, nommer quand ce test tourne (porte, report du moteur, CI)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 27,
+      "texte": "Vérifier que chaque test jugeant une règle tourne avant l'arrivée sur main.",
+      "source": "demande",
+      "ou": "",
+      "citation": "vérifier qu'il tourne avant l'arrivée sur main",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 28,
+      "texte": "Avant de figer un test sur un commit ancien rejoué avec le script d'aujourd'hui, déplacer une fonction de ce script dans un module voisin et vérifier que le test reste vert.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Avant de figer un test sur un commit ancien rejoué avec le script d'aujourd'hui, déplacer une fonction de ce script dans un module voisin et vérifier que le test reste vert",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 29,
+      "texte": "Tester le SHA courant, court puis complet, comme référence de départ.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Tester le SHA courant, court puis complet, comme référence de départ",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 30,
+      "texte": "Vérifier que le workflow refuse de comparer un commit à lui-même.",
+      "source": "demande",
+      "ou": "",
+      "citation": "vérifier que le workflow refuse de comparer un commit à lui-même",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 31,
+      "texte": "Après retrait d'une étape de la CI, chercher « la CI » et le nom de l'outil dans tests/ et docs/.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Après avoir retiré une étape de la CI, chercher « la CI » et le nom de l'outil dans tests/ et docs/",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 32,
+      "texte": "Après retrait d'une étape de la CI, corriger chaque phrase devenue fausse.",
+      "source": "demande",
+      "ou": "",
+      "citation": "corriger chaque phrase devenue fausse",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 33,
+      "texte": "Une fois les tests verts et avant de rendre, faire une relecture par un sous-agent neuf (outil Agent, general-purpose).",
+      "source": "demande",
+      "ou": "",
+      "citation": "une fois tes tests verts, une relecture ICI avant de rendre : lance un sous-agent neuf (outil Agent, general-purpose)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 34,
+      "texte": "Donner au sous-agent la demande du lot et le diff à lire lui-même, sans résumé.",
+      "source": "demande",
+      "ou": "",
+      "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 35,
+      "texte": "Le sous-agent cherche ce qui casse : les points de la demande et chaque critère du lot un par un.",
+      "source": "demande",
+      "ou": "",
+      "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 36,
+      "texte": "Le sous-agent rend chaque défaut avec une commande qui le montre.",
+      "source": "demande",
+      "ou": "",
+      "citation": "rend chaque défaut avec une commande qui le montre",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 37,
+      "texte": "Corriger tout défaut montré dans ce que ce run a écrit, petit ou grand.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 38,
+      "texte": "Chaque correction de défaut est accompagnée d'un test vu rouge puis vert.",
+      "source": "demande",
+      "ou": "",
+      "citation": "avec un test vu rouge puis vert",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 39,
+      "texte": "En correction de revue, laisser les défauts mineurs anciens.",
+      "source": "demande",
+      "ou": "",
+      "citation": "en correction de revue, les mineurs anciens restent laissés",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 40,
+      "texte": "Ne faire qu'une seule relecture.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une seule relecture",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 41,
+      "texte": "Écrire dans le dernier commit la ligne « RELECTURE : » avec le nombre de défauts trouvés et corrigés.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 42,
+      "texte": "Les tests de navigateur de la porte tournent en parts parallèles, loin sous le délai de 30 min.",
+      "source": "plan",
+      "ou": "",
+      "citation": "les tests de navigateur en parts parallèles, loin sous le délai\n  de 30 min",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 43,
+      "texte": "`cadence verify --gate` rend un verdict sur warhammer40k.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "But",
+      "citation": "`cadence verify --gate` rend un verdict sur warhammer40k",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 44,
+      "texte": "La partie e2e de porte.test joue toute la liste de vitest.e2e.config.ts.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C1",
+      "citation": "La partie e2e de porte.test joue TOUTE la liste de vitest.e2e.config.ts",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 45,
+      "texte": "La partie e2e s'exécute en N processus parallèles.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C1",
+      "citation": "en N processus parallèles",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 46,
+      "texte": "Le partage entre processus utilise le découpage existant (frontend/scripts/e2e-parties.mjs, E2E_PARTIE=k/n).",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C1",
+      "citation": "partagés par le découpage existant (frontend/scripts/e2e-parties.mjs, E2E_PARTIE=k/n)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 47,
+      "texte": "Chaque fichier est joué une fois et une seule, ce qu'un test vérifie.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C1",
+      "citation": "chaque fichier joué une fois et une seule (test)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 48,
+      "texte": "La durée totale mesurée de la partie est de 12 min au plus sur la machine du run.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C2",
+      "citation": "Durée totale mesurée de la partie : 12 min au plus sur la machine du run",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 49,
+      "texte": "La durée mesurée est écrite avec N, la machine et la charge dans docs/mesures/porte.md.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C2",
+      "citation": "écrite avec N, la machine et la charge dans docs/mesures/porte.md",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 50,
+      "texte": "Un fichier rouge dans une part rend la partie rouge, avec un test pour ce cas.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C3",
+      "citation": "Un fichier rouge dans une part rend la partie rouge",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 51,
+      "texte": "Le chemin du fichier rouge est imprimé sous la forme que `replay` {files} sait reprendre.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C3",
+      "citation": "son chemin est imprimé sous la forme que `replay` {files} sait reprendre",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 52,
+      "texte": "Une part tuée est rouge, jamais verte, avec un test pour ce cas.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C3",
+      "citation": "une part tuée ou sans résultat est rouge, jamais verte",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 53,
+      "texte": "Une part sans résultat est rouge, jamais verte, avec un test pour ce cas.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C3",
+      "citation": "sans résultat est rouge, jamais verte (test pour chaque cas)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 54,
+      "texte": "Deux passages complets de suite sont verts avec N parts, comme preuve que le parallélisme n'ajoute pas de rouge au hasard.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C4",
+      "citation": "Deux passages complets de suite verts avec N parts",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 55,
+      "texte": "Si les deux passages ne sont pas verts, baisser N et le dire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C4",
+      "citation": "Sinon baisser N et le dire",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 56,
+      "texte": "Mettre à jour e2e-durees.json avec les durées mesurées.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C5",
+      "citation": "e2e-durees.json mis à jour avec les durées mesurées",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 57,
+      "texte": "Un fichier de la liste absent de la table des durées est signalé, ce qu'un test vérifie.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C5",
+      "citation": "un fichier de la liste absent de la table est signalé (test)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 58,
+      "texte": "N est borné par le nombre de cœurs.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C6",
+      "citation": "N borné par les cœurs",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 59,
+      "texte": "N est borné par CADENCE_TEST_WORKERS quand cette variable est posée.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "C6",
+      "citation": "par CADENCE_TEST_WORKERS quand il est posé",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 60,
+      "texte": "Ne pas déclarer deux parties au même `dir`, car cadence les refuse.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Contraintes",
+      "citation": "cadence refuse deux parties au même `dir`",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 61,
+      "texte": "Adapter les tests qui lisent cadence.yaml (porte-rapide, porte-analyse-l298, ci-frontend-checks).",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Contraintes",
+      "citation": "les tests qui lisent cadence.yaml (porte-rapide, porte-analyse-l298, ci-frontend-checks) suivent",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 62,
+      "texte": "Mettre à jour les commentaires de cadence.yaml.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Contraintes",
+      "citation": "Commentaires de cadence.yaml",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 63,
+      "texte": "Mettre à jour le README.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Contraintes",
+      "citation": "README à jour",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 64,
+      "texte": "Ne retirer ni alléger aucun test e2e.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Hors périmètre",
+      "citation": "retirer ou alléger un test e2e",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 65,
+      "texte": "Ne pas toucher à la CI, hors périmètre.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Hors périmètre",
+      "citation": "la CI",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 66,
+      "texte": "Ne pas relever le délai de 30 min.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L299/warhammer40k-L299.md",
+      "ou": "Hors périmètre",
+      "citation": "relever le délai de 30 min",
+      "citation_verifiee": true,
+      "rendu": null
+    }
+  ],
+  "alertes": [
+    "phrase de la demande citée par aucun point : « ce lot débloque 28 commits non poussés. »"
+  ]
+}
