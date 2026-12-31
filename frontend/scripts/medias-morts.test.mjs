@@ -26,6 +26,8 @@ const PAGES = {
   'Tyranid Warrior': page(1577, 'Tyranid Warrior', '6/6c/Kraken_Tyranid_Warrior.jpg'),
   Immaterium: page(36, 'Immaterium', '3/36/Waves_of_the_Warp.jpg'),
   Warp: page(46, 'Warp'),
+  // Fichier du wiki demandé par son titre, réponse du 2026-12-31.
+  'File:Knight Paladin.png': { ...page(63644, 'File:Knight Paladin.png', '6/6a/Knight_Paladin.png'), ns: 6 },
 };
 const REFUS_API = { error: { code: 'missingparam', info: 'The "srsearch" parameter must be set.' } };
 
@@ -116,6 +118,11 @@ describe('images : réponse du wiki', () => {
     expect(await etats(im('Tyranid Warrior', 'immaterium', 'Warp', 'Tyranid Warrior hive'))).toEqual({
       'Tyranid Warrior': 'vivante', immaterium: 'vivante', Warp: 'vivante', 'Tyranid Warrior hive': 'image nulle',
     });
+  });
+
+  it('un fichier du wiki demandé par son titre « File:… » : vivant s’il existe, mort sinon', async () => {
+    reseau((url) => json(wiki(url)));
+    expect(await etats(im('File:Knight Paladin.png', 'File:Absent.png'))).toEqual({ 'File:Knight Paladin.png': 'vivante', 'File:Absent.png': 'image nulle' });
   });
 
   it('demande les pages par lots de 50, pas une par une', async () => {
@@ -231,6 +238,7 @@ describe('catalogue lu dans le dépôt', () => {
 
   it.each([
     ['Knight Paladin', 'backend/seed/god-machines.json#knight-paladin'],
+    ['File:Knight Paladin.png', 'backend/seed/god-machines.json#knight-paladin'],
     ['Immaterium', 'backend/seed/lore-concepts.json#warp'],
     ['Tyranid Warrior', 'frontend/src/app/features/faction'],
     ['Imperium of Man Adeptus Terra Holy Terra', 'lore-civilians.component.ts'],
@@ -238,7 +246,10 @@ describe('catalogue lu dans le dépôt', () => {
   ])('« %s » vient de %s', (q, source) => expect(requetes.get(q)).toContain(source));
 
   it('ni fichier local, ni adresse, ni champ qu’aucune page ne demande', () => {
-    expect([...requetes.keys()].filter((q) => /^https?:|\.(jpg|png|svg)$/.test(q))).toEqual([]);
+    expect([...requetes.keys()].filter((q) => /^https?:|^(?!File:).*\.(jpg|png|svg)$/.test(q))).toEqual([]);
+    // « File:… » est un titre de page du wiki, pas un fichier du site : il est contrôlé comme les autres.
+    const titans = [{ id: 'a', galleryQueries: ['File:A.png', 'a.png', 'images/b.JPG', 'https://x.org/File:c.png'] }];
+    expect([...requetesDuSeed({ titans }).keys()]).toEqual(['File:A.png']);
     expect([...requetes.values()].filter((s) => /artworks\.json|artwork-collections/.test(s))).toEqual([]);
   });
 

@@ -294,6 +294,9 @@
   hors de la porte. Tests : `frontend/scripts/medias-morts.test.mjs` (réponses enregistrées).
 - Fandom refuse (429) une requête par image : lots de 50 titres, puis la vraie recherche de la prod
   (`rechercherImageWiki`) pour ce qui reste. Un refus de l'API en HTTP 200 (`{"error": …}`) est une panne, pas une absence.
+- Une requête d'image peut être un titre de fichier du wiki, « File:<nom> » : `pageimages` rend ce fichier-là, pas l'image de tête
+  d'un article. À prendre pour une galerie dont chaque vignette dit « … de <sujet> » : galerie du Knight Paladin (`god-machines.json`),
+  légendes relevées sur le wiki dans `backend/src/common/knight-paladin-galerie-l293.spec.ts`.
 - Une vidéo morte : `IDS_RETIRES` (`backend/src/common/videos-retirees.ts`), puis la fiche du seed.
 - Le ⛶ de Concepts, Panthéon du Chaos (dieux et démons notables) et Civils n'existe que si l'image est là : elle est
   demandée au chargement de la page, jamais au clic (`agrandir-sans-image-l293.spec.ts`).
@@ -331,6 +334,8 @@
   `CADENCE_TEST_WORKERS`). Verdict tiré du rapport JSON de chaque part ; une part morte met TOUS ses fichiers en `FAIL`, sinon le rejeu
   des autres rouges rendrait vert. `replay` passe par le même script (un vitest simple rend vert
   un fichier tout sauté). Processus d'une part reconnus par la variable `E2E_PARALLELE_PART` : occupés, ils survivent à leur vitest.
+  Un test du lanceur ne suppose jamais trois parts : 4 cœurs en font 1, 8 cœurs 2 ; il calcule les fichiers attendus par `partager`
+  et se joue avec 1, 2 et 3 parts au plus (`partDuRouge`, `e2e-parallele.test.mjs`).
   `e2e-durees.json` est à trois parts parallèles : `facteurCi` 1,37 va avec (les changer ensemble).
 
 ## Revue du contenu daté (L44, L295)

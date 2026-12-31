@@ -29,7 +29,8 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 // ------------------------------------------------------------------------------------------------ catalogue
 
 const CLES_IMAGE = /^(wikiQuery|primarchWikiQuery|loreImageQuery|image|thumbnail|galleryQueries|galleryPages)$/;
-const URL_OU_FICHIER = /^https?:|\.(jpe?g|png|webp|svg)$/i;
+// « File:… » est un titre de page du wiki : une requête, pas un fichier du site.
+const URL_OU_FICHIER = /^https?:|^(?!File:).*\.(jpe?g|png|webp|svg)$/i;
 
 /** Champs du seed qu'aucune page n'envoie au wiki (relevé du 2026-12-30). Tout autre champ d'image est contrôlé d'office. */
 export const NON_DEMANDES = [

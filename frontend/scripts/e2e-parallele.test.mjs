@@ -5,7 +5,7 @@
 // les cas « vitest réel » lancent le vitest installé sur de petits fichiers sans navigateur, dans un dépôt temporaire.
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
@@ -13,7 +13,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import e2eConfig from '../vitest.e2e.config.ts';
 import { COEURS_PAR_PART, horsTable, juger, nombreDeParts, PARTS_MAX } from './e2e-parallele.mjs';
-import { dureesMesurees } from './e2e-parties.mjs';
+import { dureesMesurees, partager } from './e2e-parties.mjs';
 
 const frontend = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 const liste = e2eConfig.test.include;
@@ -117,8 +117,14 @@ describe('vitest réel, dépôt temporaire', () => {
   const HORS_TEST = `import { it } from 'vitest';\nit('va, puis une promesse est rejetée', async () => { Promise.reject(new Error('hors test')); await new Promise((r) => setTimeout(r, 50)); });\n`;
   const SAUTE = `import { it } from 'vitest';\nit.skip('sauté', () => {});\n`;
   const LENT = `import { writeFileSync } from 'node:fs';\nimport { it } from 'vitest';\nit('occupe son processus', () => { writeFileSync(process.env.TEMOIN, process.ppid + ' ' + process.pid); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25000); });\n`;
-  // Trois vrais fichiers de la liste, donc un par part à PARTS_MAX = 3.
+  // Trois vrais fichiers de la liste : un par part à 12 cœurs, mais deux parts à 8 cœurs et une seule à 4.
   const noms = Object.keys(dureesMesurees()).slice(0, 3);
+  // Les fichiers joués avec noms[1] sur CETTE machine, au plus en `workers` parts : ceux qu'une part tuée emporte.
+  const partDuRouge = (workers) => {
+    const { n } = nombreDeParts({ coeurs: availableParallelism(), workers, fichiers: noms.length });
+    const parts = partager(noms.map((nom) => `/${nom}`), n, dureesMesurees(), '/');
+    return parts.map((p) => p.fichiers.map((f) => f.slice(1))).find((p) => p.includes(noms[1]));
+  };
 
   const depot = (contenus) => {
     const d = mkdtempSync(path.join(tmpdir(), 'l299-'));
@@ -190,19 +196,20 @@ describe('vitest réel, dépôt temporaire', () => {
     expect(new Set(lignesFail(r.stdout))).toEqual(new Set(noms.map(court)));
   }, 60_000);
 
-  it('une part qui meurt seule n’en laisse aucun processus, même occupé', async () => {
+  // En 1, 2 et 3 parts : ce que donnent des machines à 4, 8 et 12 cœurs.
+  it.each(['1', '2', '3'])('une part qui meurt seule n’en laisse aucun processus, même occupé (%s part(s) au plus)', async (workers) => {
     const f = depot([VERT, MEURT, VERT]);
-    const r = jouer(f, { TEMOIN: `${f}/temoin` });
-    expect(lignesFail(r.stdout)).toEqual([court(noms[1])]);
+    const r = jouer(f, { TEMOIN: `${f}/temoin`, CADENCE_TEST_WORKERS: workers });
+    expect(lignesFail(r.stdout).sort()).toEqual(partDuRouge(workers).map(court).sort());
     const pids = readFileSync(`${f}/temoin`, 'utf8').split(' ').map(Number);
     expect(pids).toHaveLength(2);
     await expect.poll(() => pids.filter(vivant), { timeout: 3000 }).toEqual([]);
   }, 60_000);
 
-  it('une part tuée en route : code 1, ses fichiers en FAIL même si les autres parts sont vertes', () => {
-    const r = jouer(depot([VERT, TUE, VERT]));
+  it.each(['1', '2', '3'])('une part tuée en route : code 1, tous ses fichiers en FAIL et eux seuls (%s part(s) au plus)', (workers) => {
+    const r = jouer(depot([VERT, TUE, VERT]), { CADENCE_TEST_WORKERS: workers });
     expect(r.status, r.stdout + r.stderr).toBe(1);
-    expect(lignesFail(r.stdout)).toEqual([court(noms[1])]);
+    expect(lignesFail(r.stdout).sort()).toEqual(partDuRouge(workers).map(court).sort());
     expect(r.stdout).toContain('SIGKILL');
   }, 60_000);
 

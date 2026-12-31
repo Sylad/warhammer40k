@@ -3,6 +3,23 @@
   "generated": "2026-12-30 15:14",
   "entries": [
     {
+      "slug": "2026-12-31-knight-paladin-la-galerie-montre-bien-des-paladins",
+      "title": "Knight Paladin : la galerie montre bien des Paladins",
+      "date": "2026-12-31",
+      "lots": [
+        "L293"
+      ],
+      "captures": [
+        "captures/l293-knight-paladin-bureau.png",
+        "captures/l293-knight-paladin-telephone.png"
+      ],
+      "alts": [
+        "Section « Iconographie » de la fiche Knight Paladin à 1440 px de large : quatre illustrations, chacune d'un Knight Paladin avec son canon et son épée tronçonneuse",
+        "La même section sur téléphone, à 390 px de large : les quatre Knight Paladins, deux par rangée"
+      ],
+      "html": "<p>Dans la fiche du Knight Paladin, trois des quatre illustrations de la section « Iconographie » montraient en réalité d'autres Chevaliers : le Warden, le Gallant et le Crusader.</p>\n<p>Les quatre illustrations montrent maintenant toutes un Knight Paladin, reconnaissable à son canon de bataille et à son épée tronçonneuse, dont un aux couleurs de la Maison Taranis.</p>"
+    },
+    {
       "slug": "2026-12-31-actualites-verifiees-de-nouveau",
       "title": "Actualités vérifiées de nouveau : trois romans parus, Dawn of War IV sorti",
       "date": "2026-12-31",
