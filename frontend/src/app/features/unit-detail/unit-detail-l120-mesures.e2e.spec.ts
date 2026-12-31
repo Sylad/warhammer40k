@@ -129,14 +129,14 @@ describe.skipIf(!built || !chromium)('fiche unité — focus rendu et hero sans 
     } finally { await ctx.close(); }
   });
 
-  it('R5 — sans figure à 390 px, l\'écart entre le bas du hero et nav.tabs est de ≈ 26 px (pas 297 px)', async () => {
+  it('R5 — sans figure à 390 px, l\'écart entre le bas du hero et le bloc qui le suit (Informations clés depuis L294) est de ≈ 26 px (pas 297 px)', async () => {
     await open(390, false);
     try {
       expect(await page.locator('.hero figure').count()).toBe(0);
       const hero = (await page.locator('.hero').boundingBox())!;
-      const tabs = (await page.locator('nav.tabs').boundingBox())!;
-      const gap = tabs.y - (hero.y + hero.height);
-      console.log(`[L120] écart hero → nav.tabs à 390 px sans figure : ${gap.toFixed(1)} px`);
+      const suite = (await page.locator('.sp-info').boundingBox())!;
+      const gap = suite.y - (hero.y + hero.height);
+      console.log(`[L120] écart hero → Informations clés à 390 px sans figure : ${gap.toFixed(1)} px`);
       expect(gap).toBeGreaterThan(10);
       expect(gap).toBeLessThan(40);
     } finally { await ctx.close(); }

@@ -31,7 +31,7 @@ describe('fiche unité — symbole de faction (L39)', () => {
     expect(sigil.querySelector('[aria-hidden="true"]')?.textContent).toBe('☠');
   });
 
-  it('les onglets sont dans une nav nommée et l’actif porte aria-current (L121)', async () => {
+  it('les onglets sont dans une barre nommée et l’actif porte seul aria-selected (L121, L294)', async () => {
     const service = fakeWarhammerService({
       getUnit: () => of({ id: 'u', factionId: 'orks', nom: 'Boyz', type: 'Infanterie', role: 'r', description: 'd' }),
       getFaction: () => of({ id: 'orks', nom: 'Orks', alignement: 'Xenos', symbole: '☠', description: 'd', couleurThematique: '#3a5' }),
@@ -49,7 +49,7 @@ describe('fiche unité — symbole de faction (L39)', () => {
     f.detectChanges();
     const root = f.nativeElement as HTMLElement;
     expect(root.querySelector('nav.tabs')!.getAttribute('aria-label')).toBe('Sections de la fiche');
-    const current = () => Array.from(root.querySelectorAll('nav.tabs button')).filter(b => b.getAttribute('aria-current') === 'true');
+    const current = () => Array.from(root.querySelectorAll('nav.tabs button')).filter(b => b.getAttribute('aria-selected') === 'true');
     expect(current().map(b => b.textContent!.trim())).toEqual(['Aperçu']);
     (root.querySelectorAll('nav.tabs button')[2] as HTMLButtonElement).click();
     f.detectChanges();
@@ -151,7 +151,7 @@ describe('fiche unité — onglet actif entre deux unités (L126)', () => {
     await f.whenStable();
     f.detectChanges();
     expect(boutons().some(b => b.textContent!.includes('Variantes'))).toBe(false);
-    expect(boutons().filter(b => b.getAttribute('aria-current') === 'true').map(b => b.textContent!.trim())).toEqual(['Aperçu']);
+    expect(boutons().filter(b => b.getAttribute('aria-selected') === 'true').map(b => b.textContent!.trim())).toEqual(['Aperçu']);
   });
 });
 

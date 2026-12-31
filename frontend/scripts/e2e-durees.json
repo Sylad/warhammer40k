@@ -44,6 +44,7 @@
     "src/app/layout/main-layout/search-hint-balayage-police-18.e2e.spec.ts": 19,
     "src/app/features/gallery/gallery-artiste-actif-l248.e2e.spec.ts": 19,
     "src/app/features/plancher-texte-l236.e2e.spec.ts": 17,
+    "src/app/features/unit-detail/unit-detail-onglets-l294.e2e.spec.ts": 15,
     "src/app/features/videos/videos-ouvrir-l47.acceptation.spec.ts": 14,
     "src/app/features/faction-detail/fiche-titres-l225.e2e.spec.ts": 13,
     "src/app/core/utils/section-anchor-href-l160.e2e.spec.ts": 12,

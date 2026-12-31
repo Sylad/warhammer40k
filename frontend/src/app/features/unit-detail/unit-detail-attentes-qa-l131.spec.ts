@@ -9,10 +9,10 @@ const start = md.indexOf('\n## /units/:id');
 const section = md.slice(start, md.indexOf('\n## ', start + 1));
 
 describe('attendus QA de /units/:id', () => {
-  it('la barre d\'onglets est une nav nommée avec un seul aria-current', () => {
+  it('la barre d\'onglets est nommée, avec un seul aria-selected', () => {
     expect(section).toMatch(/nav\.tabs/);
     expect(section).toMatch(/Sections de la fiche/);
-    expect(section).toMatch(/un seul[^\n]*aria-current/);
+    expect(section).toMatch(/un seul[^\n]*aria-selected/);
   });
   it('Description et Histoire & Lore diffèrent, la citation n\'apparaît qu\'une fois', () => {
     expect(section).toMatch(/Description[^\n]*Histoire & Lore/);

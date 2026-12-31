@@ -741,10 +741,13 @@
       .tabs { flex-wrap: wrap; }
       .tab { white-space: nowrap; padding: 12px 6px; letter-spacing: 0.05em; min-height: 44px; }
 
-      /* L128 : Informations clés (6 lignes) placé sous les onglets, atteint après l'en-tête (et non en
-         tête de page) au lieu de 4 274 px plus bas ; la colonne latérale est aplatie, ses autres
-         blocs gardent leur ordre après le contenu */
-      .sidebar { display: contents; }
+      /* L128 : Informations clés (6 lignes) atteint juste après l'en-tête au lieu de 4 274 px plus bas ; la
+         colonne latérale est aplatie, ses autres blocs gardent leur ordre après le contenu.
+         L294 : AVANT les onglets, plus entre eux et leur panneau (titre 440 à 490 px sous l'onglet touché,
+         hors de l'écran) : .layout est aplatie aussi, .corps range tout sur une colonne */
+      .corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+      .layout, .sidebar { display: contents; }
+      .tabs { margin-bottom: -4px; }
       .sp-info { order: -1; }
       /* L236/t3 (C3) : deux colonnes tant que chacune garde 9rem (étiquette « ALLÉGEANCE » entière à côté de son
          icône) ; à 320 px, une seule — l'étiquette sortait de sa colonne de 25 px */

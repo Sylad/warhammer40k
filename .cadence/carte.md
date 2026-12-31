@@ -297,6 +297,17 @@
 - Le ⛶ de Concepts, Panthéon du Chaos (dieux et démons notables) et Civils n'existe que si l'image est là : elle est
   demandée au chargement de la page, jamais au clic (`agrandir-sans-image-l293.spec.ts`).
 
+## Onglets de la fiche unité (L294)
+
+- Au téléphone (≤ 760 px), `.corps` range tout sur une colonne : « Informations clés » (`order: -1`), les onglets, leur panneau
+  (`.layout` et `.sidebar` en `display: contents`). Au-dessus de 760 px, `.corps` est un bloc sans style : rien n'y change.
+- L'ordre des blocs suffit, sauf quand la barre est au ras du bas de l'écran : `montrerPanneau()` (`onglets-fiche.ts`) défile alors du strict
+  nécessaire (titre et 96 px), jamais au point de passer les onglets sous la barre du haut, ni si le titre est déjà en vue.
+- Barre au motif « onglets » : `role=tablist` / `tab` / `tabpanel`, `aria-selected` (plus `aria-current`), un seul arrêt de
+  tabulation, flèches, Début et Fin. Le clic ou la touche passe par `choisirOnglet()`, jamais par `chosenTab.set` seul.
+- Garde : `unit-detail-onglets-l294.e2e.spec.ts`, joué par `npm run test:e2e` (dernière partie de `porte.test`, à la livraison ;
+  dans un run, seulement si le lot le modifie). Articles de la chronologie : `backend/src/modules/timeline/timeline.service.spec.ts`.
+
 ## Porte rapide d'un run (L292)
 
 - `cadence.yaml` : `run.fastGate` = `node scripts/porte-rapide.mjs {files}`, lancé à la racine (une seule commande permise ; un

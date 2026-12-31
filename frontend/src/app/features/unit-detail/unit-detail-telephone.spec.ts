@@ -44,6 +44,12 @@ describe('fiche unité : téléphone', () => {
     expect(declarations('.sp-info', media)['order']).toBe('-1');
   });
 
+  it('Informations clés passe avant les onglets, le panneau suit les onglets : une seule colonne .corps (L294)', () => {
+    expect(declarations('.corps', media)['display']).toBe('grid');
+    expect(declarations('.layout', media)['display']).toBe('contents');
+    expect(declarations('.corps', null)).toEqual({});
+  });
+
   it('Informations clés tient sur deux colonnes, une seule quand une colonne aurait moins de 9rem (L236/t3, 320 px)', () => {
     expect(declarations('.sp-info-rows', media)['grid-template-columns']).toBe('repeat(auto-fit, minmax(min(9rem, 100%), 1fr))');
   });

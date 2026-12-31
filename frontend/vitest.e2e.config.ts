@@ -121,6 +121,9 @@ const E2E_FICHIERS = [
   path.resolve(__dirname, 'src/app/features/etats-titres-l236.e2e.spec.ts'),
   // L236/t8 : anneau de la recherche des Romans ; filtres de l'équipement non collants sous 500 px de haut ; focus jamais couvert.
   path.resolve(__dirname, 'src/app/features/focus-paysage-l236.e2e.spec.ts'),
+  // L294 : fiche unité au téléphone, un onglet touché montre le titre de son panneau (390 et 320 px, quatre unités) ;
+  // clavier et aria-selected ; ordre inchangé au-dessus de 760 px.
+  path.resolve(__dirname, 'src/app/features/unit-detail/unit-detail-onglets-l294.e2e.spec.ts'),
 ];
 export default defineConfig({
   test: {

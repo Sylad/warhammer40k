@@ -73,7 +73,7 @@ cas:
     nominal:
       - Le hero ne montre que le texte, sans image derrière.
       - La figure occupe toute la largeur juste sous le hero (≈ 259 px de haut).
-      - Informations clés, onglets (deux rangées) puis sidebar suivent (ordre déjà codé par L128).
+      - Informations clés, onglets, leur panneau puis sidebar suivent (L128 ; Informations clés avant les onglets depuis L294).
       - "Le visiteur qui agrandit la figure voit le scan à 898 px de large (sa largeur naturelle si elle est moindre, jamais moins que la largeur de la fenêtre) dans une fenêtre qu'il fait défiler au doigt, départ en haut à gauche, le tableau des armes devenant lisible (R17)."
     alternatives: []
     sans_alternative: le seul échec (image absente) est celui de C1/C2 (R5, R9) ; la mise en page ne change pas d'autre branche
@@ -155,7 +155,7 @@ regles:
     tests: ["R10 — le composant partagé figure-lightbox est inchangé : rendu primarque identique (miniatures et lien galerie présents)", "R10 — la fiche unité n'utilise pas app-figure-lightbox"]
   - id: R11
     cas: [C4]
-    enonce: "Sous 761 px (≤ 760 px, seuil déjà codé), le hero n'a plus d'image derrière le texte (--hero-img non appliquée) et la figure passe pleine largeur juste sous le hero, environ 259 px de haut ; Informations clés, onglets, sidebar gardent l'ordre de L128."
+    enonce: "Sous 761 px (≤ 760 px, seuil déjà codé), le hero n'a plus d'image derrière le texte (--hero-img non appliquée) et la figure passe pleine largeur juste sous le hero, environ 259 px de haut ; viennent ensuite Informations clés, les onglets, leur panneau, puis la sidebar (L128, L294)."
     statut: sourcee
     source: "notes du lot L120 (390 px) ; seuil unit-detail.component.scss:693 ; L128 : unit-detail-telephone.spec.ts"
     tests: ["R11 — ≤ 760 px : le hero n'applique plus l'image de fond", "R11 — ≤ 760 px : la figure est en pleine largeur et fait 259 px de haut (e2e Playwright à 390 px, npm run test:e2e)", "R11 — l'ordre Informations clés / onglets de L128 est inchangé"]

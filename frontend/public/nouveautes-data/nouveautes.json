@@ -3,6 +3,21 @@
   "generated": "2026-12-30 15:14",
   "entries": [
     {
+      "slug": "2026-12-31-fiche-unite-un-onglet-montre-tout-de-suite-son-contenu",
+      "title": "Fiche d'unité : sur téléphone, un onglet montre tout de suite son contenu",
+      "date": "2026-12-31",
+      "lots": [
+        "L294"
+      ],
+      "captures": [
+        "captures/l294-onglet-equipement-telephone.png"
+      ],
+      "alts": [
+        "Fiche d'Horus à 390 px de large : le bloc des informations clés, puis les onglets avec « Équipement » choisi, et juste dessous le panneau « Équipement standard »"
+      ],
+      "html": "<p>Sur téléphone, toucher un onglet d'une fiche d'unité (Aperçu, Équipement, Histoire &amp; Lore, Variantes) semblait ne rien faire : le bloc « Informations clés » séparait les onglets de leur contenu, qui changeait plus bas, hors de l'écran. Ce bloc est maintenant au-dessus des onglets, et le contenu choisi s'affiche juste sous eux. Si les onglets sont tout en bas de l'écran, la page remonte de ce qu'il faut pour montrer le titre.</p>\n<p>Au clavier, les flèches gauche et droite passent d'un onglet à l'autre. Sur ordinateur, la disposition de la fiche ne change pas.</p>\n<p>Dans la chronologie, trois fautes sont corrigées, dont « La Œil de la Terreur », devenu « L'Œil de la Terreur ».</p>"
+    },
+    {
       "slug": "2026-12-30-armement-les-cartes-ont-la-place-en-paysage",
       "title": "Armement : les cartes ont la place sur un téléphone couché",
       "date": "2026-12-30",

@@ -54,4 +54,15 @@ describe('TimelineService — seed integrity', () => {
       expect(ev.longDescription.length).toBeGreaterThanOrEqual(300);
     }
   });
+
+  // L294 : « La Œil de la Terreur », « la Hérésie », « de Yvraine ». Le h aspiré ne s'élide pas (« la haine »,
+  // « le Haut Seigneur », et « Hive », nom anglais) : seuls les mots en h muet de la chronologie sont listés.
+  it('élide l\'article et « de » devant une voyelle, y compris Œ, ou un h muet', () => {
+    const faute = /(?<![\p{L}\d])(?:la|le|de|que|ne|se|je|me|te)\s+(?:[aeiouàâäéèêëîïôöùûüœæ]|y[^aeiou]|h(?:é[rt]|omm|umain|istoi|orreur|onneur|abit))\p{L}*/giu;
+    expect('La Œil, la Hérésie, de Yvraine, la haine, le Haut Seigneur, la Hive Fleet'.match(faute))
+      .toEqual(['La Œil', 'la Hérésie', 'de Yvraine']);
+    const trouvees = seed.flatMap((ev) =>
+      [ev.title, ev.shortDescription, ev.longDescription].flatMap((t) => (t.match(faute) ?? []).map((m) => `${ev.id} : ${m}`)));
+    expect(trouvees).toEqual([]);
+  });
 });

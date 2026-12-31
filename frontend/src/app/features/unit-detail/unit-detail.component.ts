@@ -8,18 +8,10 @@ import { namedPage, PageTitleService } from '../../core/services/page-title.serv
 import { Faction, Unit, UnitType, Artwork, Video } from '../../core/models/models';
 import { longestWord } from '../../shared/longest-word';
 import { isImageUrl } from '../../shared/media-thumb';
+import { montrerPanneau, ongletAuClavier, TABS, type TabKey } from './onglets-fiche';
 import { UnitDatasheetDialogComponent } from './unit-datasheet-dialog.component';
 import { LoadErrorComponent } from '../../shared/components/load-error/load-error.component';
 import { retryAll, toSafeSignal } from '../../shared/safe-signal';
-
-type TabKey = 'apercu' | 'equipement' | 'lore' | 'variantes';
-
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'apercu',     label: 'Aperçu' },
-  { key: 'equipement', label: 'Équipement' },
-  { key: 'lore',       label: 'Histoire & Lore' },
-  { key: 'variantes',  label: 'Variantes' },
-];
 
 const STAT_ROWS: { key: keyof NonNullable<Unit['stats']>; label: string }[] = [
   { key: 'endurance',    label: 'Endurance' },
@@ -107,16 +99,20 @@ function shownSize(img: HTMLImageElement | null | undefined): { w: number; h: nu
           }
         </section>
 
-        <nav class="tabs" aria-label="Sections de la fiche">
+        <!-- L294 : .corps ne sert qu'au téléphone (Informations clés, puis les onglets, puis leur panneau) -->
+        <div class="corps">
+        <nav class="tabs" role="tablist" aria-label="Sections de la fiche" (keydown)="toucheOnglet($event)">
           @for (t of tabs(); track t.key) {
-            <button class="tab" [class.active]="activeTab() === t.key" [attr.aria-current]="activeTab() === t.key ? 'true' : null" (click)="chosenTab.set(t.key)">
+            <button class="tab" type="button" role="tab" [id]="'onglet-' + t.key" aria-controls="panneau-fiche"
+                    [class.active]="activeTab() === t.key" [attr.aria-selected]="activeTab() === t.key"
+                    [tabindex]="activeTab() === t.key ? 0 : -1" (click)="choisirOnglet(t.key)">
               {{ t.label }}
             </button>
           }
         </nav>
 
         <section class="layout">
-          <div class="main">
+          <div class="main" id="panneau-fiche" role="tabpanel" [attr.aria-labelledby]="'onglet-' + activeTab()">
             <!-- APERÇU -->
             @if (activeTab() === 'apercu' || activeTab() === 'equipement') {
               <div class="grid-2">
@@ -335,6 +331,7 @@ function shownSize(img: HTMLImageElement | null | undefined): { w: number; h: nu
 
           </aside>
         </section>
+        </div>
         @if (zoomOpen() && heroImage(); as zsrc) {
           <app-unit-datasheet-dialog [src]="zsrc" [alt]="imageAlt(u)" [label]="dialogLabel(u)" [minWidth]="zoomMin().w" [minHeight]="zoomMin().h"
                                      (closed)="closeZoom()" (failed)="imageFailed()" />
@@ -374,6 +371,23 @@ export class UnitDetailComponent {
   protected readonly chosenTab = signal<TabKey>('apercu');
   /** Onglet choisi, ou Aperçu quand il n'existe plus pour l'unité affichée (le routeur réutilise le composant). */
   readonly activeTab = computed<TabKey>(() => this.tabs().some(t => t.key === this.chosenTab()) ? this.chosenTab() : 'apercu');
+
+  /** L294 : choisit un onglet et, au téléphone, s'assure que le titre de son panneau est à l'écran. */
+  choisirOnglet(key: TabKey): void {
+    this.chosenTab.set(key);
+    this.cdr.detectChanges();
+    montrerPanneau(this.host.nativeElement);
+  }
+
+  /** Flèches, Début et Fin choisissent l'onglet et y portent le focus. */
+  toucheOnglet(ev: KeyboardEvent): void {
+    const key = ongletAuClavier(ev, this.tabs().map(t => t.key), this.activeTab());
+    if (!key) return;
+    ev.preventDefault();
+    this.choisirOnglet(key);
+    this.host.nativeElement.querySelector<HTMLElement>(`#onglet-${key}`)?.focus({ preventScroll: true });
+  }
+
   readonly shareCopied = signal(false);
 
   readonly heroImage = signal<string | null>(null);
