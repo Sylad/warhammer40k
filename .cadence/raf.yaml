@@ -3389,6 +3389,7 @@ lots:
     title: "Porte plus courte (D-130) : 24,7 min de médiane, 10,2 h sur 13 lots depuis le 08-12 — porte rapide run.fastGate (forme longue, backend et frontend) pendant le run, suite entière et e2e une seule fois à la porte de livraison"
     status: done
     estimate: 1
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-30
     notes:
       - { date: 2026-12-30, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : qui note dans docs/mesures/porte.md la durée et le résultat de la première porte entière qui joue les e2e (preuve du critère 3) ? Recommandation : le lead, après la porte de fin de ce run, complète car cadence.yaml est touché." }
@@ -3403,6 +3404,7 @@ lots:
     estimate: 0.4
     visible: true
     screen: component
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 42013ff93d6a3c647ddc073d7400497b986fd955, time: "14:47", instant: "2026-12-31T13:47:44.690Z" }
     ux: { date: 2026-12-31, verdict: "conforme (revue de conformité 1) : vidéo remplacée, images Warp, Tyranides et Paladin chargées, aucun débordement de 320 à 1440 px", time: "15:45", instant: "2026-12-31T14:45:31.730Z" }
@@ -3415,6 +3417,7 @@ lots:
     estimate: 0.2
     visible: true
     screen: component
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 6d760ffad50751e782ed1d4205e4748c93f23efe, time: "14:47", instant: "2026-12-31T13:47:58.873Z" }
     ux: { date: 2026-12-31, verdict: "conforme (revue de conformité 1) : onglets visibles à 320 et 390 px, focus clavier visible ; note : « Aperçu » déjà choisi défile de 167 px, voulu par le critère 3", time: "15:45", instant: "2026-12-31T14:45:32.441Z" }
@@ -3427,6 +3430,7 @@ lots:
     estimate: 0.2
     visible: true
     screen: component
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 311a0185db6deaa908561cd8f2574009fdf34284, time: "14:48", instant: "2026-12-31T13:48:04.206Z" }
     ux: { date: 2026-12-31, verdict: "conforme (revue de conformité 1) : revue du 31-12 affichée, 6 sources en HTTP 200", time: "15:45", instant: "2026-12-31T14:45:33.120Z" }
@@ -3436,6 +3440,7 @@ lots:
     title: La CI GitHub ne rejoue plus les tests que la porte vient de jouer (D-135)
     status: done
     estimate: 1
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 5aa128cd5dbe5234eb6d782664f59d2b134fa49d, time: "14:47", instant: "2026-12-31T13:47:47.195Z" }
     started: 2026-12-30
@@ -3446,6 +3451,7 @@ lots:
     title: "Lot à part de l'arbitrage de L296 (.cadence/revues/warhammer40k-L296.md) : reprendre les 3 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
     status: done
     estimate: 0.3
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-30
     notes:
       - { date: 2026-12-30, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-L296.md" }
@@ -3458,6 +3464,7 @@ lots:
     title: "Porte bloquée par elle-même : build: joue « cadence analyse --contre origin/main », refusée dès que main a des commits non poussés, et la garde d'envoi exige cette porte verte"
     status: done
     estimate: 0.2
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-31
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: ec81266c4bb0dfa53f9cde062acbfbc79e443585, time: "14:47", instant: "2026-12-31T13:47:54.897Z" }
     started: 2026-12-31
@@ -3466,6 +3473,7 @@ lots:
     title: "Porte : les tests de navigateur en parts parallèles, loin sous le délai de 30 min (D-130, D-135)"
     status: done
     estimate: 0.3
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-31
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: faade10eea0e363a66c676c129369e509c22d6b7, time: "14:48", instant: "2026-12-31T13:48:00.120Z" }
     started: 2026-12-31
@@ -3479,6 +3487,7 @@ lots:
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
     status: done
     estimate: 0.3
+    delivered: { date: 2026-12-31, sha: 3f0acd940e01cc15d166d9a990e12e615d7c95fd }
     created: 2026-12-31
     notes:
       - { date: 2026-12-31, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-VERSION.md" }
