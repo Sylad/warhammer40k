@@ -69,4 +69,11 @@ describe('L295 — le fichier du site ne garde pas « à venir » un jeu sorti a
     expect(oublies(avec('31 décembre 2026'))).toEqual(['x']);
     expect(oublies(avec('1 janvier 2027'))).toEqual([]);
   });
+
+  // Relecture du 31-12-2026 : les pages Wikipédia citées par ces deux jeux ne parlent d'aucune campagne.
+  it('Boltgun 2 et Mechanicus II ne promettent pas de campagne, absente de leur source', () => {
+    const lus = reel.existants.filter((g) => ['boltgun-2', 'mechanicus-2'].includes(g.id));
+    expect(lus.map((g) => g.id).sort()).toEqual(['boltgun-2', 'mechanicus-2']);
+    for (const g of lus) expect(g.resume, g.id).not.toMatch(/campagne/i);
+  });
 });

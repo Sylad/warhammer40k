@@ -342,3 +342,6 @@
 - Les deux tests tournent à la porte (rapide et de livraison), pas dans la CI à chaque push (L296).
 - Sources lisibles sans navigateur : Wikipédia, Warhammer Community, OverDrive (dates de parution des romans Black Library).
   Illisibles : boutique warhammer.com, Lexicanum, totalwar.com.
+- Relecture par un sous-agent neuf, avec la demande et le diff : 2 défauts, corrigés (résumés de Boltgun 2 et Mechanicus II jugés
+  « justes » alors que leur page ne parle d'aucune campagne ; test vu rouge puis vert). Laissé, antérieur à L295 : la bascule de
+  `repartirJeux` ne lit pas « 1er janvier 2027 » (écrire « 1 janvier 2027 » dans `jeux.json`, ou corriger l'expression).
