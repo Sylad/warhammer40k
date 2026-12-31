@@ -379,6 +379,27 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
       expect(closSansAvis(lots({ status: 'todo' }))).toEqual([]);
     });
 
+    // Relecture de L304 : le titre public disait « titans » ; 4 des 10 fiches de backend/seed/god-machines.json seulement en sont.
+    it('le titre public de L302 couvre les dieux-machines, comme son titre', () => {
+      const l302 = realRaf.lots.find((l) => l.id === 'L302');
+      expect(l302.title).toContain('dieux-machines');
+      expect(l302.public).toContain('dieux-machines');
+    });
+
+    // Relecture de L304 : un avis UX ne suffit pas, le visiteur doit aussi trouver la correction dans les Nouveautés.
+    it('L302 et L303 ne sont pas clos sans Nouveauté', () => {
+      const annonces = new Set(JSON.parse(readFileSync(NEWS, 'utf8')).entries.flatMap((e) => e.lots ?? []));
+      const closSansNouveaute = (l) => l.filter((x) => x.status === 'done' && !annonces.has(x.id)).map((x) => x.id);
+      expect(annonces.has('L293')).toBe(true); // lot réel, annoncé : le champ `lots` est bien lu
+      expect(closSansNouveaute(realRaf.lots.filter((l) => ['L302', 'L303'].includes(l.id)))).toEqual([]);
+    });
+
+    it('un lot à écran déclaré (`screen:`) est visible', () => {
+      const aEcran = realRaf.lots.filter((l) => l.screen);
+      expect(aEcran.length).toBeGreaterThan(10);
+      expect(aEcran.filter((l) => l.visible !== true).map((l) => l.id)).toEqual([]);
+    });
+
     it('aucun lot visible du plan réel n’est clos sans avis UX', () => {
       expect(realRaf.lots.filter((l) => l.visible === true && l.status === 'done').length).toBeGreaterThan(100);
       expect(closSansAvis(realRaf.lots)).toEqual([]);

@@ -345,10 +345,14 @@
 
 ## Lot d'écran dans le plan (L304)
 
-- Un lot qui corrige un écran porte `visible: true` ET `public:` dès son ajout à `raf.yaml` ; sinon /plan ne le montre pas, `--hidden`
-  ne le signale pas et rien n'exige d'avis UX à sa clôture (oubli de L302 et L303, repris par L304).
-- Garde : `plan-data.test.mjs`, bloc L304 — les deux lots prévus sont montrés par leur titre public ; aucun lot visible n'est clos
-  sans `ux.verdict`. Un lot d'écran ajouté SANS `visible` n'est pas détecté : rien, dans ses champs, ne dit qu'il touche un écran.
+- Un lot qui corrige un écran porte `visible: true` ET `public:` dès son ajout à `raf.yaml` (oubli de L302 et L303, repris par L304).
+  Sans `visible`, /plan ne le montre pas, `--hidden` l'ignore et rien n'exige d'avis UX à sa clôture ; sans `public` seul, il est
+  masqué aussi, mais `--hidden` le liste (« sans titre public »).
+- Garde : `plan-data.test.mjs`, bloc L304 — aucun lot visible clos sans `ux.verdict` ; L302 et L303 pas clos sans Nouveauté ; un lot
+  qui porte `screen:` est visible. Non détecté : un lot d'écran ajouté sans `visible` NI `screen` (le cas de L302 et L303).
+- Non vérifié : le refus de `raf done` lui-même et `raf show` (`raf` interdit pendant un run) ; la garde est à la porte.
+- Tests ciblés seulement. Relecture unique par un sous-agent neuf, avec la demande et le diff, chaque défaut avec sa commande :
+  4 défauts, 4 corrigés (Nouveauté non gardée, `screen:` oublié, phrase de cette section, « titans » pour les dieux-machines).
 
 ## Revue du contenu daté (L44, L295)
 
