@@ -3,3 +3,4 @@
 - les tests du plan périmé exigent désormais les commits historiques 005f36030a et 2c2c336b2b, absents d’un clone de profondeur 1. (L296, 2026-12-30)
 - les tests d’intégration de L299 supposent trois parts même lorsque Node détecte moins de douze cœurs. (VERSION, 2026-12-31)
 - les titres wiki `File:…` sont contrôlés même lorsqu’ils se terminent par `.png` ou `.jpg`, contrairement aux fichiers locaux. (VERSION, 2026-12-31)
+- la porte distante ne reçoit `origin/main` que si `porte.gate.refs` le déclare dans cadence.yaml. (VERSION, 2026-12-31)
