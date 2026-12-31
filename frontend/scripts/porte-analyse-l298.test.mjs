@@ -30,7 +30,7 @@ describe.skipIf(!cadenceInstalle)('porte.build — l’analyse quand main a des 
     git('commit', '-q', '-m', message);
   };
   const jouer = () => {
-    const r = spawnSync('sh', ['-c', analyse], { cwd: depot, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}` } });
+    const r = spawnSync('sh', ['-c', analyse], { cwd: depot, encoding: 'utf8', env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH ?? '/usr/bin:/bin'}` } });
     return { code: r.status, sortie: r.stdout + r.stderr };
   };
   const VIOLATION = { 'backend/src/violation-l298.ts': "export const n: number = 'x';\n" };
