@@ -3440,9 +3440,11 @@ lots:
     created: 2026-12-30
     notes:
       - { date: 2026-12-30, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-L296.md" }
-    review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: c408a4315bec7fe0a249e6d5085b4a5ef87e3eb2, time: "14:47", instant: "2026-12-31T13:47:48.393Z" }
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 9940d2f (.cadence/revues/warhammer40k-VERSION.md)", commit: af20268c8c0edd9699c693a24b01a2b428e72a3a, time: "15:12", instant: "2026-12-31T14:12:15.226Z" }
     started: 2026-12-31
     finished: 2026-12-31
+    prior_reviews:
+      - { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: c408a4315bec7fe0a249e6d5085b4a5ef87e3eb2, time: "14:47", instant: "2026-12-31T13:47:48.393Z" }
   - id: L298
     title: "Porte bloquée par elle-même : build: joue « cadence analyse --contre origin/main », refusée dès que main a des commits non poussés, et la garde d'envoi exige cette porte verte"
     status: done
@@ -3466,12 +3468,15 @@ lots:
     created: 2026-12-31
   - id: L301
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2026-12-31
     notes:
       - { date: 2026-12-31, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-VERSION.md" }
       - { date: 2026-12-31, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : qui corrige .cadence/connaissances.md:4, interdit d'écriture dans ce run ? Recommandation : le lead retire la ligne, ou la remplace par « les tests d'intégration de L299 calculent leurs parts selon les cœurs (une part sous 8 cœurs, deux de 8 à 11, trois dès 12) : ne jamais y supposer trois parts »." }
+    review: { date: 2026-12-31, verdict: "conforme : relecture de version 9940d2f (.cadence/revues/warhammer40k-VERSION.md)", commit: 9940d2f61c6f5a8a8642f6113fdaa3cb64284c2d, time: "15:12", instant: "2026-12-31T14:12:16.886Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
