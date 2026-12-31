@@ -15,7 +15,7 @@ Charge relevée au début de chaque étape : 7 à 24 au premier tirage, 32 à 38
 | Build frontend | `npm run build` | 7,6 · 8,1 · 8,4 | 8,1 s |
 | Tests backend | `npm test` (34 fichiers, 259 tests) | 1,4 · 2,1 · 2,1 | 2,1 s |
 | Tests frontend | `npx vitest run --exclude '**/*.e2e.spec.ts'` (225 fichiers, 1894 tests) | 42,1 · 48,8 · 44,8 | 44,8 s |
-| e2e | `npx vitest run -c ../vitest.e2e.config.ts` depuis `frontend/src` (mêmes fichiers que `npm run test:e2e`) | non remesuré ce jour | ~15 min |
+| e2e | `npx vitest run -c ../vitest.e2e.config.ts` depuis `frontend/src` (jusqu’à L299 ; en parts depuis, voir plus bas) | non remesuré ce jour | ~15 min |
 
 Les e2e entiers n'ont **pas** été rejoués pour cette page (un seul passage dépasse le temps de mesure du lot). Relevés antérieurs :
 880 s de bout en bout au repos le 07-12 (`frontend/scripts/e2e-durees.json`), 778 s à la porte le 03-12 ; avant, ~8 min 40 s pour
@@ -51,9 +51,8 @@ Ce que ces chiffres disent, et ne disent pas :
 | Tests frontend | touchés par le lot, plus tous ceux de `frontend/scripts` | tous |
 | e2e | ceux que le lot modifie, et les tests qui surveillent les e2e | tous, dernière partie de `porte.test`, sur le `dist` de `porte.build` |
 
-Preuve à relever : ce passage des e2e par la porte est déclaré et gardé (`ci-frontend-checks.test.mjs`), et la commande de rejeu a
-joué deux e2e depuis `frontend/src` sur le `dist` construit (8 tests verts). Aucune porte entière n'a encore tourné sous cette forme : noter ici la
-durée et le résultat de la première.
+La première porte entière sous cette forme (31-12, Big-Blue) n'a pas rendu de verdict : la partie e2e a dépassé les 30 min de
+cadence. Suite : L299, plus bas. Preuve à relever : durée et résultat de la première porte entière d'après L299.
 
 `run.fastGate` n'accepte qu'une commande : `scripts/porte-rapide.mjs`, lancée à la racine, couvre **backend et frontend**.
 `node scripts/porte-rapide.mjs --liste <fichiers>` dit ce qu'elle jouerait.
@@ -78,3 +77,27 @@ Limites :
   entière reste à la porte de livraison.
 - Relecture unique par un agent neuf (demande et diff, sans résumé) : un défaut, les tests écrivaient dans le dépôt désigné par un
   `GIT_DIR` hérité ; `sans-git-herite.test.mjs`, rouge avant, vert après.
+
+## L299 (31-12) — les e2e en parts parallèles
+
+`porte.test`, partie `frontend/src` : `node ../scripts/e2e-parallele.mjs` joue toute la liste de `vitest.e2e.config.ts` en N vitest
+parallèles (`E2E_PARTIE=k/N`, partage de `e2e-parties.mjs`), un Chromium par part.
+
+| | Machine | Parts | Charge (début → fin) | Durée | Résultat |
+|---|---|---|---|---|---|
+| Avant (fiche du lot, sha ec81266) | Big-Blue | 1 | non relevée | > 30 min : 28,0 min pour 48 fichiers sur 56 | arrêtée (124), aucun rouge |
+| Après, passage 1 | dark-blue | 3 | 8,7 → 7,9 | **444 s (7 min 24 s)** | 56/56 verts, 673 tests |
+| Après, passage 2 | dark-blue | 3 | 6,7 → 12,2 | **494 s (8 min 14 s)** | 56/56 verts, 673 tests |
+
+- dark-blue : Ryzen 9 9900X, 12 cœurs vus par node, node 22.23.5, `CADENCE_TEST_WORKERS=3`, autres travaux en cours sur la machine.
+  Avant et après ne viennent pas de la même machine : ces chiffres disent que la cible de 12 min est tenue ici, pas un rapport de vitesse.
+- N = le plus petit de : 3 (`PARTS_MAX`, le nombre prouvé par ces deux passages), un quart des cœurs, `CADENCE_TEST_WORKERS`.
+  Au-delà de 3, rien n'est mesuré : relever le plafond demande deux passages complets verts.
+- Deux passages au lieu des trois tirages habituels : chacun joue la liste entière. Le second a pris la table des durées du premier.
+- Durées par fichier : `node ../scripts/e2e-parallele.mjs --durees` (depuis `frontend/src`) imprime les lignes de `e2e-durees.json`. La table est
+  celle du passage 1 ; au passage 2, plus chargé, `search-hint-balayage-police-20` a pris 93 s au lieu de 33.
+- Rouge : le verdict vient du rapport JSON de chaque part. Une part tuée ou sans résultat met tous ses fichiers en `FAIL`, donc au
+  rejeu, qui reste séquentiel : une part entière ≈ 7 min, les trois ≈ 21 min (somme de la table).
+- Après ces passages, seule la fonction qui juge les rapports (`juger`) a été découpée, à comportement égal (mêmes tests) ; pas de
+  troisième passage.
+- Non vérifié : `cadence verify --gate` entière, et la façon dont cadence extrait les chemins des lignes `FAIL` (la forme est celle de vitest).

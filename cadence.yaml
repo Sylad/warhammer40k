@@ -39,14 +39,16 @@ porte:
   test:
     - { dir: backend, run: npm test }
     - { dir: frontend, run: "npx vitest run --exclude '**/*.e2e.spec.ts'", replay: "npx vitest run --minWorkers=1 --maxWorkers=$CADENCE_TEST_WORKERS {files}" }
-    # e2e de navigateur (`npm run test:e2e` = vitest -c vitest.e2e.config.ts, liste entière, un fichier à la fois, Chromium
-    # de playwright-core requis), sur le dist que `build:` vient de produire : la porte joue `build` puis `test`.
+    # e2e de navigateur (liste entière de vitest.e2e.config.ts, celle de `npm run test:e2e`, Chromium de playwright-core
+    # requis), sur le dist que `build:` vient de produire : la porte joue `build` puis `test`.
+    # L299 (31-12) : en parts parallèles (3 au plus, bornées par les cœurs et CADENCE_TEST_WORKERS), un Chromium par part ;
+    # un fichier à la fois, la partie dépassait les 30 min de cadence. Une part tuée ou sans résultat est rouge.
     # L244 (22-11) les a mis à la porte (un e2e rouge ne se découvrait qu'en CI : credits-l238, 21-11), dans `build:`.
     # L292 (30-12, D-130) : ici, car un run joue run.fastGate à la place de `test:` mais rejoue `build:` à chaque porte.
-    # La porte de livraison (`cadence verify --gate`) joue `test:` en entier. ~13 à 15 min : docs/mesures/porte.md.
-    # dir: frontend/src, et non frontend : cadence refuse deux parties au même `dir` (30-12). La même config que
-    # `npm run test:e2e`, donc la même liste ; les chemins imprimés, que reprend {files}, sont relatifs à frontend/src.
-    - { dir: frontend/src, run: npx vitest run -c ../vitest.e2e.config.ts, replay: "npx vitest run -c ../vitest.e2e.config.ts {files}" }
+    # La porte de livraison (`cadence verify --gate`) joue `test:` en entier. 7 à 8 min : docs/mesures/porte.md.
+    # dir: frontend/src, et non frontend : cadence refuse deux parties au même `dir` (30-12). Les
+    # chemins imprimés (« FAIL  app/… »), que reprend {files}, sont relatifs à frontend/src.
+    - { dir: frontend/src, run: node ../scripts/e2e-parallele.mjs, replay: "npx vitest run -c ../vitest.e2e.config.ts {files}" }
   # Build backend (nest build) puis frontend (ng build + contrôle de fuite du plan), verts le 25-10.
   # L296 (30-12) : le plan publié d'abord (moins d'une seconde), par la même commande que la CI : périmé, il arrête la
   # porte avant les builds et dit la commande qui le régénère. plan-data.test.mjs (porte.test) le voyait déjà.
@@ -87,6 +89,8 @@ run:
       - frontend/vitest.config.ts
       - frontend/vitest.e2e.config.ts
       - frontend/scripts/acceptation-runner.mjs
+      - frontend/scripts/e2e-parallele.mjs
+      - frontend/scripts/e2e-parties.mjs
       - scripts/porte-rapide.mjs
       # Outils que partagent au moins dix e2e, et leur setup : les toucher joue tous les e2e.
       - frontend/src/testing/dist-server.ts

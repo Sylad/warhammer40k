@@ -475,10 +475,12 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
 
   // L292 : les e2e sont une partie de porte.test, que `cadence verify --gate` joue en entier après porte.build (le dist) ;
   // un run joue run.fastGate à la place de porte.test. Dans porte.build, ils seraient rejoués à chaque porte d'un run.
-  it('L292 — e2e : la liste ENTIÈRE (sans E2E_PARTIE), dernière partie de porte.test ; plus dans porte.build, qui produit le dist', () => {
+  // L299 : `run` lance toute la liste en parts parallèles (e2e-parallele.test.mjs) ; `replay` reste un vitest simple.
+  it('L292, L299 — e2e : la liste ENTIÈRE (sans E2E_PARTIE), dernière partie de porte.test ; plus dans porte.build, qui produit le dist', () => {
     const e2e = cadence.porte.test.at(-1);
     expect(e2e.dir).toBe('frontend/src');
-    expect(e2e.run).toBe('npx vitest run -c ../vitest.e2e.config.ts');
+    expect(e2e.run).toBe('node ../scripts/e2e-parallele.mjs');
+    expect(existsSync(`${root}/${e2e.dir}/../scripts/e2e-parallele.mjs`)).toBe(true);
     expect(JSON.parse(readFileSync(`${frontend}/package.json`, 'utf8')).scripts['test:e2e']).toBe('vitest run -c vitest.e2e.config.ts');
     expect(e2e.replay).toBe('npx vitest run -c ../vitest.e2e.config.ts {files}');
     expect(cadence.porte.test.map((p) => p.dir)).toEqual(['backend', 'frontend', 'frontend/src']);
@@ -509,7 +511,7 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     // Ce qui change la sélection ou l'installation joue la suite entière ; un chemin faux ne protégerait rien.
     expect(full.filter((f) => !existsSync(`${root}/${f}`))).toEqual([]);
     for (const p of ['backend', 'frontend']) for (const f of ['package.json', 'package-lock.json', 'vitest.config.ts', 'tsconfig.json']) expect(full).toContain(`${p}/${f}`);
-    expect(full).toEqual(expect.arrayContaining(['frontend/vitest.e2e.config.ts', 'frontend/scripts/acceptation-runner.mjs', 'scripts/porte-rapide.mjs', '.nvmrc']));
+    expect(full).toEqual(expect.arrayContaining(['frontend/vitest.e2e.config.ts', 'frontend/scripts/acceptation-runner.mjs', 'frontend/scripts/e2e-parallele.mjs', 'frontend/scripts/e2e-parties.mjs', 'scripts/porte-rapide.mjs', '.nvmrc']));
   });
 
   // Relecture de L292 : un run ne joue que les e2e modifiés ; un outil que beaucoup d'e2e partagent les fait tous jouer.

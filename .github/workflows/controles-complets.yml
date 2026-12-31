@@ -99,6 +99,8 @@ jobs:
   # budget.facteurCi = 1,6 fois la table), search-hint.e2e.spec.ts coupé en six fichiers, SIX parties (148 à 149 s de
   # table chacune) : 120 s d'installation estimée + 1,6 × 149 = ~6 min par job. ci-frontend-checks.test.mjs (L260) refuse
   # une partie qui ferait dépasser 7 min à son job : ajouter alors une partie (matrice et E2E_PARTIE ensemble).
+  # L299 : table remesurée à trois parts parallèles (1288 s, 216 s la plus longue des six) et facteurCi ramené à 1,37 :
+  # même estimation qu'avant (~7 min par job), pas une nouvelle mesure de la CI.
   e2e:
     name: Acceptation de bout en bout, partie ${{ matrix.partie }}/6
     runs-on: ubuntu-latest
@@ -169,8 +171,8 @@ jobs:
       # L166 : durée de chaque cas (junit), charge du runner et journal horodaté de chaque appel Playwright
       # (DEBUG=pw:api : clic, onglet ouvert, waitForEvent) conservés, échec compris, pour qu'un rouge
       # aléatoire qui revient laisse de quoi distinguer clic manqué, onglet absent et onglet en retard.
-      # L260 : partie la plus longue 149 s de table (scripts/e2e-durees.json, six parties), ~240 s attendues en CI
-      # (× budget.facteurCi) ; 10 min = ×2,5 de cette attente, la garde (ci-frontend-checks.test.mjs, L256 R4) en exige ×1,5.
+      # L299 : partie la plus longue 216 s de table (scripts/e2e-durees.json, six parties), ~296 s attendues en CI
+      # (× budget.facteurCi) ; 10 min = ×2 de cette attente, la garde (ci-frontend-checks.test.mjs, L256 R4) en exige ×1,5.
       # Un nouvel e2e qui la fait passer sous ×1,5 ou qui fait dépasser 7 min au job (L260) rend le test rouge. Durées
       # réelles de chaque partie : artefacts e2e-junit-<partie>, à reporter dans la table (et facteurCi à recaler).
       - name: Acceptation de bout en bout (application construite, Chromium)
