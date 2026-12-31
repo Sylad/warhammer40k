@@ -66,3 +66,15 @@ Limites :
 - Un outil partagé par au moins dix e2e (`dist-server.ts`, `page-reglee.ts`…) est dans `full` : le toucher joue tout.
 - cadence rejoue d'abord seul un rouge de porte rapide, par `testReplay`, un lanceur déduit ou la partie de même dossier. Lancée
   à la racine et sans `testReplay`, celle-ci n'a ni le premier ni le troisième ; que le deuxième marche ici n'est pas vérifié.
+
+## L298 (31-12) — porte bloquée avant le build
+
+- Cause : `cadence analyse --contre origin/main` refusée (1) avec 23 commits non poussés, donc `porte.build` arrêtée avant le build.
+- `porte.build` corrigée, jouée en entier dans le worktree du lot : code 0. `cadence verify --gate` n'y a pas été jouée.
+- Les trois e2e rouges de la même porte (`galerie-filtres-l49`, `unit-detail-datasheet-e2e-l120`, `videos-ouvrir-l47`) :
+  après un build, 3 fichiers et 65 tests verts ; `dist` mis de côté, les 3 échouent sur « application non construite ».
+  Cause : `dist` absent, pas un défaut d'écran ; rien n'y a été changé.
+- Joués pendant le lot : `porte-analyse-l298`, `sans-git-herite`, `ci-frontend-checks`, `porte-rapide` et ces trois e2e. La suite
+  entière reste à la porte de livraison.
+- Relecture unique par un agent neuf (demande et diff, sans résumé) : un défaut, les tests écrivaient dans le dépôt désigné par un
+  `GIT_DIR` hérité ; `sans-git-herite.test.mjs`, rouge avant, vert après.

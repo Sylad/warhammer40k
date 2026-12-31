@@ -10,7 +10,10 @@
       "ou": "",
       "citation": "Suivre la fiche tmp/fiches/warhammer40k-L298.md",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:70"
+      }
     },
     {
       "n": 2,
@@ -19,7 +22,10 @@
       "ou": "",
       "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/raf.yaml:3433"
+      }
     },
     {
       "n": 3,
@@ -28,7 +34,10 @@
       "ou": "",
       "citation": "ses critères numérotés sont ceux de l'acceptation",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:70"
+      }
     },
     {
       "n": 4,
@@ -37,7 +46,10 @@
       "ou": "",
       "citation": "ses voisins sont à traiter ou à laisser avec la raison",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche ne cite aucun voisin."
+      }
     },
     {
       "n": 5,
@@ -46,7 +58,10 @@
       "ou": "",
       "citation": "la recommandation de chacune de ses questions vaut décision du lead",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche ne pose aucune question."
+      }
     },
     {
       "n": 6,
@@ -55,7 +70,10 @@
       "ou": "",
       "citation": "les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:4"
+      }
     },
     {
       "n": 7,
@@ -64,7 +82,10 @@
       "ou": "",
       "citation": "citée dans le test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:4"
+      }
     },
     {
       "n": 8,
@@ -73,7 +94,10 @@
       "ou": "",
       "citation": "la donnée de ce qui est montré doit se voir (une couche cochée est dessinée sur la carte, jamais une légende seule sur une carte vide)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun écran modifié, aucune capture."
+      }
     },
     {
       "n": 9,
@@ -82,7 +106,10 @@
       "ou": "",
       "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune sonde de capture dans ce lot."
+      }
     },
     {
       "n": 10,
@@ -91,7 +118,10 @@
       "ou": "",
       "citation": "aucun état déduit d'un texte libre par motif",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     },
     {
       "n": 11,
@@ -100,7 +130,10 @@
       "ou": "",
       "citation": "lire un champ fixe, sinon dire inconnu",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     },
     {
       "n": 12,
@@ -109,7 +142,10 @@
       "ou": "",
       "citation": "relire l'état juste avant d'écrire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     },
     {
       "n": 13,
@@ -118,7 +154,10 @@
       "ou": "",
       "citation": "jouer la commande que chaque message conseille",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:594"
+      }
     },
     {
       "n": 14,
@@ -127,7 +166,10 @@
       "ou": "",
       "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manquait."
+      }
     },
     {
       "n": 15,
@@ -136,7 +178,10 @@
       "ou": "",
       "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manquait, donc pas de ligne DÉCISION-LEAD."
+      }
     },
     {
       "n": 16,
@@ -145,7 +190,10 @@
       "ou": "",
       "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot ne porte aucune preuve de durée."
+      }
     },
     {
       "n": 17,
@@ -154,7 +202,10 @@
       "ou": "",
       "citation": "une seule version de node",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot ne porte aucune preuve de durée."
+      }
     },
     {
       "n": 18,
@@ -163,7 +214,10 @@
       "ou": "",
       "citation": "sans charge fabriquée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot ne porte aucune preuve de durée."
+      }
     },
     {
       "n": 19,
@@ -172,7 +226,10 @@
       "ou": "",
       "citation": "en 15 min au plus au total",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot ne porte aucune preuve de durée."
+      }
     },
     {
       "n": 20,
@@ -181,7 +238,10 @@
       "ou": "",
       "citation": "écris la charge à côté du chiffre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot ne porte aucune preuve de durée."
+      }
     },
     {
       "n": 21,
@@ -190,7 +250,10 @@
       "ou": "",
       "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:77"
+      }
     },
     {
       "n": 22,
@@ -199,7 +262,10 @@
       "ou": "",
       "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:77"
+      }
     },
     {
       "n": 23,
@@ -208,7 +274,10 @@
       "ou": "",
       "citation": "pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:77"
+      }
     },
     {
       "n": 24,
@@ -217,7 +286,10 @@
       "ou": "",
       "citation": "une suite entière seulement pour comprendre un rouge de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune suite entière jouée."
+      }
     },
     {
       "n": 25,
@@ -226,7 +298,10 @@
       "ou": "",
       "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:70"
+      }
     },
     {
       "n": 26,
@@ -235,7 +310,10 @@
       "ou": "",
       "citation": "Pour chaque règle jugée par un test, nommer quand ce test tourne (porte, report du moteur, CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:6"
+      }
     },
     {
       "n": 27,
@@ -244,7 +322,10 @@
       "ou": "",
       "citation": "vérifier qu'il tourne avant l'arrivée sur main",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:6"
+      }
     },
     {
       "n": 28,
@@ -253,7 +334,10 @@
       "ou": "",
       "citation": "Avant de figer un test sur un commit ancien rejoué avec le script d'aujourd'hui, déplacer une fonction de ce script dans un module voisin et vérifier que le test reste vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Déplacement non fait : le nouveau test figé sur fb3c293567 ne rejoue aucun script du projet, seulement la commande de cadence.yaml avec le vrai cadence."
+      }
     },
     {
       "n": 29,
@@ -262,7 +346,10 @@
       "ou": "",
       "citation": "Tester le SHA courant, court puis complet, comme référence de départ",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:412"
+      }
     },
     {
       "n": 30,
@@ -271,7 +358,10 @@
       "ou": "",
       "citation": "vérifier que le workflow refuse de comparer un commit à lui-même",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:412"
+      }
     },
     {
       "n": 31,
@@ -280,7 +370,10 @@
       "ou": "",
       "citation": "Après avoir retiré une étape de la CI, chercher « la CI » et le nom de l'outil dans tests/ et docs/",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune étape de la CI retirée."
+      }
     },
     {
       "n": 32,
@@ -289,7 +382,10 @@
       "ou": "",
       "citation": "corriger chaque phrase devenue fausse",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune étape de la CI retirée."
+      }
     },
     {
       "n": 33,
@@ -298,7 +394,10 @@
       "ou": "",
       "citation": "une fois tes tests verts, une relecture ICI avant de rendre : lance un sous-agent neuf (outil Agent, general-purpose)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:79"
+      }
     },
     {
       "n": 34,
@@ -307,7 +406,10 @@
       "ou": "",
       "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:79"
+      }
     },
     {
       "n": 35,
@@ -316,7 +418,10 @@
       "ou": "",
       "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:79"
+      }
     },
     {
       "n": 36,
@@ -325,7 +430,10 @@
       "ou": "",
       "citation": "rend chaque défaut avec une commande qui le montre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:79"
+      }
     },
     {
       "n": 37,
@@ -334,7 +442,10 @@
       "ou": "",
       "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/sans-git-herite.test.mjs:15"
+      }
     },
     {
       "n": 38,
@@ -343,7 +454,10 @@
       "ou": "",
       "citation": "avec un test vu rouge puis vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/sans-git-herite.test.mjs:15"
+      }
     },
     {
       "n": 39,
@@ -352,7 +466,10 @@
       "ou": "",
       "citation": "en correction de revue, les mineurs anciens restent laissés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:79"
+      }
     },
     {
       "n": 40,
@@ -361,7 +478,10 @@
       "ou": "",
       "citation": "une seule relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:79"
+      }
     },
     {
       "n": 41,
@@ -370,7 +490,10 @@
       "ou": "",
       "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "La ligne est dans le message du dernier commit, pas dans un fichier commité ; le nombre de défauts est aussi dans docs/mesures/porte.md:79."
+      }
     },
     {
       "n": 42,
@@ -379,7 +502,10 @@
       "ou": "title",
       "citation": "refusée dès que\n  main a des commits non poussés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:62"
+      }
     },
     {
       "n": 43,
@@ -388,7 +514,10 @@
       "ou": "BUT",
       "citation": "`cadence verify --gate --sha HEAD` peut être vert quand main a des commits non poussés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:62"
+      }
     },
     {
       "n": 44,
@@ -397,7 +526,10 @@
       "ou": "CRITÈRES, 1",
       "citation": "`porte.build` compare au sha distant : `cadence analyse --contre \"$(git rev-parse origin/main)\"`",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     },
     {
       "n": 45,
@@ -406,7 +538,10 @@
       "ou": "CRITÈRES, 1",
       "citation": "Commentaire L297 et tests de la porte mis d'accord",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:59"
+      }
     },
     {
       "n": 46,
@@ -415,7 +550,10 @@
       "ou": "CRITÈRES, 1",
       "citation": "tests de la porte mis d'accord",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:542"
+      }
     },
     {
       "n": 47,
@@ -424,7 +562,10 @@
       "ou": "CRITÈRES, 2",
       "citation": "un dépôt dont main a au moins un commit de plus qu'origin/main ne fait pas refuser la commande d'analyse de `porte.build`",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:62"
+      }
     },
     {
       "n": 48,
@@ -433,7 +574,10 @@
       "ou": "CRITÈRES, 2",
       "citation": "rouge avant, vert après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:62"
+      }
     },
     {
       "n": 49,
@@ -442,7 +586,10 @@
       "ou": "CRITÈRES, 2",
       "citation": "Une violation neuve dans ces commits reste refusée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/porte-analyse-l298.test.mjs:69"
+      }
     },
     {
       "n": 50,
@@ -451,7 +598,10 @@
       "ou": "CRITÈRES, 3",
       "citation": "Dire si la cause est le dist absent (build arrêté à l'analyse) ou un vrai défaut",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:74"
+      }
     },
     {
       "n": 51,
@@ -460,7 +610,10 @@
       "ou": "CRITÈRES, 3",
       "citation": "preuve à l'appui (les jouer après un build)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:74"
+      }
     },
     {
       "n": 52,
@@ -469,7 +622,10 @@
       "ou": "CRITÈRES, 3",
       "citation": "Vrai défaut : le corriger",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : les trois e2e sont verts après un build, aucun vrai défaut."
+      }
     },
     {
       "n": 53,
@@ -478,7 +634,10 @@
       "ou": "CRITÈRES, 3",
       "citation": "Dist absent : ne rien changer d'autre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:74"
+      }
     },
     {
       "n": 54,
@@ -487,7 +646,10 @@
       "ou": "FICHIERS",
       "citation": "cadence.yaml, le test de la porte (L297)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     },
     {
       "n": 55,
@@ -496,7 +658,10 @@
       "ou": "FICHIERS",
       "citation": "docs/mesures/porte.md si elle cite la commande",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/mesures/porte.md:13"
+      }
     },
     {
       "n": 56,
@@ -505,7 +670,10 @@
       "ou": "HORS PÉRIMÈTRE",
       "citation": "tout le reste de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     },
     {
       "n": 57,
@@ -514,7 +682,10 @@
       "ou": "HORS PÉRIMÈTRE",
       "citation": "la CI",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:61"
+      }
     }
   ],
   "alertes": []

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import './sans-git-herite.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const MAIN = 'fb3c293567';

@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import e2eConfig from '../vitest.e2e.config.ts';
 import { dureesMesurees, partager } from './e2e-parties.mjs';
+import './sans-git-herite.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const frontend = fileURLToPath(new URL('..', import.meta.url));
