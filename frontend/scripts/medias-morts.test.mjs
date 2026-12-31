@@ -26,6 +26,7 @@ const PAGES = {
   'Tyranid Warrior': page(1577, 'Tyranid Warrior', '6/6c/Kraken_Tyranid_Warrior.jpg'),
   Immaterium: page(36, 'Immaterium', '3/36/Waves_of_the_Warp.jpg'),
   Warp: page(46, 'Warp'),
+  'House Malinax': page(69296, 'House Malinax', '1/13/House_Malinax_Icon_Fancy.png'),
   // Fichier du wiki demandé par son titre, réponse du 2026-12-31.
   'File:Knight Paladin.png': { ...page(63644, 'File:Knight Paladin.png', '6/6a/Knight_Paladin.png'), ns: 6 },
 };
@@ -121,8 +122,10 @@ describe('images : réponse du wiki', () => {
   });
 
   it('un fichier du wiki demandé par son titre « File:… » : vivant s’il existe, mort sinon', async () => {
-    reseau((url) => json(wiki(url)));
-    expect(await etats(im('File:Knight Paladin.png', 'File:Absent.png'))).toEqual({ 'File:Knight Paladin.png': 'vivante', 'File:Absent.png': 'image nulle' });
+    // Réponse du 2026-12-31 à ce titre de fichier absent : la recherche libre propose d'abord la page d'une autre Maison.
+    const absent = 'File:HouseTaranisKnightPaladinOrksXX.png';
+    reseau((url) => json(wiki(url, { [`${absent} warhammer 40k`]: ['House Malinax', 'Great Unclean One', 'House Donar'] })));
+    expect(await etats(im('File:Knight Paladin.png', absent))).toEqual({ 'File:Knight Paladin.png': 'vivante', [absent]: 'image nulle' });
   });
 
   it('demande les pages par lots de 50, pas une par une', async () => {

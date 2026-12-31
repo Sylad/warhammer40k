@@ -82,6 +82,13 @@ export async function rechercherImageWiki(query: string, options: OptionsRecherc
       return directResult;
     }
 
+    // L293 : « File:… » désigne un fichier précis ; absent, la recherche rendrait l'image d'un autre sujet.
+    if (/^File:/i.test(key)) {
+      const absent = VIDE();
+      cacheSet(key, absent);
+      return absent;
+    }
+
     // 2. Fall back to search (for faction terms, generic units, etc.)
     const searchData = await lireJson(`${base}?action=query&list=search&srsearch=${encodeURIComponent(query + ' warhammer 40k')}&srlimit=5&format=json&origin=*`);
     const results: any[] = searchData?.query?.search ?? [];

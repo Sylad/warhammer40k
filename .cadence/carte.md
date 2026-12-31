@@ -297,6 +297,8 @@
 - Une requête d'image peut être un titre de fichier du wiki, « File:<nom> » : `pageimages` rend ce fichier-là, pas l'image de tête
   d'un article. À prendre pour une galerie dont chaque vignette dit « … de <sujet> » : galerie du Knight Paladin (`god-machines.json`),
   légendes relevées sur le wiki dans `backend/src/common/knight-paladin-galerie-l293.spec.ts`.
+  Fichier absent du wiki : aucune image, jamais la recherche libre (`fandom-lookup.ts`), donc « image nulle » au contrôle du lundi.
+  Même défaut encore présent, non traité : galeries du Knight Errant et du Knight Castellan (symbole de la Garde, icône de faction).
 - Une vidéo morte : `IDS_RETIRES` (`backend/src/common/videos-retirees.ts`), puis la fiche du seed.
 - Le ⛶ de Concepts, Panthéon du Chaos (dieux et démons notables) et Civils n'existe que si l'image est là : elle est
   demandée au chargement de la page, jamais au clic (`agrandir-sans-image-l293.spec.ts`).

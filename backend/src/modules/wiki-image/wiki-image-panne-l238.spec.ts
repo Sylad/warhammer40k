@@ -72,6 +72,15 @@ describe('wiki-image : panne de Fandom distinguée d\'une absence (L238 r3)', ()
     expect(fetchMock.mock.calls.length).toBe(appels);
   });
 
+  // Réponses du wiki le 2026-12-31 : ce fichier n'existe pas, la recherche libre rend l'emblème de la Maison Malinax.
+  it('« File:… » absent du wiki : pas d\'image, jamais celle d\'un autre sujet ; un nom garde la recherche (L293)', async () => {
+    const malinax = { title: 'House Malinax', thumbnail: { source: 'https://static.wikia.nocookie.net/warhammer40k/images/1/13/House_Malinax_Icon_Fancy.png' } };
+    fetchMock.mockImplementation(async (url) => json(String(url).includes('list=search') ? { query: { search: [{ title: 'House Malinax' }] } }
+      : String(url).includes('House%20Malinax') ? { query: { pages: { '69296': malinax } } } : SANS_IMAGE));
+    expect(await ctrl.getImage('File:HouseTaranisKnightPaladinOrksXX.png')).toEqual({ imageUrl: null, pageTitle: null, pageUrl: null });
+    expect((await ctrl.getImage('HouseTaranisKnightPaladinOrksXX')).pageTitle).toBe('House Malinax');
+  });
+
   // Réponse réelle de https://warhammer40k.fandom.com/api.php?action=query&list=search&srsearch=&format=json (30-12) :
   // l'API MediaWiki refuse une requête (mal formée, trop de charge, débit) avec un statut 200 et un champ `error`.
   it('200 avec un champ `error` de l\'API : erreur signalée, pas une absence gardée en cache (L293)', async () => {
