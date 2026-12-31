@@ -3399,30 +3399,39 @@ lots:
   - id: L293
     title: "Vidéo Astartes supprimée de YouTube et trois images vides (Le Warp, Tyranides, Knight Paladin) : les remplacer, et voir seul le prochain média mort (contrôle QA du 30-12)"
     public: Une vidéo et trois illustrations manquantes remplacées
-    status: todo
+    status: done
     estimate: 0.4
     visible: true
     screen: component
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 42013ff93d6a3c647ddc073d7400497b986fd955, time: "14:47", instant: "2026-12-31T13:47:44.690Z" }
+    ux: { date: 2026-12-31, verdict: "conforme (revue de conformité 1) : vidéo remplacée, images Warp, Tyranides et Paladin chargées, aucun débordement de 320 à 1440 px", time: "15:45", instant: "2026-12-31T14:45:31.730Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L294
     title: "Fiche d'unité à 390 px : toucher « Équipement » ou « Histoire & Lore » amène le contenu dans la vue ; « L'Œil de la Terreur » dans la chronologie (contrôle QA du 30-12)"
     public: Sur téléphone, les onglets d'une unité montrent tout de suite leur contenu
-    status: todo
+    status: done
     estimate: 0.2
     visible: true
     screen: component
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 6d760ffad50751e782ed1d4205e4748c93f23efe, time: "14:47", instant: "2026-12-31T13:47:58.873Z" }
+    ux: { date: 2026-12-31, verdict: "conforme (revue de conformité 1) : onglets visibles à 320 et 390 px, focus clavier visible ; note : « Aperçu » déjà choisi défile de 167 px, voulu par le critère 3", time: "15:45", instant: "2026-12-31T14:45:32.441Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L295
     title: "Revue des actualités prévue le 22-12, pas faite : l'accueil le dit aux visiteurs — vérifier chaque actualité à sa source et avancer la date"
     public: Actualités vérifiées de nouveau
-    status: todo
+    status: done
     estimate: 0.2
     visible: true
     screen: component
     created: 2026-12-30
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 42013ff (.cadence/revues/warhammer40k-VERSION.md)", commit: 311a0185db6deaa908561cd8f2574009fdf34284, time: "14:48", instant: "2026-12-31T13:48:04.206Z" }
+    ux: { date: 2026-12-31, verdict: "conforme (revue de conformité 1) : revue du 31-12 affichée, 6 sources en HTTP 200", time: "15:45", instant: "2026-12-31T14:45:33.120Z" }
+    started: 2026-12-31
+    finished: 2026-12-31
   - id: L296
     title: La CI GitHub ne rejoue plus les tests que la porte vient de jouer (D-135)
     status: done
@@ -3477,6 +3486,16 @@ lots:
     review: { date: 2026-12-31, verdict: "conforme : relecture de version 9940d2f (.cadence/revues/warhammer40k-VERSION.md)", commit: 9940d2f61c6f5a8a8642f6113fdaa3cb64284c2d, time: "15:12", instant: "2026-12-31T14:12:16.886Z" }
     started: 2026-12-31
     finished: 2026-12-31
+  - id: L302
+    title: "Iconographie (dieux-machines, vaisseaux, saints) : la vignette coupe le haut et les jambes (53 à 76 % visibles) et n'ouvre pas l'image entière"
+    status: todo
+    estimate: 1
+    created: 2026-12-31
+  - id: L303
+    title: "Vidéos à 390 px : choisir un filtre fait sauter la page de 160 px quand la liste raccourcit"
+    status: todo
+    estimate: 1
+    created: 2026-12-31
 acknowledged:
   - { sha: 9d5853aeaaaa29a135b85c4c4f6f3c49765ef63e, subject: "chore: ignorer .playwright-mcp/ (artefacts du MCP Playwright, rendaient les lots orchestrés au lead)", date: 2026-10-08, reason: chore d'hygiène sans lot (.gitignore .playwright-mcp/) }
   - { sha: d59d9884d6617eb8ab46ef635e5b46f7d1e6afe7, subject: "plan: L77 fait (orchestrate.ux, suite de cadence L95)", date: 2026-10-08, reason: "citation d'un lot cadence (L95), pas d'un lot de ce plan" }
