@@ -56,7 +56,9 @@ porte:
   # L297 (30-12) : puis `cadence analyse` contre origin/main (~16 s) : `cadence verify --gate` ne joue que cette clé-ci,
   # pas la clé analyse: plus bas, que seule la porte de `cadence run` lit. Sans cela, une erreur de type dans un spec
   # corrigé à la main partait sur main sans rouge. Dans un run, l'analyse passe donc deux fois.
-  build: (cd frontend && node scripts/plan-data.mjs --check) && cadence analyse --contre origin/main && (cd backend && npm run build) && (cd frontend && npm run build)
+  # L298 (31-12) : au SHA d'origin/main, pas à son nom : par le nom, cadence refuse (« en retard de N commits sur main ») dès
+  # que main a des commits non poussés, l'état normal avant un envoi, et la garde d'envoi exige cette porte verte.
+  build: (cd frontend && node scripts/plan-data.mjs --check) && cadence analyse --contre "$(git rev-parse origin/main)" && (cd backend && npm run build) && (cd frontend && npm run build)
   # Étape spec d'un lot à écran (screen:) : fiche + maquette sous docs/specs/<écran>/, revue de maquette,
   # puis tests d'acceptation rouges lancés par la commande dédiée ci-dessous (lanceur dans frontend/).
   spec: { dir: docs/specs }

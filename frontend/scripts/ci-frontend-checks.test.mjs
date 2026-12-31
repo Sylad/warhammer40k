@@ -537,9 +537,10 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
   // Revue de L296 : `cadence verify --gate` ne joue que `porte` (étapes « build » et « tests »), pas la clé analyse: —
   // une erreur de type dans un spec corrigé à la main passait la porte, puis la CI. Le plan périmé du 09-12 et son
   // parent, plus bas, jouent la commande entière.
-  it('L297 — analyse : porte.build la joue elle-même, contre origin/main et sur tous les outils, avant les builds', () => {
+  // L298 : au sha d'origin/main, pas à son nom ; l'effet est joué par porte-analyse-l298.test.mjs.
+  it('L297 — analyse : porte.build la joue elle-même, contre le sha d’origin/main et sur tous les outils, avant les builds', () => {
     const etapes = cadence.porte.build.split(' && (cd backend')[0].split(' && ');
-    expect(etapes.at(-1)).toBe('cadence analyse --contre origin/main');
+    expect(etapes.at(-1)).toBe('cadence analyse --contre "$(git rev-parse origin/main)"');
   });
 
   it('cadence deliver (deliver.ci: github) : les deux workflows de chaque push gardent leur nom et n’ont aucun filtre', () => {
@@ -557,8 +558,9 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
     const PERIME = '005f36030a';
     const A_JOUR = '2c2c336b2b';
     const FICHIERS = ['.cadence/raf.yaml', 'frontend/public/plan-data/plan.json', 'frontend/public/nouveautes-data/nouveautes.json'];
-    const ANALYSE = 'cadence analyse --contre origin/main';
     const dossiers = [];
+    const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+    const analyseDe = (dir) => `cadence analyse --contre ${git(dir, 'rev-parse', 'HEAD')}`;
     /** Le dépôt réduit à ce que lit le contrôle, au commit donné, avec le plan-data.mjs d'aujourd'hui. */
     const depotAu = (sha) => {
       const dir = mkdtempSync(join(tmpdir(), 'l296-'));
@@ -573,6 +575,10 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
       writeFileSync(join(dir, 'bin/npm'), `#!/bin/sh\necho "$(basename "$PWD") $*" >> "${dir}/npm.txt"\n`);
       writeFileSync(join(dir, 'bin/cadence'), `#!/bin/sh\necho "cadence $*" >> "${dir}/npm.txt"\nexit "\${CADENCE_CODE:-0}"\n`);
       for (const f of ['npm', 'cadence']) chmodSync(join(dir, 'bin', f), 0o755);
+      // origin/main, que lit porte.build (L298).
+      git(dir, 'init', '-q');
+      git(dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'envoyé');
+      git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
       return dir;
     };
     const lancer = (dir, cwd, shell, commande, env = {}) =>
@@ -601,7 +607,7 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
       expect(existsSync(join(dir, 'npm.txt'))).toBe(false);
       const sain = depotAu(A_JOUR);
       expect(jouerPorte(sain).status).toBe(0);
-      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual([ANALYSE, 'backend run build', 'frontend run build']);
+      expect(readFileSync(join(sain, 'npm.txt'), 'utf8').trim().split('\n')).toEqual([analyseDe(sain), 'backend run build', 'frontend run build']);
     });
 
     it('L297 — porte : une analyse rouge (1, violation neuve) ou empêchée (2) l’arrête avec son code, avant tout build', () => {
@@ -610,7 +616,7 @@ describe('la porte joue ce que la CI ne rejoue plus (L296)', () => {
         // Contrôle du plan vert d'office : ce cas ne dépend pas de ce que plan-data.mjs importe aujourd'hui.
         writeFileSync(join(dir, 'bin/node'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
         expect(jouerPorte(dir, { CADENCE_CODE: String(code) }).status).toBe(code);
-        expect(readFileSync(join(dir, 'npm.txt'), 'utf8').trim()).toBe(ANALYSE);
+        expect(readFileSync(join(dir, 'npm.txt'), 'utf8').trim()).toBe(analyseDe(dir));
       }
     });
   });

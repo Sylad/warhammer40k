@@ -10,7 +10,7 @@ Charge relevée au début de chaque étape : 7 à 24 au premier tirage, 32 à 38
 | Étape | Commande | Tirages (s) | Médiane |
 |---|---|---|---|
 | Plan publié | `node scripts/plan-data.mjs --check` | 0,1 · 0,2 · 0,2 | 0,2 s |
-| Analyse | `cadence analyse --contre origin/main` | 9,5 · 15,2 · 14,0 | 14,0 s |
+| Analyse | `cadence analyse --contre origin/main` (depuis L298 : `--contre "$(git rev-parse origin/main)"`, mêmes outils) | 9,5 · 15,2 · 14,0 | 14,0 s |
 | Build backend | `npm run build` | 2,6 · 2,6 · 3,0 | 2,6 s |
 | Build frontend | `npm run build` | 7,6 · 8,1 · 8,4 | 8,1 s |
 | Tests backend | `npm test` (34 fichiers, 259 tests) | 1,4 · 2,1 · 2,1 | 2,1 s |

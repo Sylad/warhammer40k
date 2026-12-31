@@ -243,8 +243,12 @@
   un commit de plan (`raf done`) pouvant partir après la porte (rouge du 09-12, `005f36030a`).
 - Garde : `ci-frontend-checks.test.mjs` (bloc L296 : ce plan du 09-12 rejoué par l'étape de CI et par `porte.build` ; chaque
   commande retirée de la CI retrouvée dans la porte). `cadence spec check` et `cadence analyse` ne valident pas la clé `porte`.
-- L297 : `porte.build` joue ensuite `cadence analyse --contre origin/main` (~16 s) — `cadence verify --gate` ne lit que
+- L297 : `porte.build` joue ensuite `cadence analyse --contre "$(git rev-parse origin/main)"` (~16 s) — `cadence verify --gate` ne lit que
   `porte` (étapes « build » puis « tests »), pas la clé `analyse:` ; dans un run, l'analyse passe donc deux fois.
+- L298 : au SHA d'origin/main, jamais à son nom — par le nom, cadence refuse dès que main a des commits non poussés, et la
+  porte se bloquait elle-même avant tout envoi. Garde : `porte-analyse-l298.test.mjs` (vrai cadence, dépôt du 31-12).
+- Trois acceptations (galerie-filtres-l49, unit-detail-datasheet-e2e-l120, videos-ouvrir-l47) échouent sans `dist`, les autres
+  e2e se sautent : ces trois rouges seuls à la porte = `porte.build` arrêtée avant le build, pas un défaut d'écran.
 - La porte de livraison est seule à jouer tous les e2e : sans Chromium sur la machine, elle est rouge (cache partagé vidé par un autre projet ;
   réparation : « Pièges connus » de `CLAUDE.md`, « Executable doesn't exist »).
 
