@@ -10,7 +10,10 @@
       "ou": "",
       "citation": "Corriger les défauts MAJEURS de la relecture de version",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:209"
+      }
     },
     {
       "n": 2,
@@ -19,7 +22,10 @@
       "ou": "",
       "citation": "Chaque défaut, et chaque cas de « Cas voisins prouvés » s'il y en a, avec son test.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/common/knight-paladin-galerie-l293.spec.ts:26"
+      }
     },
     {
       "n": 3,
@@ -28,7 +34,10 @@
       "ou": "",
       "citation": "chaque cas de « Cas voisins prouvés » s'il y en a, avec son test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:200"
+      }
     },
     {
       "n": 4,
@@ -37,7 +46,10 @@
       "ou": "",
       "citation": "Ne touche pas aux mineurs.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "README.md:168"
+      }
     },
     {
       "n": 5,
@@ -46,7 +58,10 @@
       "ou": "",
       "citation": "Le plus petit changement qui corrige.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs"
+      }
     },
     {
       "n": 6,
@@ -55,7 +70,10 @@
       "ou": "",
       "citation": "Tests ciblés seulement.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Tenu, mais aucun fichier commité ne le prouve : seuls les tests des fichiers touchés ont été joués, jamais la suite entière."
+      }
     },
     {
       "n": 7,
@@ -64,7 +82,10 @@
       "ou": "",
       "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/raf.yaml:3394"
+      }
     },
     {
       "n": 8,
@@ -73,7 +94,10 @@
       "ou": "",
       "citation": "ses critères numérotés sont ceux de l'acceptation",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:74"
+      }
     },
     {
       "n": 9,
@@ -82,7 +106,10 @@
       "ou": "",
       "citation": "ses voisins sont à traiter ou à laisser avec la raison",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche du lot ne liste aucun voisin ; celui de la relecture de version est traité au point 92."
+      }
     },
     {
       "n": 10,
@@ -91,7 +118,10 @@
       "ou": "",
       "citation": "la recommandation de chacune de ses questions vaut décision du lead",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche du lot ne pose aucune question."
+      }
     },
     {
       "n": 11,
@@ -100,7 +130,10 @@
       "ou": "",
       "citation": "les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/common/knight-paladin-galerie-l293.spec.ts"
+      }
     },
     {
       "n": 12,
@@ -109,7 +142,10 @@
       "ou": "",
       "citation": "citée dans le test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/common/knight-paladin-galerie-l293.spec.ts"
+      }
     },
     {
       "n": 13,
@@ -118,7 +154,10 @@
       "ou": "",
       "citation": "la donnée de ce qui est montré doit se voir",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/nouveautes/captures/l293-knight-paladin-bureau.png"
+      }
     },
     {
       "n": 14,
@@ -127,7 +166,10 @@
       "ou": "",
       "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : les captures viennent de l'application lancée sur le seed du dépôt et le vrai wiki, sans sonde ni donnée fabriquée."
+      }
     },
     {
       "n": 15,
@@ -136,7 +178,10 @@
       "ou": "",
       "citation": "aucun état déduit d'un texte libre par motif",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "scripts/medias-morts.mjs:155"
+      }
     },
     {
       "n": 16,
@@ -145,7 +190,10 @@
       "ou": "",
       "citation": "lire un champ fixe, sinon dire inconnu",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:106"
+      }
     },
     {
       "n": 17,
@@ -154,7 +202,10 @@
       "ou": "",
       "citation": "relire l'état juste avant d'écrire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun code de ce run ne lit un état pour l'écrire ensuite."
+      }
     },
     {
       "n": 18,
@@ -163,7 +214,10 @@
       "ou": "",
       "citation": "jouer la commande que chaque message conseille",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run n'ajoute aucun message qui conseille une commande."
+      }
     },
     {
       "n": 19,
@@ -172,7 +226,10 @@
       "ou": "",
       "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manquait, rien n'a été contourné."
+      }
     },
     {
       "n": 20,
@@ -181,7 +238,10 @@
       "ou": "",
       "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manque, donc pas de ligne DÉCISION-LEAD."
+      }
     },
     {
       "n": 21,
@@ -190,7 +250,10 @@
       "ou": "",
       "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run n'annonce aucune durée et n'a donc fait aucune preuve de durée."
+      }
     },
     {
       "n": 22,
@@ -199,7 +262,10 @@
       "ou": "",
       "citation": "une seule version de node",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run n'annonce aucune durée et n'a donc fait aucune preuve de durée."
+      }
     },
     {
       "n": 23,
@@ -208,7 +274,10 @@
       "ou": "",
       "citation": "sans charge fabriquée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run n'annonce aucune durée et n'a donc fait aucune preuve de durée."
+      }
     },
     {
       "n": 24,
@@ -217,7 +286,10 @@
       "ou": "",
       "citation": "en 15 min au plus au total",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run n'annonce aucune durée et n'a donc fait aucune preuve de durée."
+      }
     },
     {
       "n": 25,
@@ -226,7 +298,10 @@
       "ou": "",
       "citation": "écris la charge à côté du chiffre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run n'annonce aucune durée et n'a donc fait aucune preuve de durée."
+      }
     },
     {
       "n": 26,
@@ -235,7 +310,10 @@
       "ou": "",
       "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Tenu, mais aucun fichier commité ne le prouve : seuls les tests dont le code avait changé ont été rejoués."
+      }
     },
     {
       "n": 27,
@@ -244,7 +322,10 @@
       "ou": "",
       "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Tenu, mais aucun fichier commité ne le prouve : la suite entière n'a pas été jouée dans la session."
+      }
     },
     {
       "n": 28,
@@ -253,7 +334,10 @@
       "ou": "",
       "citation": "ni par la relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Aucun fichier commité ne le prouve : la consigne a été donnée au sous-agent, dont le compte rendu ne cite que des tests ciblés."
+      }
     },
     {
       "n": 29,
@@ -262,7 +346,10 @@
       "ou": "",
       "citation": "pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Tenu, mais aucun fichier commité ne le prouve : lanceur e2e, medias-morts, liens, wiki-image, galerie du Knight Paladin, nouveautes-data et plan-data."
+      }
     },
     {
       "n": 30,
@@ -271,7 +358,10 @@
       "ou": "",
       "citation": "une suite entière seulement pour comprendre un rouge de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun rouge de la porte à comprendre, la suite entière n'a pas été jouée."
+      }
     },
     {
       "n": 31,
@@ -280,7 +370,10 @@
       "ou": "",
       "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Contrôle fait à la lecture du diff, sans fichier qui le prouve ; son résultat est donné aux points 32 à 45."
+      }
     },
     {
       "n": 32,
@@ -289,7 +382,10 @@
       "ou": "",
       "citation": "Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:209"
+      }
     },
     {
       "n": 33,
@@ -298,7 +394,10 @@
       "ou": "",
       "citation": "vérifier que les résultats attendus suivent le nombre réel de parts",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:123"
+      }
     },
     {
       "n": 34,
@@ -307,7 +406,10 @@
       "ou": "",
       "citation": "Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/common/knight-paladin-galerie-l293.spec.ts:26"
+      }
     },
     {
       "n": 35,
@@ -316,7 +418,10 @@
       "ou": "",
       "citation": "simuler pollGithubCi de cadence avec ce run rouge sur le sha livré et lire le verdict",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Simulation non faite : ce run n'écrit rien sur le blocage de la livraison. L'en-tête de medias-morts.yml (l. 4-5), faux selon la relecture de version, est classé « à suivre » : mineur ancien laissé."
+      }
     },
     {
       "n": 36,
@@ -325,7 +430,10 @@
       "ou": "",
       "citation": "relire l'en-tête du module",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/modules/wiki-image/fandom-lookup.ts:86"
+      }
     },
     {
       "n": 37,
@@ -334,7 +442,10 @@
       "ou": "",
       "citation": "le README du service",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Rien à corriger pour ce run : le README ne décrit pas les titres « File:… ». README.md:168 (aria-current, L294) reste faux : mineur ancien laissé."
+      }
     },
     {
       "n": 38,
@@ -343,7 +454,10 @@
       "ou": "",
       "citation": "la description OpenAPI concernés et corriger les phrases fausses",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le dépôt n'a pas de fichier de description OpenAPI."
+      }
     },
     {
       "n": 39,
@@ -352,7 +466,10 @@
       "ou": "",
       "citation": "Pour chaque règle jugée par un test, nommer quand ce test tourne (porte, report du moteur, CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:39"
+      }
     },
     {
       "n": 40,
@@ -361,7 +478,10 @@
       "ou": "",
       "citation": "vérifier qu'il tourne avant l'arrivée sur main",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml:39"
+      }
     },
     {
       "n": 41,
@@ -370,7 +490,10 @@
       "ou": "",
       "citation": "déplacer une fonction de ce script dans un module voisin et vérifier que le test reste vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run ne fige aucun test sur un commit ancien."
+      }
     },
     {
       "n": 42,
@@ -379,7 +502,10 @@
       "ou": "",
       "citation": "Tester le SHA courant, court puis complet, comme référence de départ",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:394"
+      }
     },
     {
       "n": 43,
@@ -388,7 +514,10 @@
       "ou": "",
       "citation": "vérifier que le workflow refuse de comparer un commit à lui-même",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/ci-frontend-checks.test.mjs:412"
+      }
     },
     {
       "n": 44,
@@ -397,7 +526,10 @@
       "ou": "",
       "citation": "Après avoir retiré une étape de la CI, chercher « la CI » et le nom de l'outil dans tests/ et docs/",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run ne retire aucune étape de la CI."
+      }
     },
     {
       "n": 45,
@@ -406,7 +538,10 @@
       "ou": "",
       "citation": "corriger chaque phrase devenue fausse",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ce run ne retire aucune étape de la CI."
+      }
     },
     {
       "n": 46,
@@ -415,7 +550,10 @@
       "ou": "",
       "citation": "lance un sous-agent neuf (outil Agent, general-purpose)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Relecture faite par un sous-agent neuf ; pas de fichier commité qui la prouve, son résultat est dans le message du dernier commit."
+      }
     },
     {
       "n": 47,
@@ -424,7 +562,10 @@
       "ou": "",
       "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Fait dans la consigne du sous-agent, qui n'est pas un fichier commité."
+      }
     },
     {
       "n": 48,
@@ -433,7 +574,10 @@
       "ou": "",
       "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Demandé au sous-agent et rendu dans son compte rendu, qui n'est pas un fichier commité."
+      }
     },
     {
       "n": 49,
@@ -442,7 +586,10 @@
       "ou": "",
       "citation": "rend chaque défaut avec une commande qui le montre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Demandé au sous-agent et rendu dans son compte rendu, qui n'est pas un fichier commité."
+      }
     },
     {
       "n": 50,
@@ -451,7 +598,10 @@
       "ou": "",
       "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/modules/wiki-image/wiki-image-panne-l238.spec.ts:76"
+      }
     },
     {
       "n": 51,
@@ -460,7 +610,10 @@
       "ou": "",
       "citation": "avec un test vu rouge puis vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Fait pour le fichier « File:… » absent (rouge puis vert : backend/src/modules/wiki-image/wiki-image-panne-l238.spec.ts:76 et frontend/scripts/medias-morts.test.mjs:124). Pas pour le texte de la Nouveauté, qui citait une épée non visible sur la première image : corrigé, mais aucun test ne compare un texte à une image. Trois défauts antérieurs laissés."
+      }
     },
     {
       "n": 52,
@@ -469,7 +622,10 @@
       "ou": "",
       "citation": "les mineurs anciens restent laissés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/carte.md:301"
+      }
     },
     {
       "n": 53,
@@ -478,7 +634,10 @@
       "ou": "",
       "citation": "une seule relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Tenu, une seule relecture ; aucun fichier commité ne le prouve."
+      }
     },
     {
       "n": 54,
@@ -487,7 +646,10 @@
       "ou": "",
       "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Fait dans le message du dernier commit, celui de ce contrat, qu'aucun fichier commité ne peut citer."
+      }
     },
     {
       "n": 55,
@@ -496,7 +658,10 @@
       "ou": "",
       "citation": "Vidéo Astartes supprimée de YouTube",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/seed/videos.json:98"
+      }
     },
     {
       "n": 56,
@@ -505,7 +670,10 @@
       "ou": "",
       "citation": "trois images vides (Le Warp,\n  Tyranides, Knight Paladin) : les remplacer",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/faction-detail/faction-detail.component.ts:26"
+      }
     },
     {
       "n": 57,
@@ -514,7 +682,10 @@
       "ou": "",
       "citation": "voir seul le prochain média\n  mort",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".github/workflows/medias-morts.yml:10"
+      }
     },
     {
       "n": 58,
@@ -523,7 +694,10 @@
       "ou": "Critère 1",
       "citation": "Aucune page ne propose la vidéo supprimée.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/common/videos-retirees-l232.spec.ts:55"
+      }
     },
     {
       "n": 59,
@@ -532,7 +706,10 @@
       "ou": "Critère 1",
       "citation": "une vidéo publiée par l'ayant droit (chaîne officielle Warhammer) ou déjà au catalogue",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/seed/videos.json:98"
+      }
     },
     {
       "n": 60,
@@ -541,7 +718,10 @@
       "ou": "Critère 1",
       "citation": "dont oEmbed répond 200 le jour du lot",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Vérifié en ligne le 2026-12-31 (oEmbed : AEGP8Vi6_k4 -> 200), cité dans le message du commit 657632fee6 ; pas de fichier commité."
+      }
     },
     {
       "n": 61,
@@ -550,7 +730,10 @@
       "ou": "Critère 1",
       "citation": "titre, auteur et description correspondent à la nouvelle vidéo",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/seed/videos.json:98"
+      }
     },
     {
       "n": 62,
@@ -559,7 +742,10 @@
       "ou": "Critère 1",
       "citation": "Les autres occurrences de l'identifiant (seed, tests, attentes QA) suivent.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/qa/expectations.md:45"
+      }
     },
     {
       "n": 63,
@@ -568,7 +754,10 @@
       "ou": "Critère 2",
       "citation": "Les trois images s'affichent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/nouveautes/captures/l293-warp-1440.png"
+      }
     },
     {
       "n": 64,
@@ -577,7 +766,10 @@
       "ou": "Critère 2",
       "citation": "requête corrigée dont la réponse réelle est citée dans le commit",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Fait dans les messages des commits 2a858af503 (Tyranides, Le Warp, image de tête du Knight Paladin) et 657632fee6 (galerie du Knight Paladin), pas dans un fichier."
+      }
     },
     {
       "n": 65,
@@ -586,7 +778,10 @@
       "ou": "Critère 2",
       "citation": "image regardée (elle montre bien le sujet)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/nouveautes/captures/l293-knight-paladin-telephone.png"
+      }
     },
     {
       "n": 66,
@@ -595,7 +790,10 @@
       "ou": "Critère 2",
       "citation": "Les 15 cartes de /lore/concepts gardent 15 images distinctes.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/lore-concepts/concepts-images-l198.spec.ts:28"
+      }
     },
     {
       "n": 67,
@@ -604,7 +802,10 @@
       "ou": "Critère 3",
       "citation": "Sans image, le bouton ⛶ n'est pas affiché.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/agrandir-sans-image-l293.spec.ts"
+      }
     },
     {
       "n": 68,
@@ -613,7 +814,10 @@
       "ou": "Critère 3",
       "citation": "Test rouge puis vert.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/agrandir-sans-image-l293.spec.ts"
+      }
     },
     {
       "n": 69,
@@ -622,7 +826,10 @@
       "ou": "Critère 4",
       "citation": "Un contrôle `scripts/medias-morts.*` lit le catalogue du dépôt (vidéos du seed, requêtes d'image)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:233"
+      }
     },
     {
       "n": 70,
@@ -631,7 +838,10 @@
       "ou": "Critère 4",
       "citation": "dit chaque vidéo supprimée ou privée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:74"
+      }
     },
     {
       "n": 71,
@@ -640,7 +850,10 @@
       "ou": "Critère 4",
       "citation": "chaque image nulle",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:117"
+      }
     },
     {
       "n": 72,
@@ -649,7 +862,10 @@
       "ou": "Critère 4",
       "citation": "code 1 s'il y en a",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:201"
+      }
     },
     {
       "n": 73,
@@ -658,7 +874,10 @@
       "ou": "Critère 4",
       "citation": "Une panne réseau ou un refus de débit se dit « non vérifié », jamais « mort ».",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:84"
+      }
     },
     {
       "n": 74,
@@ -667,7 +886,10 @@
       "ou": "Critère 4",
       "citation": "un refus de débit se dit « non vérifié », jamais « mort »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:81"
+      }
     },
     {
       "n": 75,
@@ -676,7 +898,10 @@
       "ou": "Critère 4",
       "citation": "Il est joué une fois par semaine par GitHub Actions",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:273"
+      }
     },
     {
       "n": 76,
@@ -685,7 +910,10 @@
       "ou": "Critère 4",
       "citation": "hors de la porte (la porte ne dépend pas du réseau)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:273"
+      }
     },
     {
       "n": 77,
@@ -694,7 +922,10 @@
       "ou": "Critère 4",
       "citation": "Test sur des réponses enregistrées",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs"
+      }
     },
     {
       "n": 78,
@@ -703,7 +934,10 @@
       "ou": "Critère 4",
       "citation": "vivante",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:74"
+      }
     },
     {
       "n": 79,
@@ -712,7 +946,10 @@
       "ou": "Critère 4",
       "citation": "vivante, supprimée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:74"
+      }
     },
     {
       "n": 80,
@@ -721,7 +958,10 @@
       "ou": "Critère 4",
       "citation": "supprimée, privée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:74"
+      }
     },
     {
       "n": 81,
@@ -730,7 +970,10 @@
       "ou": "Critère 4",
       "citation": "privée, panne",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:80"
+      }
     },
     {
       "n": 82,
@@ -739,7 +982,10 @@
       "ou": "Critère 4",
       "citation": "panne, image nulle",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/medias-morts.test.mjs:117"
+      }
     },
     {
       "n": 83,
@@ -748,7 +994,10 @@
       "ou": "Critère 5",
       "citation": "Rejoué sur la vraie source avant de rendre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Fait en partie : vidéos et requêtes « File:… » rejouées le 2026-12-31 ; le passage complet des images (environ 41 min) date du 30-12 et n'a pas été rejoué après les corrections de ce run."
+      }
     },
     {
       "n": 84,
@@ -757,7 +1006,10 @@
       "ou": "Critère 5",
       "citation": "sortie citée dans le commit",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sorties citées dans les messages des commits 2a858af503 (passage complet du 30-12) et 657632fee6 (vidéos du 31-12), pas dans un fichier."
+      }
     },
     {
       "n": 85,
@@ -766,7 +1018,10 @@
       "ou": "Hors périmètre",
       "citation": "Hors périmètre : L294 (onglets d'unité)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Hors périmètre, respecté : ce run ne touche pas aux onglets d'unité."
+      }
     },
     {
       "n": 86,
@@ -775,7 +1030,10 @@
       "ou": "Hors périmètre",
       "citation": "L295 (actualités)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Hors périmètre, respecté : ce run ne touche pas aux actualités."
+      }
     },
     {
       "n": 87,
@@ -784,7 +1042,10 @@
       "ou": "Hors périmètre",
       "citation": "refonte du service wiki-image",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Hors périmètre, respecté : pas de refonte ; seule une garde de quelques lignes pour les titres « File:… » absents est ajoutée à fandom-lookup.ts."
+      }
     },
     {
       "n": 88,
@@ -793,7 +1054,10 @@
       "ou": "Second avis Codex, DÉFAUT 1",
       "citation": "lancer les contrôles complets sur quatre cœurs, le test tue une part de trois fichiers mais exige un seul fichier rouge.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:209"
+      }
     },
     {
       "n": 89,
@@ -802,7 +1066,10 @@
       "ou": "Second avis Codex, DÉFAUT 2",
       "citation": "ouvrir la fiche Knight Paladin et parcourir son iconographie, qui attribue au Paladin les illustrations du [Warden, du Gallant et du Crusader]",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/seed/god-machines.json:130"
+      }
     },
     {
       "n": 90,
@@ -811,7 +1078,10 @@
       "ou": "Rejeu des preuves Codex, VERDICT",
       "citation": "reproduire chacun par un test avant de corriger",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "backend/src/common/knight-paladin-galerie-l293.spec.ts:26"
+      }
     },
     {
       "n": 91,
@@ -820,7 +1090,10 @@
       "ou": "Rejeu des preuves Codex, VERDICT",
       "citation": "un défaut hors lot ou antérieur se dit avec la preuve, sans le corriger ici",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/carte.md:301"
+      }
     },
     {
       "n": 92,
@@ -829,7 +1102,10 @@
       "ou": "Cas voisins prouvés, DÉFAUT voisin 1",
       "citation": "lancer les contrôles sur huit cœurs, le test de nettoyage d’une part morte exige un seul fichier rouge alors que la part en contient deux",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:200"
+      }
     },
     {
       "n": 93,
@@ -838,7 +1114,10 @@
       "ou": "Première relecture, Piège",
       "citation": "les lancer depuis `frontend/` ou `backend/`",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Tenu, mais aucun fichier commité ne le prouve : Vitest lancé depuis frontend/ et backend/."
+      }
     },
     {
       "n": 94,
@@ -847,7 +1126,10 @@
       "ou": "Second avis Codex, Piège",
       "citation": "les tests d’intégration de L299 supposent trois parts même lorsque Node détecte moins de douze cœurs",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/e2e-parallele.test.mjs:123"
+      }
     }
   ],
   "alertes": []
