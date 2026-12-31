@@ -27,7 +27,8 @@ deliver:
 # dans UN groupe de processus, tués ensemble par le programme.
 porte:
   # Un test de la porte lit le plan (plan publié / page Plan) : verify --gate rejoue sous des commits de plan seuls (cadence L450, 30-10).
-  gate: { readsPlan: true }
+  # refs : la construction compare l'analyse à origin/main ; la copie de l'hôte de porte ne la connaît que si elle est déclarée ici (porte rouge le 31-12).
+  gate: { readsPlan: true, refs: [origin/main] }
   # Porte de tests de la vague (L203), jouée en entier à la livraison (pendant un run : run.fastGate, plus bas) : la CI « Contrôles frontend » a été rouge
   # 4 fois du 18 au 23-10 faute que la vague lance la suite. Commandes vérifiées vertes sur main le 25-10 :
   # backend 121 tests, frontend 1041 tests. Les `*.e2e.spec.ts` (Chromium + dist) sont exclus : sous la charge de
