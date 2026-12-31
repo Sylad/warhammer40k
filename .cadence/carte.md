@@ -300,6 +300,9 @@
   Fichier absent du wiki : aucune image, jamais la recherche libre (`fandom-lookup.ts`), donc « image nulle » au contrôle du lundi.
   Même défaut encore présent, non traité : galeries du Knight Errant et du Knight Castellan (symbole de la Garde, icône de faction).
 - Une vidéo morte : `IDS_RETIRES` (`backend/src/common/videos-retirees.ts`), puis la fiche du seed.
+- L301 : une Nouveauté qui dit « avant » décrit ce que la PROD servait (API publique, dernière entrée de son `nouveautes.json`), pas
+  un commit de `main` : poussé n'est pas livré. Le 31-12 la prod en était au 09-12, et la galerie du Knight Paladin y était absente
+  (quatre requêtes sans image), jamais Warden / Gallant / Crusader. Garde : cas L301 de `nouveautes-data.spec.ts`.
 - Le ⛶ de Concepts, Panthéon du Chaos (dieux et démons notables) et Civils n'existe que si l'image est là : elle est
   demandée au chargement de la page, jamais au clic (`agrandir-sans-image-l293.spec.ts`).
 

@@ -133,6 +133,18 @@ describe('données des Nouveautés (public/nouveautes-data) — L23', () => {
     expect(body).not.toMatch(/1–24 sur \d+/);
   });
 
+  // L301 — ce que la prod servait le 2026-12-31 (dernière Nouveauté en ligne : 2026-12-09), lu sur
+  // https://warhammer.sladoire.dev : /api/lore/god-machines donne à knight-paladin les galleryQueries « Imperial Knight
+  // Paladin », « Imperial Knight Walker », « Knight House Imperial » et « Adeptus Mechanicus Knight », et
+  // /api/wiki-image?q=… répond imageUrl: null à chacune. Sans image, la fiche n'affiche pas la section « Iconographie ».
+  // Les requêtes « Knight Warden », « Knight Gallant » et « Knight Crusader » n'ont jamais été mises en ligne.
+  it('L301 : la Nouveauté du Knight Paladin dit ce que le visiteur voyait avant (galerie absente), pas une version jamais mise en ligne', () => {
+    const entries: (Entry & { html: string })[] = JSON.parse(readFileSync(JSON_FILE, 'utf8')).entries;
+    const html = entries.find((e) => e.slug.startsWith('2026-12-31-knight-paladin'))!.html;
+    expect(html).not.toMatch(/Warden|Gallant|Crusader/);
+    expect(html).toMatch(/section «\u202fIconographie\u202f» manquait/);
+  });
+
   it('guillemets français tenus par une espace fine insécable (U+202F)', () => {
     for (const f of mdFiles()) {
       const src = readFileSync(join(ENTRIES, f), 'utf8');
