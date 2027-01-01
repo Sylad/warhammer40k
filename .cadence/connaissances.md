@@ -9,3 +9,4 @@
 - `playedDry` saute `Plan.save()` et donc `plan.onWrite`. Seule une clôture sur un plan temporaire permet de vérifier son annulation effective. (VERSION, 2026-12-31)
 - `motifEchec` de cadence privilégie une ligne commençant par `Error` avant la première ligne non vide de stderr. (L306, 2027-01-01)
 - Le second clic désactive une catégorie de la Galerie, contrairement aux puces à choix unique des Vidéos. (L300, 2027-01-01)
+- les `node_modules` de la copie de revue pointent vers main, avec jsdom 25 alors que le verrou de L229 exige jsdom 31. (L229, 2027-01-01)
