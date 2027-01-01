@@ -3538,11 +3538,14 @@ lots:
     finished: 2026-12-31
   - id: L306
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2026-12-31
     notes:
       - { date: 2026-12-31, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-VERSION.md" }
+    review: { date: 2027-01-01, verdict: "conforme : revue auto 4e8437e0c6e427829eeb65eacb4017a569e33bba (.cadence/revues/warhammer40k-L306.md), reporté sur main 49b76fde", commit: 49b76fdecf623f2bfe88b4301d1d04fa218da553, time: "16:02", instant: "2027-01-01T15:02:10.419Z" }
+    started: 2027-01-01
+    finished: 2027-01-01
   - id: L307
     title: "Mise à jour mensuelle des technos et dépendances (D-1 du registre parent) : versions mineures et correctifs, majeures proposées à part ; noter chaque régression trouvée et sa correction"
     status: todo
