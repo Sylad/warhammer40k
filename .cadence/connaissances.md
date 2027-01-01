@@ -8,3 +8,4 @@
 - `playedDry` de Cadence permet de tester les clôtures successives en mémoire sans enregistrer le plan. (VERSION, 2026-12-31)
 - `playedDry` saute `Plan.save()` et donc `plan.onWrite`. Seule une clôture sur un plan temporaire permet de vérifier son annulation effective. (VERSION, 2026-12-31)
 - `motifEchec` de cadence privilégie une ligne commençant par `Error` avant la première ligne non vide de stderr. (L306, 2027-01-01)
+- Le second clic désactive une catégorie de la Galerie, contrairement aux puces à choix unique des Vidéos. (L300, 2027-01-01)
