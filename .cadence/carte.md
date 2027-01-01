@@ -252,7 +252,7 @@
 - Trois acceptations (galerie-filtres-l49, unit-detail-datasheet-e2e-l120, videos-ouvrir-l47) échouent sans `dist`, les autres
   e2e se sautent : ces trois rouges seuls à la porte = `porte.build` arrêtée avant le build, pas un défaut d'écran.
 - La porte de livraison est seule à jouer tous les e2e : sans Chromium sur la machine, elle est rouge (cache partagé vidé par un autre projet ;
-  réparation : « Pièges connus » de `CLAUDE.md`, « Executable doesn't exist »).
+  réparation : `docs/guide/pieges.md`, « Executable doesn't exist »).
 
 ## CI — analyse statique (L289)
 
@@ -379,3 +379,10 @@
 - Relecture par un sous-agent neuf, avec la demande et le diff : 2 défauts, corrigés (résumés de Boltgun 2 et Mechanicus II jugés
   « justes » alors que leur page ne parle d'aucune campagne ; test vu rouge puis vert). Laissé, antérieur à L295 : la bascule de
   `repartirJeux` ne lit pas « 1er janvier 2027 » (écrire « 1 janvier 2027 » dans `jeux.json`, ou corriger l'expression).
+
+## Guide de session (L300)
+
+- `CLAUDE.md` (lu à chaque session, moins de 15 000 octets) porte les règles ; `docs/guide/` leur détail, page par sujet. Table des
+  sections déplacées et commande de contrôle : `docs/guide/README.md`.
+- Garde : `frontend/scripts/guide.test.mjs` (taille, liens et ancres, chaque page du guide liée, aucun import `@fichier` qui
+  rechargerait une page à chaque session).

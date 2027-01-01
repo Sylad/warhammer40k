@@ -2,7 +2,7 @@
  * L276 — `net::ERR_NETWORK_CHANGED` pendant une navigation de test : la page est rechargée.
  *
  * Chromium abandonne ses requêtes en cours, même vers 127.0.0.1, quand une adresse d'interface change sur la machine
- * (pod k3s créé ou détruit : `veth…` sur `cni0`, adresse IPv6 réannoncée ; relevés du 30-11 et du 02-12 du CLAUDE.md).
+ * (pod k3s créé ou détruit : `veth…` sur `cni0`, adresse IPv6 réannoncée ; relevés du 30-11 et du 02-12, docs/guide/pieges.md).
  * Si cela tombe sur `main-*.js`, `polyfills-*.js` ou un morceau préchargé, l'application ne démarre pas : `<app-root>`
  * reste vide et le test expire sur sa première attente (`main h1`), sans rapport avec le code. Porte du 02-12 :
  * densite-pilotes-l40 rouge, rejoué seul rouge aussi (main, polyfills et un morceau en ERR_NETWORK_CHANGED).
