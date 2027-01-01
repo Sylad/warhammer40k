@@ -23,7 +23,7 @@ nouvelle s'écrit ici en une ligne, son récit dans la page.
 
 ## Commandes
 
-- `npm run dev:backend` (:3001, préfixe `/api`) ; `npm run dev:frontend` (:4201). Le contenu se lit dans `backend/seed/`, rien à copier.
+- `npm run dev:backend` (:3001, préfixe `/api`) ; `npm run dev:frontend` (:4201), à la racine. Le contenu se lit dans `backend/seed/`, rien à copier.
 - Livraison : push sur `main` → `build.yml` pousse les images → `cadence deliver` (`scripts/deploy.sh`, ArgoCD, contrôles).
 - Node 22 (`.nvmrc`), Vitest 4 au front et au back. Env : `backend/.env` (`ANTHROPIC_API_KEY`, `APP_PIN`, `DEMO_FORCED_HOSTS`…).
 
@@ -63,7 +63,7 @@ nouvelle s'écrit ici en une ligne, son récit dans la page.
   `[ariaCurrentWhenActive]="true"`. Une nouvelle fiche : `title:` sur sa route + `namedPage` sur son flux.
 - Un seuil de la barre se pose aux DEUX endroits : media query en em et classe `:host(.barre-…)` en rem (`seuils-barre.ts`).
 - Le logo cède la place, jamais les boutons. Le premier élément focalisable reste « Aller au contenu ».
-- Après tout changement de la barre : `ng build`, puis `npx vitest run src/app/layout/main-layout/topbar.e2e.spec.ts` (hors de la porte).
+- Après tout changement de la barre : `cd frontend && npm run build`, puis `npx vitest run src/app/layout/main-layout/topbar.e2e.spec.ts` (hors de la porte).
 
 ## Frontend : accessibilité et lisibilité
 
@@ -111,7 +111,7 @@ nouvelle s'écrit ici en une ligne, son récit dans la page.
 - **Lore avant règles** (préférence de Sylvain) : Primarques, scènes épiques ; ni statlines, ni images d'armes (icônes texte ; exception Anaris),
   ni poses produit. Requêtes d'image orientées personnage ou scène.
 - Lore feed et chroniques statiques : ne JAMAIS appeler Claude pour des phrases d'ambiance.
-- Jeux vidéo : jamais de date devinée (`null` → « Date non communiquée »). Jeu sorti : le passer de `aVenir` à `existants`, sources en ligne, `verifieLe`.
+- Jeux vidéo : jamais de date devinée (`null` → « Date non communiquée »). Jeu sorti : le passer de `aVenir` à `existants`, sources en ligne ; `verifieLe` est une copie de `revueLe`.
 - Une seule date de revue : `veille.json` → `revueLe`. Chaque fait daté porte une `source` https et `consulteLe` ; puis `cd frontend && npm run veille`. Méthode : `docs/veille/README.md`.
 - Aucune image de veille sans validation de Sylvain.
 - Sources de lore, dans l'ordre : Omnis Bibliotheca (FR), Lexicanum, Fluff Bible, 2d4chan, Fandom (images seulement).
@@ -120,23 +120,23 @@ nouvelle s'écrit ici en une ligne, son récit dans la page.
 
 ## Liens
 
-- `npm run liens` : tout lien construit sur un segment calculé se déclare dans `DATA_LINKS`, `SELF_LINKS` ou `COVERED`.
+- `cd frontend && npm run liens` : tout lien construit sur un segment calculé se déclare dans `DATA_LINKS`, `SELF_LINKS` ou `COVERED`.
 - Pas d'ancre nue `href="#x"` : `sectionAnchor`, ou `[routerLink]="[]" [fragment]`.
 - Une URL des données est une URL seule, son libellé dans un champ voisin.
-- `npm run liens:externes` : à la demande, jamais en CI ; 403/429 = invérifiable, pas mort.
+- `cd frontend && npm run liens:externes` : à la demande, jamais en CI ; 403/429 = invérifiable, pas mort.
 
 ## Nouveautés et plan publié
 
 - Chaque lot visible a son entrée dans `docs/nouveautes/` (texte pour le visiteur, « … » avec U+202F, au moins une capture ; téléphone à
   390 px, jamais plus de 6:1). Puis `cd frontend && npm run news` ; commiter `frontend/public/nouveautes-data/`.
-- La Nouveauté est rédigée AVANT de clore le lot, sinon `npm run plan` échoue et la clôture est annulée.
-- Après toute commande `raf` sur un lot visible ou toute Nouveauté : `npm run news` puis `npm run plan`, et `plan.json` dans le même commit.
+- La Nouveauté est rédigée AVANT de clore le lot, sinon `cd frontend && npm run plan` échoue et la clôture est annulée.
+- Après toute commande `raf` sur un lot visible ou toute Nouveauté : `cd frontend && npm run news`, puis `cd frontend && npm run plan`, et `plan.json` dans le même commit.
 - `public:` d'un lot : texte pour le visiteur, 80 caractères au plus, ni chemin, ni fichier, ni identifiant de lot, ni vocabulaire de sécurité.
   Les notes, verdicts et titres bruts ne sortent jamais.
 
 ## Tests et porte
 
-- Un test va dans le fichier du module touché ; composants : `src/testing/angular-testbed.ts` (JIT : `@ViewChild`, pas `viewChild()`).
+- Tests de composants : `src/testing/angular-testbed.ts` (JIT : `@ViewChild`, pas `viewChild()`).
 - `matchMedia` sous jsdom : `vi.stubGlobal`, pas `vi.spyOn`.
 - Pendant un run : `node scripts/porte-rapide.mjs <fichiers>`. La suite entière et les e2e se jouent à la livraison (`cadence verify --gate`) :
   jouer à la main les e2e de l'écran modifié.

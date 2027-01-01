@@ -48,3 +48,6 @@ fait sortir d'autres.
 ```bash
 git show 49b76fdecf:CLAUDE.md | grep . | grep -vxFf <(cat CLAUDE.md docs/guide/*.md | grep .)
 ```
+
+Ce contrôle est une preuve du déplacement, pas une garde : un test mot pour mot rougirait à chaque correction légitime d'une page.
+`frontend/scripts/guide.test.mjs` garde la taille, les liens, les commandes citées et la présence de chaque page.

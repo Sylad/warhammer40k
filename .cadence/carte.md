@@ -384,5 +384,5 @@
 
 - `CLAUDE.md` (lu à chaque session, moins de 15 000 octets) porte les règles ; `docs/guide/` leur détail, page par sujet. Table des
   sections déplacées et commande de contrôle : `docs/guide/README.md`.
-- Garde : `frontend/scripts/guide.test.mjs` (taille, liens et ancres, chaque page du guide liée, aucun import `@fichier` qui
+- Garde : `frontend/scripts/guide.test.mjs` (taille, liens et ancres, `npm run` cités, chaque page liée, aucun import `@fichier` qui
   rechargerait une page à chaque session).

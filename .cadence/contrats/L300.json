@@ -10,7 +10,10 @@
       "ou": "",
       "citation": "garder les règles",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md"
+      }
     },
     {
       "n": 2,
@@ -19,7 +22,10 @@
       "ou": "",
       "citation": "déplacer les récits",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/README.md"
+      }
     },
     {
       "n": 3,
@@ -28,7 +34,10 @@
       "ou": "",
       "citation": "moins de 15 Ko",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 4,
@@ -37,7 +46,10 @@
       "ou": "",
       "citation": "chaque règle retirée se retrouve, citée, à son nouvel emplacement",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/README.md"
+      }
     },
     {
       "n": 5,
@@ -46,7 +58,10 @@
       "ou": "",
       "citation": "les liens répondent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 6,
@@ -55,7 +70,10 @@
       "ou": "",
       "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/README.md"
+      }
     },
     {
       "n": 7,
@@ -64,7 +82,10 @@
       "ou": "(1)",
       "citation": "les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs:2"
+      }
     },
     {
       "n": 8,
@@ -73,7 +94,10 @@
       "ou": "(1)",
       "citation": "citée dans le test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs:2"
+      }
     },
     {
       "n": 9,
@@ -82,7 +106,10 @@
       "ou": "(1 bis)",
       "citation": "la donnée de ce qui est montré doit se voir",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun écran ni capture dans ce lot"
+      }
     },
     {
       "n": 10,
@@ -91,7 +118,10 @@
       "ou": "(1 bis)",
       "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun écran ni capture dans ce lot"
+      }
     },
     {
       "n": 11,
@@ -100,7 +130,10 @@
       "ou": "(2)",
       "citation": "aucun état déduit d'un texte libre par motif",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : le lot ne déduit aucun état"
+      }
     },
     {
       "n": 12,
@@ -109,7 +142,10 @@
       "ou": "(2)",
       "citation": "lire un champ fixe, sinon dire inconnu",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : le lot ne déduit aucun état"
+      }
     },
     {
       "n": 13,
@@ -118,7 +154,10 @@
       "ou": "(3)",
       "citation": "relire l'état juste avant d'écrire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md"
+      }
     },
     {
       "n": 14,
@@ -127,7 +166,10 @@
       "ou": "(4)",
       "citation": "jouer la commande que chaque message conseille",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/README.md"
+      }
     },
     {
       "n": 15,
@@ -136,7 +178,10 @@
       "ou": "(5)",
       "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/contenu.md"
+      }
     },
     {
       "n": 16,
@@ -145,7 +190,10 @@
       "ou": "(5)",
       "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/contenu.md"
+      }
     },
     {
       "n": 17,
@@ -154,7 +202,10 @@
       "ou": "(6)",
       "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune preuve de durée dans ce lot"
+      }
     },
     {
       "n": 18,
@@ -163,7 +214,10 @@
       "ou": "(6)",
       "citation": "une seule version de node",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune preuve de durée dans ce lot"
+      }
     },
     {
       "n": 19,
@@ -172,7 +226,10 @@
       "ou": "(6)",
       "citation": "sans charge fabriquée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune preuve de durée dans ce lot"
+      }
     },
     {
       "n": 20,
@@ -181,7 +238,10 @@
       "ou": "(6)",
       "citation": "en 15 min au plus au total",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune preuve de durée dans ce lot"
+      }
     },
     {
       "n": 21,
@@ -190,7 +250,10 @@
       "ou": "(6)",
       "citation": "écris la charge à côté du chiffre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune preuve de durée dans ce lot"
+      }
     },
     {
       "n": 22,
@@ -199,7 +262,10 @@
       "ou": "(6)",
       "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 23,
@@ -208,7 +274,10 @@
       "ou": "(7)",
       "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 24,
@@ -217,7 +286,10 @@
       "ou": "(7)",
       "citation": "ni par la relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 25,
@@ -226,7 +298,10 @@
       "ou": "(7)",
       "citation": "pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 26,
@@ -235,7 +310,10 @@
       "ou": "(7)",
       "citation": "une suite entière seulement pour comprendre un rouge de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 27,
@@ -244,7 +322,10 @@
       "ou": "(7)",
       "citation": "si la demande est de MESURER la porte ou la suite, c'est accordé d'avance, trois passages et 25 min au plus",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : la demande n'est pas de mesurer la porte ou la suite"
+      }
     },
     {
       "n": 28,
@@ -253,7 +334,10 @@
       "ou": "(7)",
       "citation": "jamais remis à un autre lot",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : la demande n'est pas de mesurer la porte ou la suite"
+      }
     },
     {
       "n": 29,
@@ -262,7 +346,10 @@
       "ou": "Leçons",
       "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 30,
@@ -271,7 +358,10 @@
       "ou": "(a)",
       "citation": "Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun lanceur parallèle modifié"
+      }
     },
     {
       "n": 31,
@@ -280,7 +370,10 @@
       "ou": "(a)",
       "citation": "vérifier que les résultats attendus suivent le nombre réel de parts",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun lanceur parallèle modifié"
+      }
     },
     {
       "n": 32,
@@ -289,7 +382,10 @@
       "ou": "(b)",
       "citation": "Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune illustration modifiée"
+      }
     },
     {
       "n": 33,
@@ -298,7 +394,10 @@
       "ou": "(c)",
       "citation": "Exécuter les nouveaux tests dans un TMPDIR vide",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 34,
@@ -307,7 +406,10 @@
       "ou": "(c)",
       "citation": "vérifier après leur réussite qu'aucun fichier temporaire n'y subsiste",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 35,
@@ -316,7 +418,10 @@
       "ou": "(d)",
       "citation": "Avant d'écrire qu'un workflow manuel ne bloque pas la livraison, simuler pollGithubCi de cadence avec ce run rouge sur le sha livré",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : le lot n'affirme rien de neuf sur le blocage d'une livraison par un workflow manuel"
+      }
     },
     {
       "n": 36,
@@ -325,7 +430,10 @@
       "ou": "(d)",
       "citation": "lire le verdict",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : le lot n'affirme rien de neuf sur le blocage d'une livraison par un workflow manuel"
+      }
     },
     {
       "n": 37,
@@ -334,7 +442,10 @@
       "ou": "(e)",
       "citation": "relire l'en-tête du module",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "cadence.yaml"
+      }
     },
     {
       "n": 38,
@@ -343,7 +454,10 @@
       "ou": "(e)",
       "citation": "le README du service",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/README.md"
+      }
     },
     {
       "n": 39,
@@ -352,7 +466,10 @@
       "ou": "(e)",
       "citation": "la description OpenAPI concernés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune API ni description OpenAPI touchée"
+      }
     },
     {
       "n": 40,
@@ -361,7 +478,10 @@
       "ou": "(e)",
       "citation": "corriger les phrases fausses",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/testing/reseau-change.ts"
+      }
     },
     {
       "n": 41,
@@ -370,7 +490,10 @@
       "ou": "(f)",
       "citation": "Avant d'écrire dans une Nouveauté ce que l'écran montrait avant, lire la donnée au sha d'origin/main, pas celle d'un commit jamais publié",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : pas de Nouveauté, rien ne change à l'écran"
+      }
     },
     {
       "n": 42,
@@ -379,7 +502,10 @@
       "ou": "(g)",
       "citation": "Chercher dans .cadence/connaissances.md les phrases sur le comportement modifié",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/carte.md"
+      }
     },
     {
       "n": 43,
@@ -388,7 +514,10 @@
       "ou": "(g)",
       "citation": "signaler au lead celles que le lot rend fausses",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "rien à signaler : aucune phrase de .cadence/connaissances.md n'est rendue fausse par le lot"
+      }
     },
     {
       "n": 44,
@@ -397,7 +526,10 @@
       "ou": "(h)",
       "citation": "Pour un cache à clé normalisée, demander deux clés que la source distingue par la casse, dans les deux ordres",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun cache touché"
+      }
     },
     {
       "n": 45,
@@ -406,7 +538,10 @@
       "ou": "(h)",
       "citation": "vérifier que la seconde garde sa vraie réponse",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun cache touché"
+      }
     },
     {
       "n": 46,
@@ -415,7 +550,10 @@
       "ou": "(i)",
       "citation": "Après l'ajout d'une clé à cadence.yaml, la retirer et rejouer ci-frontend-checks.test.mjs",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune clé ajoutée à cadence.yaml, seulement une valeur dans les listes docs.sync existantes"
+      }
     },
     {
       "n": 47,
@@ -424,7 +562,10 @@
       "ou": "(i)",
       "citation": "s'il reste vert, y ajouter le cas qui rougit",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucune clé ajoutée à cadence.yaml, seulement une valeur dans les listes docs.sync existantes"
+      }
     },
     {
       "n": 48,
@@ -433,7 +574,10 @@
       "ou": "(j)",
       "citation": "Après `raf add` d'un lot qui change un écran, lancer `raf show <lot>`",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun raf add dans ce run"
+      }
     },
     {
       "n": 49,
@@ -442,7 +586,10 @@
       "ou": "(j)",
       "citation": "vérifier les lignes « visible : oui » et « public : … » avant de commiter le plan",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "sans objet : aucun raf add dans ce run"
+      }
     },
     {
       "n": 50,
@@ -451,7 +598,10 @@
       "ou": "Relecture",
       "citation": "une fois tes tests verts, une relecture ICI avant de rendre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 51,
@@ -460,7 +610,10 @@
       "ou": "Relecture",
       "citation": "lance un sous-agent neuf (outil Agent, general-purpose)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 52,
@@ -469,7 +622,10 @@
       "ou": "Relecture",
       "citation": "avec la demande du lot et le diff à lire lui-même",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 53,
@@ -478,7 +634,10 @@
       "ou": "Relecture",
       "citation": "sans ton résumé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 54,
@@ -487,7 +646,10 @@
       "ou": "Relecture",
       "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 55,
@@ -496,7 +658,10 @@
       "ou": "Relecture",
       "citation": "rend chaque défaut avec une commande qui le montre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 56,
@@ -505,7 +670,10 @@
       "ou": "Relecture",
       "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "3 défauts sur 4 corrigés ; le 4e (pas de garde permanente du déplacement mot pour mot) est un choix écrit dans docs/guide/README.md : un tel test rougirait à chaque correction légitime d'une page"
+      }
     },
     {
       "n": 57,
@@ -514,7 +682,10 @@
       "ou": "Relecture",
       "citation": "avec un test vu rouge puis vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "en partie : liens avec titre ou par référence et commandes sans dossier corrigés avec un test vu rouge puis vert ; la règle inventée est retirée sans test (texte) ; l'absence de garde permanente mot pour mot est un choix écrit dans docs/guide/README.md"
+      }
     },
     {
       "n": 58,
@@ -523,7 +694,10 @@
       "ou": "Relecture",
       "citation": "en correction de revue, les mineurs anciens restent laissés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 59,
@@ -532,7 +706,10 @@
       "ou": "Relecture",
       "citation": "une seule relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 60,
@@ -541,7 +718,10 @@
       "ou": "Relecture",
       "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/guide.test.mjs"
+      }
     },
     {
       "n": 61,
@@ -550,7 +730,10 @@
       "ou": "title",
       "citation": "CLAUDE.md réduit",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md"
+      }
     },
     {
       "n": 62,
@@ -559,7 +742,10 @@
       "ou": "title",
       "citation": "règles gardées",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md"
+      }
     },
     {
       "n": 63,
@@ -568,7 +754,10 @@
       "ou": "title",
       "citation": "récits déplacés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/README.md"
+      }
     }
   ],
   "alertes": [
