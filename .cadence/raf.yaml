@@ -2732,6 +2732,7 @@ lots:
       - { date: 2026-11-17, verdict: "conforme : 0 bloquant ; aucune majeure directe ; npm ci OK sous Node 20.20.2 / npm 10.8.2 ; backend 147 tests, frontend 1278 verts ; non vérifié : images Docker, CI", commit: d55db81a99117cfe706777caec7516555387e724 }
     notes:
       - { date: 2027-01-01, text: "rouvert (était done) : maintenance : porte rouge ou faille sans correctif automatique" }
+      - { date: 2027-01-01, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : ouvrir un lot pour eslint 10, la 9 étant en fin de support ? Recommandation : oui, avant les autres majeures, avec les bases figées de cadence analyse revues dans ce lot." }
   - id: L230
     title: "Node 20 → 22 LTS (fin de vie avril 2026) : Dockerfile backend et frontend, CI, engines ; build Docker et CI vertes — proposé par L229 le 17-11"
     status: done
