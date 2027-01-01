@@ -3567,11 +3567,14 @@ lots:
       - { date: 2027-01-01, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-L306.md" }
   - id: L309
     title: "Lot à part de l'arbitrage de L300 (.cadence/revues/warhammer40k-L300.md) : reprendre les 1 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2027-01-01
     notes:
       - { date: 2027-01-01, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-L300.md" }
+    review: { date: 2027-01-01, verdict: "conforme : revue auto 54700aa2e1d08db41dd28ca3ba85c0d999a8a0c8 (.cadence/revues/warhammer40k-L309.md), reporté sur main d9166684", commit: d91666846e29ff028e9bd14672a2c9db2d83e109, time: "19:43", instant: "2027-01-01T18:43:12.270Z" }
+    started: 2027-01-01
+    finished: 2027-01-01
   - id: L310
     title: "Lot à part de l'arbitrage de L229 (.cadence/decisions/warhammer40k-L229.txt) : ouvrir un lot pour eslint 10, la 9 étant en fin de support ? Recommandation : oui, avant les autres majeures, avec les bases figées de cadence analyse revues dans ce lot."
     status: todo
