@@ -3540,6 +3540,7 @@ lots:
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
     status: done
     estimate: 0.3
+    delivered: { date: 2027-01-01, sha: 1ae6c0c972ff2b2899f47e360705713e22b7bba1 }
     created: 2026-12-31
     notes:
       - { date: 2026-12-31, text: "défauts, scénarios et preuves rejouables : /home/sylvain_ladoire/projects/developpeur/.cadence/revues/warhammer40k-VERSION.md" }
