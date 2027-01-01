@@ -3486,6 +3486,7 @@ lots:
     title: "CLAUDE.md réduit : 69 Ko lus à chaque session (D-138 du registre parent), règles gardées, récits déplacés"
     status: done
     estimate: 0.3
+    delivered: { date: 2027-01-01, sha: 49cac21ebb942bf7a4e0ce942d7422e01cd8212e }
     created: 2026-12-31
     notes:
       - { date: 2027-01-01, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : 2d4chan.org ne répond plus (délai dépassé le 2027-01-01), or /about, README.md et HOW-IT-WORKS.md y mènent encore ; faut-il changer ces liens ? Recommandation : un lot visible à part, après un second essai depuis un autre réseau ; ici l'adresse est gardée telle quelle, avec ce relevé dans docs/guide/contenu.md." }
