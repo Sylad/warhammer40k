@@ -1,6 +1,7 @@
 // Second clic sur un filtre à bouton déjà actif, mesuré sur chaque écran de la section « Galerie, Vidéos, Romans » de
-// CLAUDE.md, puis comparé à la règle écrite là. Un écran qui change de comportement, ou une règle résumée trop vite
-// (« Une puce déjà active ne fait rien », fausse pour la Galerie), fait échouer ce test.
+// CLAUDE.md, puis comparé à la ligne qui le dit là : un écran qui change sans elle, ou elle sans lui, fait échouer ce test.
+// Limite : une phrase contraire ajoutée ailleurs, en d'autres mots, n'est pas vue. Que la page ne défile pas au second
+// clic sur une puce des Vidéos est gardé par filtres-defilement-l239.e2e.spec.ts.
 // Données : le vrai contenu servi par l'API (`backend/seed/` : artworks, artwork-collections, videos, series).
 import { setupTestBed } from '../../testing/angular-testbed';
 import { fakeWarhammerService } from '../../testing/fake-warhammer-service';
@@ -16,7 +17,8 @@ import { SeriesComponent } from './series/series.component';
 import { VideosComponent } from './videos/videos.component';
 
 const RACINE = resolve(__dirname, '../../../..');
-const seed = <T>(f: string): T => JSON.parse(readFileSync(resolve(RACINE, 'backend/seed', f), 'utf8')) as T;
+const lire = (f: string) => readFileSync(resolve(RACINE, f), 'utf8');
+const seed = <T>(f: string): T => JSON.parse(lire(`backend/seed/${f}`)) as T;
 
 type Rendu = ComponentFixture<unknown>;
 
@@ -40,7 +42,7 @@ const romans = () => page(SeriesComponent, { series$: of(seed('series.json')) })
 const maj = async (f: Rendu) => { f.detectChanges(); await f.whenStable(); f.detectChanges(); };
 
 /** Issue du second clic pour chaque bouton de `boutons` : état du bouton ET liste affichée (`cartes`). */
-async function secondClic(rendre: () => Promise<Rendu>, boutons: string, cartes: string): Promise<string[]> {
+async function secondClic(rendre: () => Promise<Rendu>, boutons: string, cartes: string): Promise<string> {
   const f = await rendre();
   await maj(f);
   const el = f.nativeElement as HTMLElement;
@@ -64,29 +66,32 @@ async function secondClic(rendre: () => Promise<Rendu>, boutons: string, cartes:
     issues.push(actif(bouton()) ? 'gardé' : 'retiré');
   }
   expect(listeFiltree, `${boutons} : au moins un filtre change la liste`).toBe(true);
-  return [...new Set(issues)];
+  expect(new Set(issues).size, `${boutons} : même issue pour tous (${issues.join(', ')})`).toBe(1);
+  return issues[0];
 }
 
 afterEach(() => TestBed.resetTestingModule());
 
 describe('second clic sur un filtre actif : les écrans et la règle de CLAUDE.md', () => {
-  it('chaque écran fait ce que la règle écrit', async () => {
-    const retire = {
+  it('CLAUDE.md dit ce que chaque écran fait', async () => {
+    const mesures = {
       'catégorie de la Galerie': await secondClic(galerie, '.category-card', '.art-card'),
       'artiste de la Galerie': await secondClic(galerie, '.artist-row', '.art-card'),
       'collection de la Galerie': await secondClic(galerie, '.col-row', '.art-card'),
       'lettre des Romans': await secondClic(romans, '.letter:not([disabled])', '.serie-card'),
-    };
-    const garde = {
       'puce des Vidéos': await secondClic(videos, '.filters .filter', '[data-testid="liste-videos"] .card-link'),
       'onglet des Romans': await secondClic(romans, '.tabs .tab', '.serie-card'),
     };
-    expect(retire).toEqual(Object.fromEntries(Object.keys(retire).map((k) => [k, ['retiré']])));
-    expect(garde).toEqual(Object.fromEntries(Object.keys(garde).map((k) => [k, ['gardé']])));
-
-    const regle = `- Second clic sur un filtre actif : retiré (${Object.keys(retire).join(', ')}) ou gardé (${Object.keys(garde).join(', ')}). Une puce des Vidéos déjà active ne fait rien.`;
-    const guide = readFileSync(resolve(RACINE, 'CLAUDE.md'), 'utf8');
-    expect(guide.includes('Une puce déjà active ne fait rien.'), 'CLAUDE.md étend la règle des Vidéos à toutes les puces').toBe(false);
+    const noms = (issue: string) => Object.entries(mesures).filter(([, i]) => i === issue).map(([nom]) => nom).join(', ');
+    const regle = `- Second clic sur un filtre actif : retiré (${noms('retiré')}) ou gardé (${noms('gardé')}). Une puce des Vidéos déjà active ne fait rien.`;
+    const guide = lire('CLAUDE.md');
+    expect(guide.includes('Une puce déjà active ne fait rien'), 'CLAUDE.md étend la règle des Vidéos à toutes les puces').toBe(false);
     expect(guide.split('\n').includes(regle), `CLAUDE.md porte la ligne « ${regle} »`).toBe(true);
+  });
+
+  it('la page du guide ne donne pas non plus la règle des Vidéos pour toutes les puces', () => {
+    const detail = lire('docs/guide/galerie-videos-romans.md');
+    expect(detail.includes('une puce déjà active ne fait rien'), 'règle sans son écran').toBe(false);
+    expect(detail.includes('une puce des Vidéos déjà active ne fait rien (`choisirFiltre`)'), 'règle des Vidéos').toBe(true);
   });
 });

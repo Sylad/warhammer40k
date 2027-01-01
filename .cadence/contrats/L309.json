@@ -10,7 +10,10 @@
       "ou": "",
       "citation": "Reprendre les 1 défaut(s) de classe « à suivre »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     },
     {
       "n": 2,
@@ -19,7 +22,10 @@
       "ou": "",
       "citation": "« majeur » dans l'avis Codex : vérifier d'abord qu'il est réel",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : l'avis Codex ne classe aucun défaut « majeur ». Le défaut « à suivre » a quand même été vérifié réel par le test."
+      }
     },
     {
       "n": 3,
@@ -28,7 +34,10 @@
       "ou": "Second avis Codex, DÉFAUT 1, scénario",
       "citation": "Cliquer deux fois sur une catégorie de la Galerie retire le filtre, contrairement au résumé.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     },
     {
       "n": 4,
@@ -37,7 +46,10 @@
       "ou": "Second avis Codex, Piège",
       "citation": "Le second clic désactive une catégorie de la Galerie, contrairement aux puces à choix unique des Vidéos.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     },
     {
       "n": 5,
@@ -46,7 +58,10 @@
       "ou": "",
       "citation": "Chaque défaut avec son scénario comme test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 6,
@@ -55,7 +70,10 @@
       "ou": "",
       "citation": "rouge avant et vert après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 7,
@@ -64,7 +82,10 @@
       "ou": "",
       "citation": "Le plus petit changement qui corrige",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     },
     {
       "n": 8,
@@ -73,7 +94,10 @@
       "ou": "",
       "citation": "ne touche pas aux mineurs",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     },
     {
       "n": 9,
@@ -82,7 +106,10 @@
       "ou": "",
       "citation": "Tests ciblés seulement.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 10,
@@ -91,7 +118,10 @@
       "ou": "",
       "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/raf.yaml:3568"
+      }
     },
     {
       "n": 11,
@@ -100,7 +130,10 @@
       "ou": "(1)",
       "citation": "les données de test viennent d'une vraie source du projet",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 12,
@@ -109,7 +142,10 @@
       "ou": "(1)",
       "citation": "citée dans le test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 13,
@@ -118,7 +154,10 @@
       "ou": "(1 bis)",
       "citation": "la donnée de ce qui est montré doit se voir",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun écran changé, aucune capture."
+      }
     },
     {
       "n": 14,
@@ -127,7 +166,10 @@
       "ou": "(1 bis)",
       "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune capture."
+      }
     },
     {
       "n": 15,
@@ -136,7 +178,10 @@
       "ou": "(2)",
       "citation": "aucun état déduit d'un texte libre par motif",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 16,
@@ -145,7 +190,10 @@
       "ou": "(2)",
       "citation": "lire un champ fixe, sinon dire inconnu",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 17,
@@ -154,7 +202,10 @@
       "ou": "(3)",
       "citation": "relire l'état juste avant d'écrire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot n'écrit aucun état."
+      }
     },
     {
       "n": 18,
@@ -163,7 +214,10 @@
       "ou": "(4)",
       "citation": "jouer la commande que chaque message conseille",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/carte.md"
+      }
     },
     {
       "n": 19,
@@ -172,7 +226,10 @@
       "ou": "(5)",
       "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manquait."
+      }
     },
     {
       "n": 20,
@@ -181,7 +238,10 @@
       "ou": "(5)",
       "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune décision du lead ne manquait."
+      }
     },
     {
       "n": 21,
@@ -190,7 +250,10 @@
       "ou": "(6)",
       "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune preuve de durée dans ce lot."
+      }
     },
     {
       "n": 22,
@@ -199,7 +262,10 @@
       "ou": "(6)",
       "citation": "une seule version de node",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune preuve de durée dans ce lot."
+      }
     },
     {
       "n": 23,
@@ -208,7 +274,10 @@
       "ou": "(6)",
       "citation": "sans charge fabriquée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune preuve de durée dans ce lot."
+      }
     },
     {
       "n": 24,
@@ -217,7 +286,10 @@
       "ou": "(6)",
       "citation": "en 15 min au plus au total",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune preuve de durée dans ce lot."
+      }
     },
     {
       "n": 25,
@@ -226,7 +298,10 @@
       "ou": "(6)",
       "citation": "écris la charge à côté du chiffre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune preuve de durée dans ce lot."
+      }
     },
     {
       "n": 26,
@@ -235,7 +310,10 @@
       "ou": "(6)",
       "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Écart : guide.test.mjs, déjà vert, a été rejoué (essai en TMPDIR vide, puis sélection de la porte rapide)."
+      }
     },
     {
       "n": 27,
@@ -244,7 +322,10 @@
       "ou": "(7)",
       "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 28,
@@ -253,7 +334,10 @@
       "ou": "(7)",
       "citation": "seulement les tests des fichiers touchés et de ceux qui les importent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 29,
@@ -262,7 +346,10 @@
       "ou": "(7)",
       "citation": "une suite entière seulement pour comprendre un rouge de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun rouge de la porte, aucune suite entière jouée."
+      }
     },
     {
       "n": 30,
@@ -271,7 +358,10 @@
       "ou": "(7), exception",
       "citation": "trois passages et 25 min au plus",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la demande n'est pas de mesurer la porte."
+      }
     },
     {
       "n": 31,
@@ -280,7 +370,10 @@
       "ou": "(7), exception",
       "citation": "jamais remis à un autre lot",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la demande n'est pas de mesurer la porte."
+      }
     },
     {
       "n": 32,
@@ -289,7 +382,10 @@
       "ou": "",
       "citation": "à contrôler une par une sur ton diff",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 33,
@@ -298,7 +394,10 @@
       "ou": "(a)",
       "citation": "Pour tout appariement de textes (recouvrement, regex, préfixes, liens), jouer deux reformulations",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 34,
@@ -307,7 +406,10 @@
       "ou": "(a)",
       "citation": "des formes voisines réelles, y compris en code en ligne",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 35,
@@ -316,7 +418,10 @@
       "ou": "(b)",
       "citation": "Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun lanceur parallèle touché."
+      }
     },
     {
       "n": 36,
@@ -325,7 +430,10 @@
       "ou": "(b)",
       "citation": "vérifier que les résultats attendus suivent le nombre réel de parts",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun lanceur parallèle touché."
+      }
     },
     {
       "n": 37,
@@ -334,7 +442,10 @@
       "ou": "(c)",
       "citation": "Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune illustration touchée."
+      }
     },
     {
       "n": 38,
@@ -343,7 +454,10 @@
       "ou": "(d)",
       "citation": "Exécuter les nouveaux tests dans un TMPDIR vide",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 39,
@@ -352,7 +466,10 @@
       "ou": "(d)",
       "citation": "vérifier après leur réussite qu'aucun fichier temporaire n'y subsiste",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 40,
@@ -361,7 +478,10 @@
       "ou": "(e)",
       "citation": "Vérifier le second clic sur chaque écran concerné avant de résumer en une règle commune le comportement de leurs filtres",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 41,
@@ -370,7 +490,10 @@
       "ou": "(f)",
       "citation": "Comparer les points de code Unicode des exemples typographiques avant et après leur déplacement dans la documentation",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun exemple typographique déplacé."
+      }
     },
     {
       "n": 42,
@@ -379,7 +502,10 @@
       "ou": "(g)",
       "citation": "poser un throw dans chaque branche « API absente »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : environnement de test inchangé."
+      }
     },
     {
       "n": 43,
@@ -388,7 +514,10 @@
       "ou": "(g)",
       "citation": "vérifier que les mêmes specs rougissent que sur main",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : environnement de test inchangé."
+      }
     },
     {
       "n": 44,
@@ -397,7 +526,10 @@
       "ou": "(h)",
       "citation": "simuler pollGithubCi de cadence avec ce run rouge sur le sha livré et lire le verdict",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : rien n'est écrit sur un workflow manuel."
+      }
     },
     {
       "n": 45,
@@ -406,7 +538,10 @@
       "ou": "(i)",
       "citation": "relire l'en-tête du module, le README du service et la description OpenAPI concernés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/galerie-videos-romans.md:19"
+      }
     },
     {
       "n": 46,
@@ -415,7 +550,10 @@
       "ou": "(i)",
       "citation": "corriger les phrases fausses",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/galerie-videos-romans.md:19"
+      }
     },
     {
       "n": 47,
@@ -424,7 +562,10 @@
       "ou": "(j)",
       "citation": "lire la donnée au sha d'origin/main, pas celle d'un commit jamais publié",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune Nouveauté, aucun écran changé."
+      }
     },
     {
       "n": 48,
@@ -433,7 +574,10 @@
       "ou": "",
       "citation": "lance un sous-agent neuf (outil Agent, general-purpose)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 49,
@@ -442,7 +586,10 @@
       "ou": "",
       "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 50,
@@ -451,7 +598,10 @@
       "ou": "",
       "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 51,
@@ -460,7 +610,10 @@
       "ou": "",
       "citation": "rend chaque défaut avec une commande qui le montre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 52,
@@ -469,7 +622,10 @@
       "ou": "",
       "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/guide/galerie-videos-romans.md:19"
+      }
     },
     {
       "n": 53,
@@ -478,7 +634,10 @@
       "ou": "",
       "citation": "avec un test vu rouge puis vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "En partie : défauts 1 et 2 de la relecture vus rouges puis verts ; le 3 (en-tête du test trop large) est corrigé dans le commentaire, qu'aucun test ne peut vérifier."
+      }
     },
     {
       "n": 54,
@@ -487,7 +646,10 @@
       "ou": "",
       "citation": "en correction de revue, les mineurs anciens restent laissés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     },
     {
       "n": 55,
@@ -496,7 +658,10 @@
       "ou": "",
       "citation": "une seule relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 56,
@@ -505,7 +670,10 @@
       "ou": "",
       "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/app/features/second-clic-filtres.spec.ts"
+      }
     },
     {
       "n": 57,
@@ -514,7 +682,10 @@
       "ou": "Première relecture, Piège",
       "citation": "dans `CLAUDE.md`, répéter `cd frontend && ` devant chaque `npm run`",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "CLAUDE.md:89"
+      }
     }
   ],
   "alertes": [
