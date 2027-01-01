@@ -10,3 +10,4 @@
 - `motifEchec` de cadence privilégie une ligne commençant par `Error` avant la première ligne non vide de stderr. (L306, 2027-01-01)
 - Le second clic désactive une catégorie de la Galerie, contrairement aux puces à choix unique des Vidéos. (L300, 2027-01-01)
 - les `node_modules` de la copie de revue pointent vers main, avec jsdom 25 alors que le verrou de L229 exige jsdom 31. (L229, 2027-01-01)
+- sous Vitest, le JIT Angular ne reconnaît pas l’entrée-signal `state` de la visionneuse des Romans et émet NG0303, déjà reproductible sur le test L136. (L309, 2027-01-01)
