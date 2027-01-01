@@ -49,6 +49,7 @@ nouvelle s'écrit ici en une ligne, son récit dans la page.
 ## Frontend : code et style
 
 - Composants standalone, signaux + interop RxJS, zone.js ; composants en `ChangeDetectionStrategy.Eager`. Routes à plat (`/units/:id`).
+- Ne pas remettre `@angular/animations` ni `@angular/platform-browser-dynamic` (fin de support) : `animate.enter` / `animate.leave`, `@angular/platform-browser/testing`.
 - Gothique entièrement maison, sans Angular Material ; tokens dans `frontend/src/styles.scss` ; Cinzel + Inter.
 - Polices servies par le site : jamais de lien vers Google Fonts. Dans un e2e, les couper par `bloquerPolicesWeb(page)`.
 - Cartes image d'abord, jamais de fond plat ; colonne latérale de 320 px collante sur les pages liste et détail.

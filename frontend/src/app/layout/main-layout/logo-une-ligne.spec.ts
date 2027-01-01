@@ -1,5 +1,5 @@
 // L281 / L282 — ajustement du logo à une ligne (la mesure réelle est jouée par texte-200-l250 R4 et R5).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { LOGO_ECHELLE_MIN, ajusterLogo, centreDesCapitales, centrerAigle, decalageAigle, encreDuGlyphe, debordeDeLaBarre, lignesDuTexte, suivreLogo, type MesuresLogo } from './logo-une-ligne';
 
 const echelleDe = (el: HTMLElement) => parseFloat(el.style.getPropertyValue('--logo-echelle') || '1');
@@ -188,6 +188,9 @@ describe('ajusterLogo (L282) — ne réduire que pour tenir sur une ligne ; repl
       const masque = document.createElement('span');
       lien.append(el);
       barre.append(lien, actions, masque);
+      // Dans le document : hors de lui, un élément n'a pas de style calculé (navigateurs, jsdom 31).
+      document.body.append(barre);
+      onTestFinished(() => barre.remove());
       barre.getBoundingClientRect = boite(0, 320, 0, 70);
       el.getBoundingClientRect = boite(40, 200);
       // Un enfant sans largeur (élément masqué) n'est jamais jugé, même hors de la barre.

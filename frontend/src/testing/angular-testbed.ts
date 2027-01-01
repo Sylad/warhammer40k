@@ -9,7 +9,7 @@ import 'zone.js';
 import 'zone.js/testing';
 import { ɵresolveComponentResources as resolveComponentResources } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
+import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { JEUX_VIDEO_NOW } from '../app/features/jeux-video/jeux-video.component';
@@ -18,7 +18,7 @@ import { VEILLE_CHARGEMENT } from '../app/features/dashboard/actualites/veille.u
 const KEY = Symbol.for('wh40k.testbed.ready');
 const g = globalThis as Record<symbol, unknown>;
 if (!g[KEY]) {
-  TestBed.initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+  TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
   g[KEY] = true;
 }
 

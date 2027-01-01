@@ -374,9 +374,15 @@ describe('L240 r2 — balayage exhaustif : colonne collée des Vidéos sous le p
       [aside, ['position', 'top', 'marginBottom']],
       [bouton, ['position']],
     ];
+    // Une propriété sans style en ligne a sa valeur initiale, que `resultats-en-vue.ts` lit comme l'absence de valeur :
+    // longueur nulle, ni `sticky`, ni `border-box`.
+    const initiales: Partial<Record<keyof CSSStyleDeclaration, string>> = {
+      position: 'static', boxSizing: 'content-box', marginBottom: '0px',
+      paddingTop: '0px', paddingBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px',
+    };
     for (const [el, proprietes] of lues) {
       const vrai = getComputedStyle(el);
-      for (const k of proprietes) expect(el.style[k], `${el.tagName}.${k}`).toBe(vrai[k]);
+      for (const k of proprietes) expect(el.style[k] || initiales[k], `${el.tagName}.${k}`).toBe(vrai[k]);
     }
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element) => (el as HTMLElement).style);
     conteneur.getBoundingClientRect = () => rect(G.flux - etat.y, fin() - G.flux);

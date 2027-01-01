@@ -21,8 +21,10 @@ const saint = (id: string) => seed.find(s => s.id === id)!;
 type Rep = { imageUrl: string | null; pageTitle: string | null };
 type Reponse = (q: string) => Rep | 'ERREUR';
 
+/** Adresse encodée comme celles de Fandom : une espace nue dans `url(…)` sans guillemets est refusée par les navigateurs. */
+const imageDe = (q: string) => `http://img/${encodeURIComponent(q)}.jpg`;
 /** Un wiki idéal : la page demandée répond sous son titre, avec une image propre à ce titre. */
-const wikiIdeal = (q: string): Rep => ({ imageUrl: `http://img/${q}.jpg`, pageTitle: q });
+const wikiIdeal = (q: string): Rep => ({ imageUrl: imageDe(q), pageTitle: q });
 
 function service(id: string, reponse: Reponse, demandes: string[]) {
   return fakeWarhammerService({
@@ -123,7 +125,7 @@ describe('Saints — galerie par pages du sujet (L215)', () => {
     const { vignettes } = await ouvrirFiche('saint-sanguinaire', q => q === pages[0]
       ? { imageUrl: 'http://img/Imperial_eagle.png', pageTitle: 'Aquila' }
       : wikiIdeal(q));
-    expect(vignettes).toEqual(pages.slice(1).map(p => `url(http://img/${p}.jpg)`));
+    expect(vignettes).toEqual(pages.slice(1).map(p => `url(${imageDe(p)})`));
   });
 
   it('R8 — une erreur HTTP sur une page de la fiche laisse les autres vignettes ; sans page, aucune demande de galerie et pas de section', async () => {

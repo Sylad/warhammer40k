@@ -386,3 +386,11 @@
   sections déplacées et commande de contrôle : `docs/guide/README.md`.
 - Garde : `frontend/scripts/guide.test.mjs` (taille, liens et ancres, `npm run` cités, chaque page liée, aucun import `@fichier` qui
   rechargerait une page à chaque session).
+
+## Dépendances (L229, 01-01)
+
+- Aucun écran changé. Détail, raisons et régressions : `docs/technos/2027-01-L229.md`.
+- `npm audit` à 0 dans les deux paquets. `jsdom` 31 (tests) ferme la faille haute de `parse5` ; override `minimatch` du back élargi.
+- `@angular/animations` et `@angular/platform-browser-dynamic` retirés (fin de support, inutilisés par l'application).
+- Garde : `frontend/scripts/dependances.test.mjs` lit les deux verrous (dépendance directe dépréciée, versions vulnérables).
+- Majeures laissées à des lots à part, `eslint` 10 en premier (fin de support de la 9).
