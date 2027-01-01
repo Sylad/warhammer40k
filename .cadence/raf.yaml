@@ -3484,11 +3484,14 @@ lots:
     finished: 2026-12-31
   - id: L300
     title: "CLAUDE.md réduit : 69 Ko lus à chaque session (D-138 du registre parent), règles gardées, récits déplacés"
-    status: todo
+    status: done
     estimate: 0.3
     created: 2026-12-31
     notes:
       - { date: 2027-01-01, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : 2d4chan.org ne répond plus (délai dépassé le 2027-01-01), or /about, README.md et HOW-IT-WORKS.md y mènent encore ; faut-il changer ces liens ? Recommandation : un lot visible à part, après un second essai depuis un autre réseau ; ici l'adresse est gardée telle quelle, avec ce relevé dans docs/guide/contenu.md." }
+    review: { date: 2027-01-01, verdict: "conforme : revue auto 28b07900e3f871e36ac0d5f31fa06baec8e97979 (.cadence/revues/warhammer40k-L300.md), reporté sur main af7d2f89", commit: af7d2f89dfa3a617152c6d6e869ae263f73a30ed, time: "16:45", instant: "2027-01-01T15:45:52.639Z" }
+    started: 2027-01-01
+    finished: 2027-01-01
   - id: L301
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
     status: done
