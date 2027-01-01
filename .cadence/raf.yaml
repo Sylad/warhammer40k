@@ -2721,16 +2721,17 @@ lots:
     finished: 2026-11-15
   - id: L229
     title: "Mise à jour mensuelle des technos et dépendances (D-1 du registre parent) : versions mineures et correctifs, majeures proposées à part ; noter chaque régression trouvée et sa correction"
-    status: done
+    status: todo
     estimate: 0.5
     every: 30
     delivered: { date: 2026-11-17, sha: d55db81a99117cfe706777caec7516555387e724 }
     created: 2026-11-16
     started: 2026-11-17
     review: { date: 2027-01-01, verdict: "conforme : contrôle mécanique 424066fa7d829bb7f2cbdb11e2bd38b68395e478 (.cadence/revues/warhammer40k-L229.md), reporté sur main 97f75967", commit: 97f75967e800373cf5ac86954b0cf5acae1bbfae, time: "10:54", instant: "2027-01-01T09:54:39.107Z" }
-    finished: 2026-11-17
     prior_reviews:
       - { date: 2026-11-17, verdict: "conforme : 0 bloquant ; aucune majeure directe ; npm ci OK sous Node 20.20.2 / npm 10.8.2 ; backend 147 tests, frontend 1278 verts ; non vérifié : images Docker, CI", commit: d55db81a99117cfe706777caec7516555387e724 }
+    notes:
+      - { date: 2027-01-01, text: "rouvert (était done) : maintenance : porte rouge ou faille sans correctif automatique" }
   - id: L230
     title: "Node 20 → 22 LTS (fin de vie avril 2026) : Dockerfile backend et frontend, CI, engines ; build Docker et CI vertes — proposé par L229 le 17-11"
     status: done
