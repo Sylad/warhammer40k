@@ -1,0 +1,676 @@
+{
+  "lot": "L229",
+  "consigne": "Avant de finir, écris pour CHAQUE point son champ \"rendu\" dans .cadence/contrats/L229.json, puis commite ce fichier :\n- fait : {\"fait\": true, \"preuve\": \"chemin/du/fichier:ligne\"} — un fichier commité qui le prouve (un test de préférence), la ligne est facultative ;\n- non fait : {\"fait\": false, \"raison\": \"pourquoi\"}.\nNe change ni \"demande\", ni \"n\", ni \"texte\", ni \"source\", ni \"ou\", ni \"citation\", ne retire aucun point. Un point sans rendu valable rend le run « contrat incomplet » : ni intégré, ni fini.",
+  "demande": "Lot L229 : Maintenance des dépendances ; suivre la fiche. (lire en entier le lot au plan, ses notes et précisions comprises) Fiche du lot : /home/sylvain_ladoire/projects/developpeur/tmp/fiches/warhammer40k-L229.md, jointe en pièce : ses critères numérotés sont ceux de l'acceptation, ses voisins sont à traiter ou à laisser avec la raison, la recommandation de chacune de ses questions vaut décision du lead. Avant de rendre : (1) les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI), citée dans le test ; (1 bis) Capture de preuve d'un écran : la donnée de ce qui est montré doit se voir (une couche cochée est dessinée sur la carte, jamais une légende seule sur une carte vide) ; si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier ; (2) aucun état déduit d'un texte libre par motif : lire un champ fixe, sinon dire inconnu ; (3) relire l'état juste avant d'écrire ; (4) jouer la commande que chaque message conseille ; (5) s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas : finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> » ; (6) une preuve de durée tient en 3 tirages avant et 3 après, une seule version de node, sans charge fabriquée et en 15 min au plus au total : la machine est partagée, écris la charge à côté du chiffre ; un test déjà vert dont le code n'a pas changé ne se rejoue pas ; (7) la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture : la porte de fin la joue une fois, et te rend ses rouges ; pendant le lot, seulement les tests des fichiers touchés et de ceux qui les importent, et une suite entière seulement pour comprendre un rouge de la porte ; EXCEPTION : si la demande est de MESURER la porte ou la suite, c'est accordé d'avance, trois passages et 25 min au plus, jamais remis à un autre lot. Leçons de nos derniers refus, à contrôler une par une sur ton diff : (a) Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze et vérifier que les résultats attendus suivent le nombre réel de parts ; (b) Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise ; (c) Exécuter les nouveaux tests dans un TMPDIR vide et vérifier après leur réussite qu'aucun fichier temporaire n'y subsiste ; (d) Avant d'écrire qu'un workflow manuel ne bloque pas la livraison, simuler pollGithubCi de cadence avec ce run rouge sur le sha livré et lire le verdict ; (e) Après un changement d'ordre, de contrat ou de comportement, relire l'en-tête du module, le README du service et la description OpenAPI concernés et corriger les phrases fausses ; (f) Avant d'écrire dans une Nouveauté ce que l'écran montrait avant, lire la donnée au sha d'origin/main, pas celle d'un commit jamais publié ; (g) Chercher dans .cadence/connaissances.md les phrases sur le comportement modifié et signaler au lead celles que le lot rend fausses ; (h) Pour un cache à clé normalisée, demander deux clés que la source distingue par la casse, dans les deux ordres, et vérifier que la seconde garde sa vraie réponse ; (i) Après l'ajout d'une clé à cadence.yaml, la retirer et rejouer ci-frontend-checks.test.mjs ; s'il reste vert, y ajouter le cas qui rougit ; (j) Après `raf add` d'un lot qui change un écran, lancer `raf show <lot>` et vérifier les lignes « visible : oui » et « public : … » avant de commiter le plan. Puis, une fois tes tests verts, une relecture ICI avant de rendre : lance un sous-agent neuf (outil Agent, general-purpose) avec la demande du lot et le diff à lire lui-même, sans ton résumé ; il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un) et rend chaque défaut avec une commande qui le montre. Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand, avec un test vu rouge puis vert (en correction de revue, les mineurs anciens restent laissés) ; une seule relecture. Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) ».",
+  "points": [
+    {
+      "n": 1,
+      "texte": "Suivre la fiche du lot L229 pour la maintenance des dépendances.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Maintenance des dépendances ; suivre la fiche.",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 2,
+      "texte": "Lire en entier le lot au plan, y compris ses notes et précisions.",
+      "source": "demande",
+      "ou": "",
+      "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 3,
+      "texte": "Les critères numérotés de la fiche sont ceux de l'acceptation et doivent être satisfaits.",
+      "source": "demande",
+      "ou": "",
+      "citation": "ses critères numérotés sont ceux de l'acceptation",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 4,
+      "texte": "Les voisins cités par la fiche sont traités, ou laissés avec la raison.",
+      "source": "demande",
+      "ou": "",
+      "citation": "ses voisins sont à traiter ou à laisser avec la raison",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 5,
+      "texte": "Appliquer la recommandation de chacune des questions de la fiche comme décision du lead.",
+      "source": "demande",
+      "ou": "",
+      "citation": "la recommandation de chacune de ses questions vaut décision du lead",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 6,
+      "texte": "Les données de test viennent d'une vraie source du projet (registre, journal, état réel, image de CI).",
+      "source": "demande",
+      "ou": "",
+      "citation": "les données de test viennent d'une vraie source du projet",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 7,
+      "texte": "La source réelle des données de test est citée dans le test.",
+      "source": "demande",
+      "ou": "",
+      "citation": "citée dans le test",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 8,
+      "texte": "Sur une capture de preuve d'un écran, la donnée de ce qui est montré se voit (couche cochée dessinée sur la carte, jamais une légende seule sur une carte vide).",
+      "source": "demande",
+      "ou": "",
+      "citation": "la donnée de ce qui est montré doit se voir",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 9,
+      "texte": "Si la sonde de capture ne sert pas la donnée montrée, la servir depuis un vrai fichier.",
+      "source": "demande",
+      "ou": "",
+      "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 10,
+      "texte": "Aucun état n'est déduit d'un texte libre par motif.",
+      "source": "demande",
+      "ou": "",
+      "citation": "aucun état déduit d'un texte libre par motif",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 11,
+      "texte": "Un état se lit dans un champ fixe, sinon il est dit inconnu.",
+      "source": "demande",
+      "ou": "",
+      "citation": "lire un champ fixe, sinon dire inconnu",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 12,
+      "texte": "Relire l'état juste avant d'écrire.",
+      "source": "demande",
+      "ou": "",
+      "citation": "relire l'état juste avant d'écrire",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 13,
+      "texte": "Jouer la commande que chaque message conseille.",
+      "source": "demande",
+      "ou": "",
+      "citation": "jouer la commande que chaque message conseille",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 14,
+      "texte": "Ne pas contourner une décision du lead manquante (plafond, choix non écrit, accord).",
+      "source": "demande",
+      "ou": "",
+      "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 15,
+      "texte": "En cas de décision manquante, finir le message du dernier commit par une ligne « DÉCISION-LEAD : » portant la question et la recommandation.",
+      "source": "demande",
+      "ou": "",
+      "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 16,
+      "texte": "Une preuve de durée tient en 3 tirages avant et 3 après.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 17,
+      "texte": "Une preuve de durée utilise une seule version de node.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une seule version de node",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 18,
+      "texte": "Une preuve de durée se fait sans charge fabriquée.",
+      "source": "demande",
+      "ou": "",
+      "citation": "sans charge fabriquée",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 19,
+      "texte": "Une preuve de durée prend 15 minutes au plus au total.",
+      "source": "demande",
+      "ou": "",
+      "citation": "en 15 min au plus au total",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 20,
+      "texte": "Écrire la charge de la machine à côté du chiffre de durée.",
+      "source": "demande",
+      "ou": "",
+      "citation": "écris la charge à côté du chiffre",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 21,
+      "texte": "Ne pas rejouer un test déjà vert dont le code n'a pas changé.",
+      "source": "demande",
+      "ou": "",
+      "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 22,
+      "texte": "Ne pas jouer la suite entière du projet dans la session, ni par la relecture.",
+      "source": "demande",
+      "ou": "",
+      "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 23,
+      "texte": "Pendant le lot, ne jouer que les tests des fichiers touchés et de ceux qui les importent.",
+      "source": "demande",
+      "ou": "",
+      "citation": "seulement les tests des fichiers touchés et de ceux qui les importent",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 24,
+      "texte": "Une suite entière n'est jouée que pour comprendre un rouge de la porte.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une suite entière seulement pour comprendre un rouge de la porte",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 25,
+      "texte": "Si la demande est de mesurer la porte ou la suite, la mesure est permise dans la limite de trois passages et 25 minutes au plus.",
+      "source": "demande",
+      "ou": "",
+      "citation": "si la demande est de MESURER la porte ou la suite, c'est accordé d'avance, trois passages et 25 min au plus",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 26,
+      "texte": "Une mesure de la porte ou de la suite demandée n'est jamais remise à un autre lot.",
+      "source": "demande",
+      "ou": "",
+      "citation": "jamais remis à un autre lot",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 27,
+      "texte": "Contrôler une par une sur le diff les leçons des derniers refus.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 28,
+      "texte": "Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 29,
+      "texte": "Vérifier que les résultats attendus du lanceur parallèle suivent le nombre réel de parts.",
+      "source": "demande",
+      "ou": "",
+      "citation": "vérifier que les résultats attendus suivent le nombre réel de parts",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 30,
+      "texte": "Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 31,
+      "texte": "Exécuter les nouveaux tests dans un TMPDIR vide.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Exécuter les nouveaux tests dans un TMPDIR vide",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 32,
+      "texte": "Vérifier après la réussite des nouveaux tests qu'aucun fichier temporaire ne subsiste dans le TMPDIR.",
+      "source": "demande",
+      "ou": "",
+      "citation": "vérifier après leur réussite qu'aucun fichier temporaire n'y subsiste",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 33,
+      "texte": "Avant d'écrire qu'un workflow manuel ne bloque pas la livraison, simuler pollGithubCi de cadence avec ce run rouge sur le sha livré et lire le verdict.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Avant d'écrire qu'un workflow manuel ne bloque pas la livraison, simuler pollGithubCi de cadence avec ce run rouge sur le sha livré et lire le verdict",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 34,
+      "texte": "Après un changement d'ordre, de contrat ou de comportement, relire l'en-tête du module concerné et en corriger les phrases fausses.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Après un changement d'ordre, de contrat ou de comportement, relire l'en-tête du module",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 35,
+      "texte": "Après un changement d'ordre, de contrat ou de comportement, relire le README du service concerné et en corriger les phrases fausses.",
+      "source": "demande",
+      "ou": "",
+      "citation": "le README du service",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 36,
+      "texte": "Après un changement d'ordre, de contrat ou de comportement, relire la description OpenAPI concernée et en corriger les phrases fausses.",
+      "source": "demande",
+      "ou": "",
+      "citation": "la description OpenAPI concernés et corriger les phrases fausses",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 37,
+      "texte": "Avant d'écrire dans une Nouveauté ce que l'écran montrait avant, lire la donnée au sha d'origin/main, pas celle d'un commit jamais publié.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Avant d'écrire dans une Nouveauté ce que l'écran montrait avant, lire la donnée au sha d'origin/main",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 38,
+      "texte": "Chercher dans .cadence/connaissances.md les phrases sur le comportement modifié.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Chercher dans .cadence/connaissances.md les phrases sur le comportement modifié",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 39,
+      "texte": "Signaler au lead les phrases de .cadence/connaissances.md que le lot rend fausses.",
+      "source": "demande",
+      "ou": "",
+      "citation": "signaler au lead celles que le lot rend fausses",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 40,
+      "texte": "Pour un cache à clé normalisée, tester deux clés que la source distingue par la casse, dans les deux ordres, et vérifier que la seconde garde sa vraie réponse.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Pour un cache à clé normalisée, demander deux clés que la source distingue par la casse, dans les deux ordres, et vérifier que la seconde garde sa vraie réponse",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 41,
+      "texte": "Après l'ajout d'une clé à cadence.yaml, la retirer et rejouer ci-frontend-checks.test.mjs.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Après l'ajout d'une clé à cadence.yaml, la retirer et rejouer ci-frontend-checks.test.mjs",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 42,
+      "texte": "Si ci-frontend-checks.test.mjs reste vert sans la clé, y ajouter le cas qui rougit.",
+      "source": "demande",
+      "ou": "",
+      "citation": "s'il reste vert, y ajouter le cas qui rougit",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 43,
+      "texte": "Après `raf add` d'un lot qui change un écran, lancer `raf show <lot>` et vérifier les lignes « visible : oui » et « public : … » avant de commiter le plan.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Après `raf add` d'un lot qui change un écran, lancer `raf show <lot>` et vérifier les lignes « visible : oui » et « public : … » avant de commiter le plan",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 44,
+      "texte": "Une fois les tests verts et avant de rendre, faire une relecture par un sous-agent neuf (outil Agent, general-purpose).",
+      "source": "demande",
+      "ou": "",
+      "citation": "lance un sous-agent neuf (outil Agent, general-purpose)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 45,
+      "texte": "Donner au sous-agent la demande du lot et le diff à lire lui-même, sans résumé.",
+      "source": "demande",
+      "ou": "",
+      "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 46,
+      "texte": "Le sous-agent cherche ce qui casse en contrôlant les points de la demande et chaque critère du lot un par un.",
+      "source": "demande",
+      "ou": "",
+      "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 47,
+      "texte": "Le sous-agent rend chaque défaut avec une commande qui le montre.",
+      "source": "demande",
+      "ou": "",
+      "citation": "rend chaque défaut avec une commande qui le montre",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 48,
+      "texte": "Corriger tout défaut montré dans ce que ce run a écrit, petit ou grand.",
+      "source": "demande",
+      "ou": "",
+      "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 49,
+      "texte": "Chaque correction de défaut est accompagnée d'un test vu rouge puis vert.",
+      "source": "demande",
+      "ou": "",
+      "citation": "avec un test vu rouge puis vert",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 50,
+      "texte": "En correction de revue, laisser les défauts mineurs anciens.",
+      "source": "demande",
+      "ou": "",
+      "citation": "en correction de revue, les mineurs anciens restent laissés",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 51,
+      "texte": "Ne faire qu'une seule relecture.",
+      "source": "demande",
+      "ou": "",
+      "citation": "une seule relecture",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 52,
+      "texte": "Écrire dans le dernier commit la ligne « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) ».",
+      "source": "demande",
+      "ou": "",
+      "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 53,
+      "texte": "Mettre à jour les technos et dépendances en versions mineures et correctifs.",
+      "source": "plan",
+      "ou": "",
+      "citation": "versions mineures et correctifs",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 54,
+      "texte": "Proposer les versions majeures à part.",
+      "source": "plan",
+      "ou": "",
+      "citation": "majeures proposées à part",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 55,
+      "texte": "Noter chaque régression trouvée et sa correction.",
+      "source": "plan",
+      "ou": "",
+      "citation": "chaque régression trouvée et sa correction",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 56,
+      "texte": "Dans backend/package-lock.json, monter @isaacs/nonrecursive-glob-match de 1.1.0 à 1.1.11, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "backend/package-lock.json",
+      "citation": "@isaacs/nonrecursive-glob-match 1.1.0 → 1.1.11",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 57,
+      "texte": "Dans backend/package-lock.json, monter js-yaml de 4.3.2 à 4.3.3, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "backend/package-lock.json",
+      "citation": "js-yaml 4.3.2 → 4.3.3",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 58,
+      "texte": "Dans frontend/package-lock.json, monter @isaacs/nonrecursive-glob-match de 1.1.0 à 1.1.11, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "frontend/package-lock.json",
+      "citation": "@isaacs/nonrecursive-glob-match 1.1.0 → 1.1.11",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 59,
+      "texte": "Dans frontend/package-lock.json, monter brace-expansion de 5.0.13 à 5.1.6, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "frontend/package-lock.json",
+      "citation": "brace-expansion 5.0.13 → 5.1.6",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 60,
+      "texte": "Dans frontend/package-lock.json, monter js-yaml de 4.3.2 à 4.3.3, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "frontend/package-lock.json",
+      "citation": "js-yaml 4.3.2 → 4.3.3",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 61,
+      "texte": "Dans frontend/package-lock.json, monter minimatch de 11.0.10 à 11.0.23, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "frontend/package-lock.json",
+      "citation": "minimatch 11.0.10 → 11.0.23",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 62,
+      "texte": "Dans frontend/package-lock.json, monter ws de 8.23.0 à 8.23.4, ou noter la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "frontend/package-lock.json",
+      "citation": "ws 8.23.0 → 8.23.4",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 63,
+      "texte": "Les failles à fermer et les majeures listées se traitent à la main, jamais automatiquement.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Failles à fermer à la main et majeures, jamais automatiques",
+      "citation": "Failles à fermer à la main et majeures, jamais automatiques",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 64,
+      "texte": "Traiter à la main la faille haute de parse5 dans frontend/package-lock.json, dont le seul correctif est jsdom 31.3.0.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Failles à fermer à la main et majeures, jamais automatiques",
+      "citation": "parse5 (haute, frontend/package-lock.json : seul correctif jsdom 31.3.0)",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 65,
+      "texte": "Traiter la fin de support d'eslint 9.39.5 (listée deux fois), ou écrire la raison de ne pas le monter.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Failles à fermer à la main et majeures, jamais automatiques",
+      "citation": "fin de support : eslint 9.39.5",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 66,
+      "texte": "Traiter la fin de support de @angular/animations 22.3.2 (remplacé par `animate.enter` et `animate.leave`), ou écrire la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Failles à fermer à la main et majeures, jamais automatiques",
+      "citation": "fin de support : @angular/animations 22.3.2",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 67,
+      "texte": "Traiter la fin de support de @angular/platform-browser-dynamic 22.3.2 (remplacé par `@angular/platform-browser`), ou écrire la raison de ne pas le faire.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Failles à fermer à la main et majeures, jamais automatiques",
+      "citation": "fin de support : @angular/platform-browser-dynamic 22.3.2",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 68,
+      "texte": "Chaque paquet de la fiche est monté, ou la raison de ne pas le monter est écrite en note du lot.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 1",
+      "citation": "Chaque paquet ci-dessus est monté, ou la raison de ne pas le monter est écrite en note du lot.",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 69,
+      "texte": "Aucune faille critique ou haute avec correctif ne reste ; sinon, la preuve est donnée qu'elle n'est pas atteignable dans le projet.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 2",
+      "citation": "Aucune faille critique ou haute avec correctif ne reste ; sinon, preuve qu'elle n'est pas atteignable chez nous.",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 70,
+      "texte": "npm ci strict passe sur chaque verrou (backend et frontend).",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 3",
+      "citation": "npm ci strict passe sur chaque verrou",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 71,
+      "texte": "Ni --force ni --legacy-peer-deps ne sont utilisés.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 3",
+      "citation": "aucun --force ni --legacy-peer-deps",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 72,
+      "texte": "La porte du projet est verte.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 4",
+      "citation": "La porte du projet est verte",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 73,
+      "texte": "Aucun test n'est retiré ni affaibli.",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 4",
+      "citation": "aucun test retiré ni affaibli",
+      "citation_verifiee": true,
+      "rendu": null
+    },
+    {
+      "n": 74,
+      "texte": "En cas de montée de MapLibre, OpenLayers ou GeoServer, les régressions et corrections sont notées au lot (D-1).",
+      "source": "/srv/dev/projets/.mini-blue-pieces/warhammer40k-L229/warhammer40k-L229.md",
+      "ou": "Critères d'acceptation, 5",
+      "citation": "Une montée de MapLibre, OpenLayers ou GeoServer : régressions et corrections notées au lot (D-1).",
+      "citation_verifiee": true,
+      "rendu": null
+    }
+  ],
+  "alertes": [
+    "phrase de la demande citée par aucun point : « Lot L229 : Maintenance des dépendances ; »"
+  ]
+}
