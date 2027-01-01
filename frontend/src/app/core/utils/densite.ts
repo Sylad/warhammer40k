@@ -11,7 +11,7 @@ export const LISTE_MAX = { bureau: 12, telephone: 6 } as const;
 
 /**
  * Vrai sous 600 px de large, suit le redimensionnement (à appeler dans un contexte d'injection).
- * Sans `matchMedia` (jsdom), on est au bureau.
+ * Sans `matchMedia` (tests de composants, `angular-testbed.ts`), on est au bureau.
  */
 export function estTelephone(): Signal<boolean> {
   const mq = typeof window !== 'undefined' && typeof window.matchMedia === 'function'

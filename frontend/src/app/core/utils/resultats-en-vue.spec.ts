@@ -11,7 +11,7 @@ function resultats(haut: number): HTMLElement {
   return section;
 }
 
-// jsdom n'a pas de matchMedia : vitest 4 refuse vi.spyOn sur une propriété absente (L264), on la pose le temps du cas.
+// Le matchMedia de jsdom répond pour une fenêtre de 1024 px : on pose le nôtre le temps du cas.
 function simulerMatchMedia(matches: boolean): void {
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches }) as MediaQueryList));
 }

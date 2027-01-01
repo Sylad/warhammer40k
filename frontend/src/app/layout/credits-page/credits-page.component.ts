@@ -12,7 +12,7 @@ export interface GroupeCredits {
 }
 
 const ORDRE = Object.keys(SOURCES_IMAGES) as SourceImage[];
-/** `[style]` puis filtre sur « url( » : le sélecteur `[style*="url("]` n'est pas reconnu par jsdom (nwsapi). */
+/** `[style]` : le filtre sur « url( » se fait ensuite, dans le code. */
 const SELECTEUR = 'img[src], [style]';
 
 /**

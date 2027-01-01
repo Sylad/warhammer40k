@@ -17,8 +17,11 @@ const FIN_DE_SUPPORT_ACCEPTEE = {
 /** Plages vulnérables des avis fermés par L229 (npm audit du 2027-01-01), bornes comprises. */
 const PLAGES_VULNERABLES = [
   { nom: 'parse5', de: '7.0.0', a: '8.1.0' }, // GHSA-wp8c-jm64-5g84, haute
-  { nom: 'minimatch', de: '11.0.0', a: '11.0.24' }, // GHSA-p9q2-3w37-w9wr et trois autres, modérées
+  { nom: 'minimatch', de: '11.0.0', a: '11.0.24' }, // GHSA-p9q2-3w37-w9wr et trois autres, modérées sauf une faible
 ];
+
+/** L'outil de chaque paquet qui demande le Node le plus récent : `engines.node` déclare la même plage que lui. */
+const OUTIL_LE_PLUS_EXIGEANT = { backend: '@angular-devkit/schematics-cli', frontend: '@angular/build' };
 
 const comparer = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split('.').map(Number));
@@ -35,6 +38,12 @@ describe.each(['backend', 'frontend'])('verrou %s (L229)', (paquet) => {
       .filter((nom) => paquets[`node_modules/${nom}`].deprecated);
     // Égalité, pas inclusion : une exception devenue inutile doit partir de la liste.
     expect(depreciees).toEqual(Object.keys(FIN_DE_SUPPORT_ACCEPTEE));
+  });
+
+  it('le Node déclaré est celui que demandent les outils installés', () => {
+    const exige = paquets[`node_modules/${OUTIL_LE_PLUS_EXIGEANT[paquet]}`].engines.node;
+    const { engines } = JSON.parse(readFileSync(resolve(RACINE, paquet, 'package.json'), 'utf8'));
+    expect({ paquet: engines.node, verrou: paquets[''].engines.node }).toEqual({ paquet: exige, verrou: exige });
   });
 
   it.each(PLAGES_VULNERABLES)('$nom : aucune copie installée entre $de et $a', (plage) => {

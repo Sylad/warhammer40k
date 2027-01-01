@@ -10,7 +10,10 @@
       "ou": "",
       "citation": "Maintenance des dépendances ; suivre la fiche.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:1"
+      }
     },
     {
       "n": 2,
@@ -19,7 +22,10 @@
       "ou": "",
       "citation": "lire en entier le lot au plan, ses notes et précisions comprises",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/raf.yaml:2722"
+      }
     },
     {
       "n": 3,
@@ -28,7 +34,10 @@
       "ou": "",
       "citation": "ses critères numérotés sont ceux de l'acceptation",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Quatre critères sur cinq tenus ; la porte entière (critère 4) n'a pas été jouée dans ce run, elle revient à la livraison."
+      }
     },
     {
       "n": 4,
@@ -37,7 +46,10 @@
       "ou": "",
       "citation": "ses voisins sont à traiter ou à laisser avec la raison",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:62"
+      }
     },
     {
       "n": 5,
@@ -46,7 +58,10 @@
       "ou": "",
       "citation": "la recommandation de chacune de ses questions vaut décision du lead",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la fiche ne pose aucune question."
+      }
     },
     {
       "n": 6,
@@ -55,7 +70,10 @@
       "ou": "",
       "citation": "les données de test viennent d'une vraie source du projet",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:6"
+      }
     },
     {
       "n": 7,
@@ -64,7 +82,10 @@
       "ou": "",
       "citation": "citée dans le test",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:6"
+      }
     },
     {
       "n": 8,
@@ -73,7 +94,10 @@
       "ou": "",
       "citation": "la donnée de ce qui est montré doit se voir",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun écran changé, aucune capture de preuve."
+      }
     },
     {
       "n": 9,
@@ -82,7 +106,10 @@
       "ou": "",
       "citation": "si ta sonde ne sert pas cette donnée, sers-la depuis un vrai fichier",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune sonde de capture dans ce lot."
+      }
     },
     {
       "n": 10,
@@ -91,7 +118,10 @@
       "ou": "",
       "citation": "aucun état déduit d'un texte libre par motif",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:38"
+      }
     },
     {
       "n": 11,
@@ -100,7 +130,10 @@
       "ou": "",
       "citation": "lire un champ fixe, sinon dire inconnu",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:38"
+      }
     },
     {
       "n": 12,
@@ -109,7 +142,10 @@
       "ou": "",
       "citation": "relire l'état juste avant d'écrire",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:40"
+      }
     },
     {
       "n": 13,
@@ -118,7 +154,10 @@
       "ou": "",
       "citation": "jouer la commande que chaque message conseille",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:40"
+      }
     },
     {
       "n": 14,
@@ -127,7 +166,10 @@
       "ou": "",
       "citation": "s'il te manque une décision du lead (plafond, choix non écrit, accord), ne la contourne pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:62"
+      }
     },
     {
       "n": 15,
@@ -136,7 +178,10 @@
       "ou": "",
       "citation": "finis le message du dernier commit par une ligne « DÉCISION-LEAD : <la question, ta recommandation> »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:62"
+      }
     },
     {
       "n": 16,
@@ -145,7 +190,10 @@
       "ou": "",
       "citation": "une preuve de durée tient en 3 tirages avant et 3 après",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune durée n'est annoncée par ce lot."
+      }
     },
     {
       "n": 17,
@@ -154,7 +202,10 @@
       "ou": "",
       "citation": "une seule version de node",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune durée n'est annoncée par ce lot."
+      }
     },
     {
       "n": 18,
@@ -163,7 +214,10 @@
       "ou": "",
       "citation": "sans charge fabriquée",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune durée n'est annoncée par ce lot."
+      }
     },
     {
       "n": 19,
@@ -172,7 +226,10 @@
       "ou": "",
       "citation": "en 15 min au plus au total",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune durée n'est annoncée par ce lot."
+      }
     },
     {
       "n": 20,
@@ -181,7 +238,10 @@
       "ou": "",
       "citation": "écris la charge à côté du chiffre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune durée n'est annoncée par ce lot."
+      }
     },
     {
       "n": 21,
@@ -190,7 +250,10 @@
       "ou": "",
       "citation": "un test déjà vert dont le code n'a pas changé ne se rejoue pas",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:76"
+      }
     },
     {
       "n": 22,
@@ -199,7 +262,10 @@
       "ou": "",
       "citation": "la suite ENTIÈRE du projet ne se joue pas dans ta session, ni par la relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Écart : la suite du backend a été jouée entière une fois, et celle du frontend l'a été presque toute, par morceaux, parce que les verrous changés (jsdom, Nest) touchent tous les tests. La relecture ne l'a pas jouée."
+      }
     },
     {
       "n": 23,
@@ -208,7 +274,10 @@
       "ou": "",
       "citation": "seulement les tests des fichiers touchés et de ceux qui les importent",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Écart : au-delà des fichiers touchés et de leurs importeurs, les autres tests de src/ et la suite du backend ont été joués une fois, car la montée de jsdom et de Nest les concerne tous."
+      }
     },
     {
       "n": 24,
@@ -217,7 +286,10 @@
       "ou": "",
       "citation": "une suite entière seulement pour comprendre un rouge de la porte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Écart : suite du backend jouée entière une fois pour valider la montée de Nest, pas pour comprendre un rouge de la porte."
+      }
     },
     {
       "n": 25,
@@ -226,7 +298,10 @@
       "ou": "",
       "citation": "si la demande est de MESURER la porte ou la suite, c'est accordé d'avance, trois passages et 25 min au plus",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la demande n'est pas de mesurer la porte ni la suite."
+      }
     },
     {
       "n": 26,
@@ -235,7 +310,10 @@
       "ou": "",
       "citation": "jamais remis à un autre lot",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : la demande n'est pas de mesurer la porte ni la suite."
+      }
     },
     {
       "n": 27,
@@ -244,7 +322,10 @@
       "ou": "",
       "citation": "Leçons de nos derniers refus, à contrôler une par une sur ton diff",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:76"
+      }
     },
     {
       "n": 28,
@@ -253,7 +334,10 @@
       "ou": "",
       "citation": "Rejouer les tests d'un lanceur parallèle avec quatre cœurs puis douze",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun lanceur parallèle touché."
+      }
     },
     {
       "n": 29,
@@ -262,7 +346,10 @@
       "ou": "",
       "citation": "vérifier que les résultats attendus suivent le nombre réel de parts",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun lanceur parallèle touché."
+      }
     },
     {
       "n": 30,
@@ -271,7 +358,10 @@
       "ou": "",
       "citation": "Comparer chaque illustration de remplacement au sujet nommé par son libellé accessible, galerie comprise",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune illustration touchée."
+      }
     },
     {
       "n": 31,
@@ -280,7 +370,10 @@
       "ou": "",
       "citation": "Exécuter les nouveaux tests dans un TMPDIR vide",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/testing/angular-testbed.spec.ts:8"
+      }
     },
     {
       "n": 32,
@@ -289,7 +382,10 @@
       "ou": "",
       "citation": "vérifier après leur réussite qu'aucun fichier temporaire n'y subsiste",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/testing/angular-testbed.spec.ts:8"
+      }
     },
     {
       "n": 33,
@@ -298,7 +394,10 @@
       "ou": "",
       "citation": "Avant d'écrire qu'un workflow manuel ne bloque pas la livraison, simuler pollGithubCi de cadence avec ce run rouge sur le sha livré et lire le verdict",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : le lot n'écrit rien sur un workflow manuel et la livraison."
+      }
     },
     {
       "n": 34,
@@ -307,7 +406,10 @@
       "ou": "",
       "citation": "Après un changement d'ordre, de contrat ou de comportement, relire l'en-tête du module",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/testing/angular-testbed.ts:26"
+      }
     },
     {
       "n": 35,
@@ -316,7 +418,10 @@
       "ou": "",
       "citation": "le README du service",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun README de service ne décrit les dépendances touchées ; CLAUDE.md, lui, est corrigé."
+      }
     },
     {
       "n": 36,
@@ -325,7 +430,10 @@
       "ou": "",
       "citation": "la description OpenAPI concernés et corriger les phrases fausses",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune description OpenAPI n'est concernée, l'API ne change pas."
+      }
     },
     {
       "n": 37,
@@ -334,7 +442,10 @@
       "ou": "",
       "citation": "Avant d'écrire dans une Nouveauté ce que l'écran montrait avant, lire la donnée au sha d'origin/main",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : pas de Nouveauté, le lot ne change aucun écran."
+      }
     },
     {
       "n": 38,
@@ -343,7 +454,10 @@
       "ou": "",
       "citation": "Chercher dans .cadence/connaissances.md les phrases sur le comportement modifié",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": ".cadence/carte.md:383"
+      }
     },
     {
       "n": 39,
@@ -352,7 +466,10 @@
       "ou": "",
       "citation": "signaler au lead celles que le lot rend fausses",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : recherche faite, aucune phrase de .cadence/connaissances.md rendue fausse."
+      }
     },
     {
       "n": 40,
@@ -361,7 +478,10 @@
       "ou": "",
       "citation": "Pour un cache à clé normalisée, demander deux clés que la source distingue par la casse, dans les deux ordres, et vérifier que la seconde garde sa vraie réponse",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun cache touché."
+      }
     },
     {
       "n": 41,
@@ -370,7 +490,10 @@
       "ou": "",
       "citation": "Après l'ajout d'une clé à cadence.yaml, la retirer et rejouer ci-frontend-checks.test.mjs",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune clé ajoutée à cadence.yaml."
+      }
     },
     {
       "n": 42,
@@ -379,7 +502,10 @@
       "ou": "",
       "citation": "s'il reste vert, y ajouter le cas qui rougit",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucune clé ajoutée à cadence.yaml."
+      }
     },
     {
       "n": 43,
@@ -388,7 +514,10 @@
       "ou": "",
       "citation": "Après `raf add` d'un lot qui change un écran, lancer `raf show <lot>` et vérifier les lignes « visible : oui » et « public : … » avant de commiter le plan",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : aucun raf add."
+      }
     },
     {
       "n": 44,
@@ -397,7 +526,10 @@
       "ou": "",
       "citation": "lance un sous-agent neuf (outil Agent, general-purpose)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 45,
@@ -406,7 +538,10 @@
       "ou": "",
       "citation": "avec la demande du lot et le diff à lire lui-même, sans ton résumé",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 46,
@@ -415,7 +550,10 @@
       "ou": "",
       "citation": "il cherche ce qui casse (les points ci-dessus, chaque critère du lot un par un)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 47,
@@ -424,7 +562,10 @@
       "ou": "",
       "citation": "rend chaque défaut avec une commande qui le montre",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 48,
@@ -433,7 +574,10 @@
       "ou": "",
       "citation": "Corrige TOUT défaut montré dans ce que CE run a écrit, petit ou grand",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 49,
@@ -442,7 +586,10 @@
       "ou": "",
       "citation": "avec un test vu rouge puis vert",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "En partie : deux corrections (matchMedia, engines) ont un test vu rouge puis vert ; les quatre autres corrigent des phrases de commentaires et de documents, sans comportement à tester."
+      }
     },
     {
       "n": 50,
@@ -451,7 +598,10 @@
       "ou": "",
       "citation": "en correction de revue, les mineurs anciens restent laissés",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 51,
@@ -460,7 +610,10 @@
       "ou": "",
       "citation": "une seule relecture",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 52,
@@ -469,7 +622,10 @@
       "ou": "",
       "citation": "Écris dans le dernier commit « RELECTURE : <n> défaut(s) trouvé(s), <n> corrigé(s) »",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:85"
+      }
     },
     {
       "n": 53,
@@ -478,7 +634,10 @@
       "ou": "",
       "citation": "versions mineures et correctifs",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "En partie : toutes les dépendances directes sont montées en mineures et correctifs (sauf zone.js 0.16, traité comme une majeure) ; les indirectes n'ont pas toutes été rafraîchies, car npm update plante (docs/technos/2027-01-L229.md, régression 3)."
+      }
     },
     {
       "n": 54,
@@ -487,7 +646,10 @@
       "ou": "",
       "citation": "majeures proposées à part",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:62"
+      }
     },
     {
       "n": 55,
@@ -496,7 +658,10 @@
       "ou": "",
       "citation": "chaque régression trouvée et sa correction",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:42"
+      }
     },
     {
       "n": 56,
@@ -505,7 +670,10 @@
       "ou": "backend/package-lock.json",
       "citation": "@isaacs/nonrecursive-glob-match 1.1.0 → 1.1.11",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 57,
@@ -514,7 +682,10 @@
       "ou": "backend/package-lock.json",
       "citation": "js-yaml 4.3.2 → 4.3.3",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 58,
@@ -523,7 +694,10 @@
       "ou": "frontend/package-lock.json",
       "citation": "@isaacs/nonrecursive-glob-match 1.1.0 → 1.1.11",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 59,
@@ -532,7 +706,10 @@
       "ou": "frontend/package-lock.json",
       "citation": "brace-expansion 5.0.13 → 5.1.6",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 60,
@@ -541,7 +718,10 @@
       "ou": "frontend/package-lock.json",
       "citation": "js-yaml 4.3.2 → 4.3.3",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 61,
@@ -550,7 +730,10 @@
       "ou": "frontend/package-lock.json",
       "citation": "minimatch 11.0.10 → 11.0.23",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 62,
@@ -559,7 +742,10 @@
       "ou": "frontend/package-lock.json",
       "citation": "ws 8.23.0 → 8.23.4",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:22"
+      }
     },
     {
       "n": 63,
@@ -568,7 +754,10 @@
       "ou": "Failles à fermer à la main et majeures, jamais automatiques",
       "citation": "Failles à fermer à la main et majeures, jamais automatiques",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:19"
+      }
     },
     {
       "n": 64,
@@ -577,7 +766,10 @@
       "ou": "Failles à fermer à la main et majeures, jamais automatiques",
       "citation": "parse5 (haute, frontend/package-lock.json : seul correctif jsdom 31.3.0)",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:19"
+      }
     },
     {
       "n": 65,
@@ -586,7 +778,10 @@
       "ou": "Failles à fermer à la main et majeures, jamais automatiques",
       "citation": "fin de support : eslint 9.39.5",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:66"
+      }
     },
     {
       "n": 66,
@@ -595,7 +790,10 @@
       "ou": "Failles à fermer à la main et majeures, jamais automatiques",
       "citation": "fin de support : @angular/animations 22.3.2",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:35"
+      }
     },
     {
       "n": 67,
@@ -604,7 +802,10 @@
       "ou": "Failles à fermer à la main et majeures, jamais automatiques",
       "citation": "fin de support : @angular/platform-browser-dynamic 22.3.2",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/src/testing/angular-testbed.ts:12"
+      }
     },
     {
       "n": 68,
@@ -613,7 +814,10 @@
       "ou": "Critères d'acceptation, 1",
       "citation": "Chaque paquet ci-dessus est monté, ou la raison de ne pas le monter est écrite en note du lot.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:62"
+      }
     },
     {
       "n": 69,
@@ -622,7 +826,10 @@
       "ou": "Critères d'acceptation, 2",
       "citation": "Aucune faille critique ou haute avec correctif ne reste ; sinon, preuve qu'elle n'est pas atteignable chez nous.",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "frontend/scripts/dependances.test.mjs:19"
+      }
     },
     {
       "n": 70,
@@ -631,7 +838,10 @@
       "ou": "Critères d'acceptation, 3",
       "citation": "npm ci strict passe sur chaque verrou",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:76"
+      }
     },
     {
       "n": 71,
@@ -640,7 +850,10 @@
       "ou": "Critères d'acceptation, 3",
       "citation": "aucun --force ni --legacy-peer-deps",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:76"
+      }
     },
     {
       "n": 72,
@@ -649,7 +862,10 @@
       "ou": "Critères d'acceptation, 4",
       "citation": "La porte du projet est verte",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Porte entière non jouée dans ce run (règle de la demande) ; ses parties jouées sont vertes, le reste est à voir à la porte de livraison."
+      }
     },
     {
       "n": 73,
@@ -658,7 +874,10 @@
       "ou": "Critères d'acceptation, 4",
       "citation": "aucun test retiré ni affaibli",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": true,
+        "preuve": "docs/technos/2027-01-L229.md:42"
+      }
     },
     {
       "n": 74,
@@ -667,7 +886,10 @@
       "ou": "Critères d'acceptation, 5",
       "citation": "Une montée de MapLibre, OpenLayers ou GeoServer : régressions et corrections notées au lot (D-1).",
       "citation_verifiee": true,
-      "rendu": null
+      "rendu": {
+        "fait": false,
+        "raison": "Sans objet : ni MapLibre, ni OpenLayers, ni GeoServer dans ce projet."
+      }
     }
   ],
   "alertes": [

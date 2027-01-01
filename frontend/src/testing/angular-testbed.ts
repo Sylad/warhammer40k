@@ -22,6 +22,12 @@ if (!g[KEY]) {
   g[KEY] = true;
 }
 
+/**
+ * jsdom 31 a un `matchMedia` qui répond pour une fenêtre de 1024 px : « (max-width: 1100px) » y est vraie. Les tests de
+ * composants sont écrits sans lui, au bureau (`estTelephone`) : il est retiré, et un test qui veut une largeur pose le sien.
+ */
+Reflect.deleteProperty(window, 'matchMedia');
+
 /** jsdom n'implémente pas <dialog> modal : open + événement close, comme un navigateur. */
 export function polyfillDialog(): void {
   const proto = window.HTMLDialogElement.prototype;

@@ -393,4 +393,6 @@
 - `npm audit` à 0 dans les deux paquets. `jsdom` 31 (tests) ferme la faille haute de `parse5` ; override `minimatch` du back élargi.
 - `@angular/animations` et `@angular/platform-browser-dynamic` retirés (fin de support, inutilisés par l'application).
 - Garde : `frontend/scripts/dependances.test.mjs` lit les deux verrous (dépendance directe dépréciée, versions vulnérables).
+- `jsdom` 31 a un `matchMedia` (fenêtre de 1024 px) : `src/testing/angular-testbed.ts` le retire, les tests de composants sont au bureau ; une autre largeur se pose par `vi.stubGlobal`.
+- `engines.node` suit la plage des outils Angular installés, même garde.
 - Majeures laissées à des lots à part, `eslint` 10 en premier (fin de support de la 9).
