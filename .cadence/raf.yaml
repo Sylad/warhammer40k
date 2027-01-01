@@ -3487,6 +3487,8 @@ lots:
     status: todo
     estimate: 0.3
     created: 2026-12-31
+    notes:
+      - { date: 2027-01-01, text: "Décision prise d'office (recommandation du run), à tenir pour acquise en revue : DÉCISION-LEAD : 2d4chan.org ne répond plus (délai dépassé le 2027-01-01), or /about, README.md et HOW-IT-WORKS.md y mènent encore ; faut-il changer ces liens ? Recommandation : un lot visible à part, après un second essai depuis un autre réseau ; ici l'adresse est gardée telle quelle, avec ce relevé dans docs/guide/contenu.md." }
   - id: L301
     title: "Lot à part de l'arbitrage de VERSION (.cadence/revues/warhammer40k-VERSION.md) : reprendre les 2 défaut(s) « à suivre » de sa relecture, le lot étant entré sans attendre (D-136)"
     status: done
