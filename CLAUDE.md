@@ -85,7 +85,8 @@ nouvelle s'écrit ici en une ligne, son récit dans la page.
 
 ## Galerie, Vidéos, Romans
 
-- Un filtre à bouton passe par `filtrer()` / `avantFiltre()` avant de changer l'état ; une liste déroulante, jamais. Une puce déjà active ne fait rien.
+- Un filtre à bouton passe par `filtrer()` / `avantFiltre()` avant de changer l'état ; une liste déroulante, jamais.
+- Second clic sur un filtre actif : retiré (catégorie de la Galerie, artiste de la Galerie, collection de la Galerie, lettre des Romans) ou gardé (puce des Vidéos, onglet des Romans). Une puce des Vidéos déjà active ne fait rien.
 - Contrôle d'une colonne collée : `avantFiltre(controle)`. Il reste sous le pointeur.
 - Un bouton qui disparaît à son propre clic pose le focus ailleurs, explicitement. Focus donné par le code : `focusAuPlusPres`, pas `focus()` seul.
 - « Charger plus » et les actions rapides des Romans ne font pas sauter la page (ancrage coupé le temps du rendu).

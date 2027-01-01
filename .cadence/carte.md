@@ -386,6 +386,9 @@
   sections déplacées et commande de contrôle : `docs/guide/README.md`.
 - Garde : `frontend/scripts/guide.test.mjs` (taille, liens et ancres, `npm run` cités, chaque page liée, aucun import `@fichier` qui
   rechargerait une page à chaque session).
+- Second clic sur un filtre actif (L309) : retiré en Galerie et pour la lettre des Romans, gardé pour les puces des Vidéos et les
+  onglets des Romans. `frontend/src/app/features/second-clic-filtres.spec.ts` le mesure sur le vrai seed et exige la ligne de
+  `CLAUDE.md` qui le dit : changer l'un des écrans, c'est changer cette ligne dans le même commit.
 
 ## Dépendances (L229, 01-01)
 
