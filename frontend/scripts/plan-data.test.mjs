@@ -4,11 +4,12 @@
 // (notes, verdicts UX, raisons d'abandon, titres bruts, titres de sous-tâches)
 // n'atteint le JSON publié ni l'application construite.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import {
   CLOS_AVANT_LA_REGLE,
   buildPlan,
@@ -24,6 +25,7 @@ import {
   renderPlan,
   scanDir,
 } from './plan-data.mjs';
+import './sans-git-herite.mjs';
 import { groupPlan } from '../src/app/features/plan/plan.utils.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -439,7 +441,7 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
     it.each(ids)('%s : avis UX sans Nouveauté = refus qui le nomme, /plan le garde ouvert ; avec sa Nouveauté, il passe', (id) => {
       const refus = jouer(id, clos);
       expect(refus).toMatchObject({ code: 1, publie: 'todo' });
-      expect(refus.err).toContain(`${id} est clos sans Nouveauté`);
+      expect(refus.err).toContain(`${id} : pas de Nouveauté rédigée`);
       expect(jouer(id, clos, { annonce: true })).toMatchObject({ code: 0, err: '', publie: 'done' });
     });
 
@@ -451,7 +453,7 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
     it('--check (début de la porte et CI) refuse pour la même raison, pas pour un plan.json en retard', () => {
       const refus = jouer('L302', clos, { options: ['--check'] });
       expect(refus.code).toBe(1);
-      expect(refus.err).toContain('L302 est clos sans Nouveauté');
+      expect(refus.err).toContain('L302 : pas de Nouveauté rédigée');
     });
 
     it('un lot visible encore ouvert ne demande pas de Nouveauté', () => {
@@ -466,6 +468,101 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
       expect(CLOS_AVANT_LA_REGLE).toEqual(['L43']);
       expect(refuses({ ...l, ...clos, id: 'L43' })).toEqual([]);
       expect(closSansNouveaute(realRaf, readNewsTitles(NEWS))).toEqual([]);
+    });
+
+    // L306 (revue de VERSION, 31-12) — le refus dit la vraie cause. Projet jetable : les commandes de package.json, les deux dernières
+    // Nouveautés du dépôt et leurs lots, plus L302 et L303 ; la cause est provoquée, puis la commande conseillée est jouée telle quelle.
+    // Sauté là où cadence n'est pas installé (controles-complets.yml) ; la porte de livraison, elle, l'a.
+    const cadenceInstalle = spawnSync('cadence', ['--version'], { stdio: 'ignore' }).status === 0;
+    describe.skipIf(!cadenceInstalle)('le refus dit la vraie cause (L306)', () => {
+      let projet;
+      const json = () => join(projet, 'frontend/public/nouveautes-data/nouveautes.json');
+      const publie = () => JSON.parse(readFileSync(join(projet, 'frontend/public/plan-data/plan.json'), 'utf8')).lots;
+      const etats = () => publie().filter((l) => ids.includes(l.id)).map((l) => l.status);
+      const sh = (commande, cwd = projet) => spawnSync('sh', ['-c', commande], { cwd, encoding: 'utf8' });
+      const reussir = (commande) => {
+        const r = sh(commande);
+        expect(r.status, `${commande}\n${r.stdout}${r.stderr}`).toBe(0);
+        return r.stdout;
+      };
+      /** Clôture de L302 et L303, avis UX posé, puis la commande de `plan.onWrite` : tout ce que cadence relaie est la première ligne d'erreur. */
+      const clore = () => {
+        ecrirePlan(clos);
+        const r = sh(parse(readFileSync(`${root}/cadence.yaml`, 'utf8')).plan.onWrite.command);
+        return { code: r.status, relaye: r.stderr.trim().split('\n')[0] };
+      };
+      const ecrirePlan = (etat) => {
+        const lotsGardes = deuxDernieres.flatMap((e) => e.lots);
+        const lots = [...realRaf.lots.filter((l) => lotsGardes.includes(l.id)), ...LOTS.map((l) => ({ ...l, ...etat }))];
+        writeFileSync(join(projet, '.cadence/raf.yaml'), JSON.stringify({ ...realRaf, lots }));
+      };
+      const deuxDernieres = news.filter((e) => e.lots.some((id) => realRaf.lots.some((l) => l.id === id && l.visible && l.status === 'done'))).slice(0, 2);
+      /** Brouillon officiel de L302 et L303 ; rend son chemin. */
+      const brouillon = () => {
+        reussir('cadence news new L302 L303 --title "Iconographie et vidéos"');
+        const [f] = readdirSync(join(projet, 'docs/nouveautes')).filter((n) => n.endsWith('iconographie-et-videos.md'));
+        return join(projet, 'docs/nouveautes', f);
+      };
+      const rediger = (f) => writeFileSync(f, readFileSync(f, 'utf8').replace(/---\n[^\n]*\n$/, "---\nL'image entière s'agrandit d'un clic.\n"));
+      const conseillee = (message) => /« (cd frontend [^»]*) »/.exec(message)?.[1];
+
+      beforeEach(() => {
+        projet = mkdtempSync(join(tmpdir(), 'plan-l306-'));
+        const copier = (f) => {
+          mkdirSync(dirname(join(projet, f)), { recursive: true });
+          copyFileSync(join(root, f), join(projet, f));
+        };
+        for (const f of ['package.json', 'scripts/plan-data.mjs', 'scripts/nouveautes-tailles.mjs']) copier(`frontend/${f}`);
+        symlinkSync(`${root}/frontend/node_modules`, join(projet, 'frontend/node_modules'));
+        for (const e of deuxDernieres) for (const f of [`${e.slug}.md`, ...e.captures]) copier(`docs/nouveautes/${f}`);
+        mkdirSync(join(projet, '.cadence'));
+        ecrirePlan({});
+        spawnSync('git', ['init', '-q'], { cwd: projet });
+        reussir('cd frontend && npm run news && npm run plan');
+        expect(etats()).toEqual(['todo', 'todo']);
+      });
+      afterEach(() => rmSync(projet, { recursive: true, force: true }));
+
+      it('entrée rédigée, `npm run news` oublié : la ligne relayée nomme les deux lots et la commande qui débloque', () => {
+        rediger(brouillon());
+        const refus = clore();
+        expect(refus.code).toBe(1);
+        expect(refus.relaye).toMatch(/^L302, L303 : pas de Nouveauté rédigée dans public\/nouveautes-data\/nouveautes\.json/);
+        expect(refus.relaye).not.toMatch(/clos/);
+        expect(etats()).toEqual(['todo', 'todo']);
+        reussir(conseillee(refus.relaye));
+        expect(clore()).toEqual({ code: 0, relaye: '' });
+        expect(etats()).toEqual(['done', 'done']);
+      });
+
+      it('brouillon de `cadence news new` compilé sans être rédigé : clôture refusée, puis acceptée une fois le texte écrit', () => {
+        const f = brouillon();
+        reussir('cd frontend && npm run news');
+        expect(JSON.parse(readFileSync(json(), 'utf8')).entries[0].lots).toEqual(ids);
+        const refus = clore();
+        expect(refus.code).toBe(1);
+        expect(refus.relaye).toMatch(/^L302, L303 : pas de Nouveauté rédigée/);
+        expect(etats()).toEqual(['todo', 'todo']);
+        rediger(f);
+        reussir(conseillee(refus.relaye));
+        expect(clore()).toEqual({ code: 0, relaye: '' });
+      });
+
+      it.each([
+        ['absent', () => rmSync(json())],
+        ['coupé en cours d’écriture', () => writeFileSync(json(), readFileSync(json(), 'utf8').slice(0, 200))],
+        ['sans liste d’entrées', () => writeFileSync(json(), '{}')],
+      ])('nouveautes.json %s : le message le dit et n’accuse aucun lot', (_, abimer) => {
+        rediger(brouillon());
+        abimer();
+        const refus = clore();
+        expect(refus.code).toBe(1);
+        expect(refus.relaye).toMatch(/^public\/nouveautes-data\/nouveautes\.json est absent ou illisible/);
+        expect(refus.relaye).not.toMatch(/L\d/);
+        expect(etats()).toEqual(['todo', 'todo']);
+        reussir(conseillee(refus.relaye));
+        expect(clore()).toEqual({ code: 0, relaye: '' });
+      });
     });
   });
 

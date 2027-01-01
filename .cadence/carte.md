@@ -355,9 +355,13 @@
   4 défauts, 4 corrigés (Nouveauté non gardée, `screen:` oublié, phrase de cette section, « titans » pour les dieux-machines).
 - L305 : `npm run plan` (joué par `plan.onWrite` à chaque écriture du plan) et `--check` sortent en code 1, sans rien écrire, tant
   qu'un lot visible clos n'a pas sa Nouveauté : `/plan` le garde ouvert, la porte et la CI rougissent. Exception : L43 (30-10).
-  Ordre d'une clôture : avis UX, Nouveauté et `nouveautes.json`, puis clôture. Non vérifié (`raf` interdit pendant un run) : si
-  `raf` annule la clôture quand `onWrite` échoue. Une sous-tâche ouverte ne retient pas la clôture (L240 clos avec t1 ouverte, `2d8f2370b2`).
+  Ordre d'une clôture : avis UX, Nouveauté rédigée et `npm run news`, puis clôture. Une sous-tâche ouverte ne retient pas la clôture (L240 clos avec t1 ouverte, `2d8f2370b2`).
   Relecture de L305 : 4 défauts mineurs, 4 corrigés.
+- L306 : le refus tient sur UNE ligne (cadence ne relaie que la première de stderr), nomme tous les lots et la commande qui débloque ;
+  `nouveautes.json` absent ou illisible : il le dit, sans accuser de lot. Le brouillon de `cadence news new` non rédigé ne compte pas
+  (`CORPS_DU_BROUILLON`, comparé au corps exact ; si cadence change son gabarit, le test rougit).
+  Annulation vérifiée le 01-01 par `Plan.save()` de cadence sur une copie jetable du plan : news oublié, brouillon, fichier illisible →
+  « écriture refusée, plan inchangé », `raf.yaml` et `plan.json` identiques ; rédigée → acceptée. La commande `raf done` : pas jouée.
 
 ## Revue du contenu daté (L44, L295)
 

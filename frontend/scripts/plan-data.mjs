@@ -10,7 +10,8 @@
 //   node scripts/plan-data.mjs --hidden   (lots visibles masqués faute de titre public)
 //
 // --check n'écrit rien et sort en code 1 si le JSON versionné n'est plus à jour.
-// Sans option comme avec --check : code 1, rien d'écrit, si un lot visible est clos sans Nouveauté (L305).
+// Sans option comme avec --check : code 1, rien d'écrit, si un lot visible est clos sans Nouveauté rédigée
+// dans nouveautes.json (L305). Ce refus tient sur une ligne : cadence ne relaie que la première de stderr (L306).
 // --leaks sort en code 1 si un texte privé du plan (note, verdict UX, raison
 // d'abandon, titre brut, titre de sous-tâche) se trouve dans un fichier construit.
 //
@@ -142,19 +143,29 @@ export function hiddenVisibleLots(raf, { newsTitles = new Map() } = {}) {
   return out;
 }
 
+/** Entrées de nouveautes.json ; null si le fichier est absent, illisible ou sans liste d'entrées. */
+function lireNouveautes(file) {
+  try {
+    const { entries } = JSON.parse(readFileSync(file, 'utf8'));
+    return Array.isArray(entries) ? entries : null;
+  } catch { return null; }
+}
+
+/** Corps que pose `cadence news new`, compilé tel quel : tant qu'il est là, l'entrée n'est pas rédigée (L306). */
+const CORPS_DU_BROUILLON = "<p>Ce qui change pour l'utilisateur.</p>";
+const estBrouillon = (e) => typeof e.html === 'string' && e.html.includes(CORPS_DU_BROUILLON);
+
 /**
  * Journal des Nouveautés compilé (`public/nouveautes-data/nouveautes.json`, `npm run news`)
  * → titre de la PREMIÈRE entrée de chaque lot. C'est le fichier et l'ordre que lit la
  * page : le titre publié et le lien « Voir la nouveauté » (newsSlugByLot, première entrée
  * du lot) viennent donc de la même entrée, même à date égale (départage de cadence par
- * `created`). Fichier absent ou illisible = carte vide.
+ * `created`). Un brouillon n'annonce rien : il ne compte pas. Fichier absent ou illisible = carte vide.
  */
 export function readNewsTitles(file) {
   const m = new Map();
-  let entries;
-  try { entries = JSON.parse(readFileSync(file, 'utf8')).entries; } catch { return m; }
-  for (const e of Array.isArray(entries) ? entries : []) {
-    if (typeof e?.title !== 'string' || !Array.isArray(e.lots)) continue;
+  for (const e of lireNouveautes(file) ?? []) {
+    if (typeof e?.title !== 'string' || !Array.isArray(e.lots) || estBrouillon(e)) continue;
     for (const id of e.lots.map(String)) if (!m.has(id)) m.set(id, e.title);
   }
   return m;
@@ -163,7 +174,7 @@ export function readNewsTitles(file) {
 /** Clos le 30-10 sans Nouveauté, avant la règle (L305). Rien ne s'ajoute ici : un lot clos a son entrée. */
 export const CLOS_AVANT_LA_REGLE = ['L43'];
 
-/** Lots visibles clos sans entrée dans nouveautes.json (L305) : l'avis UX ne suffit pas, la commande refuse d'écrire le plan. */
+/** Lots visibles clos sans entrée rédigée dans nouveautes.json (L305) : l'avis UX ne suffit pas, la commande refuse d'écrire le plan. */
 export function closSansNouveaute(raf, newsTitles) {
   return raf.lots
     .filter((l) => l?.visible === true && l.status === 'done')
@@ -294,10 +305,13 @@ export const renderPlan = (plan) => JSON.stringify(plan, null, 2) + '\n';
 
 export const readPlan = (path) => parse(readFileSync(path, 'utf8'));
 
-function refuserSansNouveaute(ids, output, news) {
+/** Une seule ligne, la seule que relaie cadence ; elle dit ce qui est constaté dans `news`, pas une cause supposée (L306). */
+function refuserSansNouveaute(ids, news) {
   if (ids.length === 0) return;
-  for (const id of ids) console.error(`${id} est clos sans Nouveauté : ${output} n'est pas régénéré.`);
-  console.error(`Écrire l'entrée dans docs/nouveautes/ et régénérer ${news}, puis lancer « cd frontend && npm run plan ».`);
+  const regenerer = 'lancer « cd frontend && npm run news » et recommencer.';
+  console.error(lireNouveautes(news) === null
+    ? `${news} est absent ou illisible : ${regenerer}`
+    : `${ids.join(', ')} : pas de Nouveauté rédigée dans ${news}. La rédiger dans docs/nouveautes/ si ce n'est fait, puis ${regenerer}`);
   process.exit(1);
 }
 
@@ -332,7 +346,7 @@ function main(argv) {
     return;
   }
   const json = renderPlan(buildPlan(raf, { newsTitles }));
-  refuserSansNouveaute(closSansNouveaute(raf, newsTitles), output, newsDir);
+  refuserSansNouveaute(closSansNouveaute(raf, newsTitles), newsDir);
   if (argv.includes('--check')) {
     let current = '';
     try { current = readFileSync(output, 'utf8'); } catch { /* absent = pas à jour */ }
