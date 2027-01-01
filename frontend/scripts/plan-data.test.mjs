@@ -317,6 +317,24 @@ describe('readNewsTitles', () => {
     expect(m.get('L2')).toBe('Créée en premier');
     expect(m.get('L3')).toBe('Ancienne');
   });
+  // L306 — entrées du vrai nouveautes.json ; le brouillon est le corps que pose `cadence news new` (joué plus bas par la vraie commande).
+  describe('une entrée non rédigée n’annonce pas son lot (L306)', () => {
+    const BROUILLON = "<p>Ce qui change pour l'utilisateur.</p>";
+    const [recente, ancienne] = JSON.parse(readFileSync(NEWS, 'utf8')).entries;
+    const titres = (...entries) => {
+      const file = join(mkdtempSync(join(tmpdir(), 'news-')), 'nouveautes.json');
+      writeFileSync(file, JSON.stringify({ entries: entries.map((e) => ({ ...e, lots: ['L302'] })) }));
+      return readNewsTitles(file).get('L302');
+    };
+    it('gabarit intact ou effacé sans rien écrire : pas annoncé ; texte écrit sous le gabarit : annoncé', () => {
+      expect(titres({ ...recente, html: BROUILLON })).toBeUndefined();
+      expect(titres({ ...recente, html: '' })).toBeUndefined();
+      expect(titres({ ...recente, html: `${BROUILLON}\n${recente.html}` })).toBe(recente.title);
+    });
+    it('second brouillon d’un lot déjà annoncé : toujours annoncé, titre et lien de la même entrée (la première)', () => {
+      expect(titres({ ...recente, html: BROUILLON }, ancienne)).toBe(recente.title);
+    });
+  });
   it('fichier absent ou illisible = aucune Nouveauté', () => {
     expect(readNewsTitles(join(tmpdir(), 'n-existe-pas-l30.json')).size).toBe(0);
   });
@@ -514,7 +532,11 @@ describe('plan publié (.cadence/raf.yaml → public/plan-data/plan.json)', () =
         };
         for (const f of ['package.json', 'scripts/plan-data.mjs', 'scripts/nouveautes-tailles.mjs']) copier(`frontend/${f}`);
         symlinkSync(`${root}/frontend/node_modules`, join(projet, 'frontend/node_modules'));
-        for (const e of deuxDernieres) for (const f of [`${e.slug}.md`, ...e.captures]) copier(`docs/nouveautes/${f}`);
+        for (const e of deuxDernieres) {
+          for (const f of [`${e.slug}.md`, ...e.captures]) copier(`docs/nouveautes/${f}`);
+          const md = join(projet, `docs/nouveautes/${e.slug}.md`); // L302 ou L303 annoncé avec un autre lot : retiré, comme dans `news`
+          writeFileSync(md, readFileSync(md, 'utf8').replace(/^lots:.*$/m, `lots: [${e.lots.join(', ')}]`));
+        }
         mkdirSync(join(projet, '.cadence'));
         ecrirePlan({});
         spawnSync('git', ['init', '-q'], { cwd: projet });

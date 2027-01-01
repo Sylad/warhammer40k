@@ -362,6 +362,10 @@
   (`CORPS_DU_BROUILLON`, comparé au corps exact ; si cadence change son gabarit, le test rougit).
   Annulation vérifiée le 01-01 par `Plan.save()` de cadence sur une copie jetable du plan : news oublié, brouillon, fichier illisible →
   « écriture refusée, plan inchangé », `raf.yaml` et `plan.json` identiques ; rédigée → acceptée. La commande `raf done` : pas jouée.
+  Un lot est annoncé dès qu'UNE de ses entrées est rédigée ; son titre reste celui de la première, comme le lien de /plan.
+  Relecture de L306 (sous-agent neuf, demande et diff) : 4 défauts mineurs, 4 corrigés, chacun vu rouge puis vert (texte sous le
+  gabarit refusé, corps vide accepté, titre et lien de deux entrées, test lié aux lots des dernières Nouveautés).
+  Joués : `plan-data`, `ci-frontend-checks`, `sans-git-herite`, specs de `features/plan`, et `cadence analyse` ; pas la suite entière.
 
 ## Revue du contenu daté (L44, L295)
 

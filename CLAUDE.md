@@ -302,7 +302,7 @@ passent au rouge — et `cadence deliver` attend tous les runs du sha.
 
 Un lot visible clos (`done`) sans entrée rédigée dans `nouveautes.json` fait échouer `npm run plan` et `--check` (L305) : rien
 n'est écrit, `/plan` garde l'état d'avant, et cadence annule la clôture. Écrire la Nouveauté puis `npm run news` AVANT de clore
-le lot (seule exception, ancienne : L43) ; le brouillon de `cadence news new` laissé tel quel ne compte pas (L306).
+le lot (seule exception, ancienne : L43) ; le brouillon de `cadence news new` laissé tel quel, ou vidé, ne compte pas (L306).
 
 Liste d'autorisation : id, titre public, état, dates, avancement `{ done, total }` (sous-tâches
 abandonnées exclues) — jamais les notes, verdicts UX, raisons, titres bruts ni titres de

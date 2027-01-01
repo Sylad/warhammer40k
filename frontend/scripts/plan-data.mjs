@@ -151,24 +151,29 @@ function lireNouveautes(file) {
   } catch { return null; }
 }
 
-/** Corps que pose `cadence news new`, compilé tel quel : tant qu'il est là, l'entrée n'est pas rédigée (L306). */
+/** Corps que pose `cadence news new`, compilé tel quel : laissé seul, ou effacé sans rien écrire, l'entrée n'est pas rédigée (L306). */
 const CORPS_DU_BROUILLON = "<p>Ce qui change pour l'utilisateur.</p>";
-const estBrouillon = (e) => typeof e.html === 'string' && e.html.includes(CORPS_DU_BROUILLON);
+const estBrouillon = (e) => e.html === '' || e.html === CORPS_DU_BROUILLON;
 
 /**
  * Journal des Nouveautés compilé (`public/nouveautes-data/nouveautes.json`, `npm run news`)
  * → titre de la PREMIÈRE entrée de chaque lot. C'est le fichier et l'ordre que lit la
  * page : le titre publié et le lien « Voir la nouveauté » (newsSlugByLot, première entrée
  * du lot) viennent donc de la même entrée, même à date égale (départage de cadence par
- * `created`). Un brouillon n'annonce rien : il ne compte pas. Fichier absent ou illisible = carte vide.
+ * `created`). Un lot qui n'a que des
+ * brouillons n'y est pas (L306). Fichier absent ou illisible = carte vide.
  */
 export function readNewsTitles(file) {
   const m = new Map();
+  const rediges = new Set();
   for (const e of lireNouveautes(file) ?? []) {
-    if (typeof e?.title !== 'string' || !Array.isArray(e.lots) || estBrouillon(e)) continue;
-    for (const id of e.lots.map(String)) if (!m.has(id)) m.set(id, e.title);
+    if (typeof e?.title !== 'string' || !Array.isArray(e.lots)) continue;
+    for (const id of e.lots.map(String)) {
+      if (!m.has(id)) m.set(id, e.title);
+      if (!estBrouillon(e)) rediges.add(id);
+    }
   }
-  return m;
+  return new Map([...m].filter(([id]) => rediges.has(id)));
 }
 
 /** Clos le 30-10 sans Nouveauté, avant la règle (L305). Rien ne s'ajoute ici : un lot clos a son entrée. */
